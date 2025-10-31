@@ -1,0 +1,199 @@
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="COMPANY_REPORT.aspx.cs" Inherits="IERP.REPORTS.COMPANY_REPORT" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+    <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
+<script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>    
+    <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+<style>
+    .mydatagrid {
+        height: auto;
+        overflow-y: auto;
+        display: block;
+    }
+    .header {
+        white-space: nowrap; /* Prevents wrapping */
+        overflow: hidden;    /* Hides overflow content */
+        text-align: center;
+        padding: 5px;        /* Adjust padding for neatness */
+        font-size: 14px;     /* Appropriate font size */
+    }
+
+</style>
+    <style>
+    .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+                max-height: 85px!important; /* Fixed height for the dropdown */
+        overflow-y: auto; /* Enable scrolling */
+    }
+</style>
+    <div class="top_nav">
+        <div class="nav_menu">
+            <div class="nav toggle">
+                <a id="menu_toggle"><i class="fa fa-bars"></i></a>
+            </div>
+            <nav class="nav navbar-nav">
+                <ul class=" navbar-right" style="text-align: center">
+                    <span style="font-size: 20px; text-align: center; font-weight: 600;">COMPANY REPORT</span>
+                    <li class="nav-item dropdown open" style="padding-left: 15px;">
+
+                        <a href="javascript:;" class="user-profile " aria-haspopup="true" id="navbarDropdown" data-toggle="dropdown" aria-expanded="false">Welcome
+                            <asp:Label ID="lbusername" runat="server" Text="" Style="color: #28a745"></asp:Label>
+                           <img src="<%= ResolveUrl("~/Img/user.png") %>" alt="">
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    <div class="right_col" role="main">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="x_panel">
+                    <div class="x_content">
+                        <div class="row">
+                            <br />
+                            <div class="col-lg-4">
+<div class="form-group row">
+    <label for="Description" class="col-sm-4 col-form-label">Company Name</label>
+    <div class="col-sm-7">
+<%--        <asp:DropDownList runat="server" class="form-control" ID="ddlcomidname" TabIndex="5" multiple="multiple">
+        </asp:DropDownList>--%>
+        <asp:ListBox ID="ddlcomidname" runat="server" CssClass="form-control" SelectionMode="Multiple"></asp:ListBox>
+
+    </div>
+</div>
+                              
+                            </div>
+                             <div class="col-lg-2">
+     <div class="form-group row">
+         <label for="Description" class="col-sm-3 col-form-label">Type</label>
+         <div class="col-sm-7">
+             <asp:DropDownList runat="server" class="form-control" ID="ddven" placeholder="Select" TabIndex="6">
+                 <asp:ListItem Text="Select" Value="" />
+                 <asp:ListItem Text="CUSTOMER" Value="CUSTOMER" />
+                 <asp:ListItem Text="VENDOR" Value="VENDOR" />
+               
+             </asp:DropDownList>
+         </div>
+     </div>
+ </div>
+                           
+                         
+                        </div>
+                        <%--  Adding item names --%>
+                        <div class="row">
+                            <div class="col-md-5" style="text-align:center">
+                             <asp:Label runat="server" ID="lbalert" Style="font-size: 20px" CssClass="blinking-text"></asp:Label>
+                           </div>
+                            <div class="col-md-6">
+                                <asp:HiddenField ID="hfRecordID" runat="server" />
+                                <asp:Button ID="Search" runat="server" Text="Search" TabIndex="10" CssClass="btn btn-primary btn1"  OnClick="Search_Click"/>
+                                <asp:Button ID="Clear" runat="server" Text="Clear" TabIndex="9" CssClass="btn btn-primary btn1" OnClick="Clear_Click"  UseSubmitBehavior="false" />
+                        </div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-12">
+                 <div class="x_panel">
+                    <asp:GridView ID="GridDetail" runat="server" AutoGenerateColumns="false" DataKeyNames="ID" CssClass="mydatagrid"
+                        HeaderStyle-CssClass="header" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                        <Columns>
+                            <asp:TemplateField HeaderText="S.No" SortExpression="" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                <ItemTemplate>
+                                    <asp:Label runat="server" Text="<%# Container.DataItemIndex + 1 %>" CssClass="form-label"></asp:Label>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField DataField="COMP_NAME" HeaderText="NAME" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="COMP_ID" HeaderText="ID" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="ADDRESS_1" HeaderText="ADDRESS 1" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="ADDRESS_2" HeaderText="ADDRESS 2" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="ADDRESS_3" HeaderText="ADDRESS 3" ItemStyle-HorizontalAlign="Center" />
+                             <asp:BoundField DataField="ADDRESS_4" HeaderText="ADDRESS 4" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="FAX_1" HeaderText="TYPE" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="FAX_2" HeaderText="VENDOR CODE" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="TNGST_NO" HeaderText="GSTIN" ItemStyle-HorizontalAlign="Center" />
+                           <asp:BoundField DataField="E_MAIL" HeaderText="E_MAIL" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="Location" HeaderText="Location" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="Pincode" HeaderText="Pincode" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="CONTACT_NO" HeaderText="CONTACT NO" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="CONTACT_PERSON" HeaderText="CONTACT PERSON" ItemStyle-HorizontalAlign="Center" />
+                           
+                            
+                           
+
+
+
+                            <%--<asp:BoundField DataField="NET_AMT" HeaderText="Total Invoice" ItemStyle-HorizontalAlign="Center" />--%>
+                        </Columns>
+                    </asp:GridView>
+                     </div>
+            </div>
+        </div>
+    </div>
+<%--        <script>
+            $("#<%= ddlcomidname.ClientID %>").select2({
+                /*placeholder: "Select a company name/id Type",*/
+                /*allowClear: true*/
+            });
+        </script>--%>
+<%--    <script>
+        $("#<%= ddlcomidname.ClientID %>").select2({
+            placeholder: "Select company name(s)",
+            allowClear: true
+        });
+</script>--%>
+<%--    <script>
+        $(document).ready(function () {
+            $("#<%= ddlcomidname.ClientID %>").select2({
+            placeholder: "Select company name(s)",
+            allowClear: true
+        });
+    });
+</script>--%>
+
+<%--    <script>
+        $(document).ready(function () {
+            $("#<%= ddlcomidname.ClientID %>").select2({
+            placeholder: "Select company name(s)",
+            allowClear: true
+        });
+    });
+</script>--%>
+
+    <script>
+        $(document).ready(function () {
+            $("#<%= ddlcomidname.ClientID %>").select2({
+            placeholder: "Select company name(s)",
+            allowClear: true
+        });
+    });
+    </script>
+
+
+   
+    <script>
+        $("#<%= ddven.ClientID %>").select2({
+            /*placeholder: "Select a company name/id Type",*/
+            /*allowClear: true*/
+        });
+    </script>
+
+             <script type="text/javascript">
+                 $(document).ready(function () {
+                     $("[id*=GridDetail]").DataTable({
+                         dom: 'Bfrtip',
+                         buttons: [
+                             {
+                                 extend: 'excelHtml5',
+                                 title: 'Invoice Report'
+                             }
+                         ]
+                     });
+                 });
+             </script>
+
+</asp:Content>

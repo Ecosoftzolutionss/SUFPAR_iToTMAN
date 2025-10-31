@@ -1,0 +1,653 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="IERP.SiteMaster" %>
+
+<!DOCTYPE html>
+<html>
+
+<head runat="server">
+    <title>ITOTMAN</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Stylesheets -->
+    <link href="<%= ResolveUrl("~/Referpak/toplink/all.min.css") %>" rel="stylesheet" />
+    <link href="<%= ResolveUrl("~/Referpak/dropdown/all.min.css") %>" rel="stylesheet" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="<%= ResolveUrl("~/Referpak/fontawesome/all.min.css") %>" rel="stylesheet" />
+    <link href="<%= ResolveUrl("~/Referpak/toplink/bootstrap.min.css") %>" rel="stylesheet" />
+    <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
+    <link href="<%= ResolveUrl("~/Referpak/vendors/bootstrap/dist/css/bootstrap.min.css") %>" rel="stylesheet">
+    <link href="<%= ResolveUrl("~/Referpak/vendors/font-awesome/css/font-awesome.min.css") %>" rel="stylesheet">
+    <link href="<%= ResolveUrl("~/Referpak/vendors/nprogress/nprogress.css") %>" rel="stylesheet">
+    <link href="<%= ResolveUrl("~/Referpak/vendors/google-code-prettify/bin/prettify.min.css") %>" rel="stylesheet">
+    <link href="<%= ResolveUrl("~/Referpak/build/css/custom.min.css") %>" rel="stylesheet">
+    <link href="<%= ResolveUrl("~/styles.css") %>" rel="stylesheet" />
+
+    <!-- Scripts -->
+    <script src="<%= ResolveUrl("~/Referpak/src/js/sweetalert.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/toplink/jquery.slim.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/toplink/popper.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js") %>"></script>
+
+    <script src="../Referpak/Datatable/jszip.min.js"></script>
+    <script src="../Referpak/Datatable/dataTables.buttons.min.js"></script>
+
+
+    <style>
+        .nav-sm .nav.side-menu .hr {
+            font-size: 25px !important;
+            text-align: center;
+            width: 100% !important;
+            margin-bottom: 5px;
+            margin-left: 1px !important;
+        }
+
+        .nav-sm .nav.side-menu .fon {
+            text-align: center !important;
+            font-weight: 400 !important;
+            font-size: 10px !important;
+            padding: 10px 5px !important;
+        }
+
+        .hr {
+            margin-left: 12px !important;
+        }
+
+        .hli {
+            MARGIN-LEFT: 10PX;
+        }
+
+        .nav-sm .nav.side-menu
+        .hli {
+            MARGIN-LEFT: 20PX;
+        }
+
+        .form-control {
+            height: 30PX;
+            padding: .375rem .75rem;
+            font-size: 0.9rem;
+            color: #080808 !important;
+            FONT-STRETCH: ultra-expanded;
+        }
+
+        .btn {
+            font-size: 0.8rem;
+        }
+        /* .mydatagrid {
+          border-color: white !important;
+      }*/
+
+
+        .required::after {
+            content: "*";
+            color: red;
+            margin-left: 2px;
+        }
+    </style>
+
+
+    <style>
+        /* Show child menu when the parent menu is clicked */
+        .side-menu li a {
+            cursor: pointer;
+        }
+
+            .side-menu li a .fa-chevron-down {
+                margin-left: auto;
+            }
+
+            .side-menu li a .fa-chevron-up {
+                margin-left: auto;
+            }
+
+        .child_menu {
+            display: none;
+        }
+
+        .side-menu li.active > .child_menu {
+            display: block;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #e8e8e8;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+            .user-info span {
+                margin-right: 10px;
+                font-weight: bold;
+            }
+
+            .user-info img {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+            }
+
+        .btn1 {
+            height: 32px;
+            width: 70px;
+        }
+
+        .btn2 {
+            height: 32px;
+            width: 100px;
+        }
+
+        thead {
+            background: #D3EFFF;
+        }
+
+        table.dataTable tbody th, table.dataTable tbody td {
+            padding: 1px 10px !important;
+        }
+
+        .form-group {
+            margin-bottom: 1px !important;
+        }
+
+        .col-md-55, .col-xs-12, .col-sm-1, .col-md-1, .col-lg-1, .col-xs-2, .col-sm-2, .col-md-2, .col-lg-2, .col-xs-3, .col-sm-3, .col-md-3, .col-lg-3, .col-xs-4, .col-sm-4, .col-md-4, .col-lg-4, .col-xs-5, .col-sm-5, .col-md-5, .col-lg-5, .col-xs-6, .col-sm-6, .col-md-6, .col-lg-6, .col-xs-7, .col-sm-7, .col-md-7, .col-lg-7, .col-xs-8, .col-sm-8, .col-md-8, .col-lg-8, .col-xs-9, .col-sm-9, .col-md-9, .col-lg-9, .col-xs-10, .col-sm-10, .col-md-10, .col-lg-10, .col-xs-11, .col-sm-11, .col-md-11, .col-lg-11, .col-sm-12, .col-md-12, .col-lg-12 {
+            padding-right: 5px !important;
+        }
+        .nav_menu {
+                background: #223858 !important;
+                color:#fff;
+        }
+        .nav-sm .container.body .col-md-3.left_col {
+            background: #051d40  !important;
+        }
+        .left_col {
+            background: #051d40  !important;
+            color:#000;
+        }
+/*        .site_title{
+                background: #28363D  !important;
+    color: #000 !important;
+        }*/
+/*        .nav-sm .nav.side-menu li a {
+                color: black !important;
+        }*/
+        .nav_title {
+            background:none;
+        }
+        .site_title {
+            padding-left: 7px !important;
+        }
+                .MOT th {
+            background: #28578f !important;
+            color: white;
+        }
+                body {
+  font-family: 'Quicksand', sans-serif;
+
+}
+
+    </style>
+</head>
+<body class="nav-sm" style="color: #000306 !important;" id="black" runat="server">
+    <form id="form1" runat="server">
+        <div class="container body">
+            <div class="main_container">
+                <div class="col-md-3 left_col">
+                    <div class="left_col scroll-view">
+                        <div class="navbar nav_title" style="border: 0;">
+    <%--                        <a href="" class="site_title"><span style="display: contents">IERP</span></a>--%>
+                                                        <asp:LinkButton ID="lnkDashboard" runat="server" CssClass="site_title" OnClick="lnkDashboard_Click">
+    <span style="display: contents;    font-size: 14px;">SUFPAR</span>
+</asp:LinkButton>
+                        </div>
+                        <div class="clearfix"></div>
+                        <br />
+                        <!-- sidebar menu -->
+                        <div id="sidebar-menu" class="main_menu_side hidden-print main_menu">
+                            <div class="menu_section">
+                                <ul class="nav side-menu">
+                                     <li><a><i class="fa fa-desktop"></i>Master<span class="fa fa-chevron-down"></span></a>
+      <ul class="nav child_menu">
+          <li id="comid" runat="server"><a href="<%= ResolveUrl("~/Master/COMPANY_MASTER.aspx") %>">Company</a></li>
+          <li id="part" runat="server"><a href="<%= ResolveUrl("~/Master/PART_MASTER.aspx") %>">Part</a></li>
+          <li id="price" runat="server"><a href="<%= ResolveUrl("~/Master/PRICE_MASTER.aspx") %>">Price</a></li>
+          <li id="user" runat="server"><a href="<%= ResolveUrl("~/Master/USER_MASTER.aspx") %>">User</a></li>
+          <%--<li id="budget" runat="server"><a href="<%= ResolveUrl("~/Master/BUDGET_MASTER.aspx") %>">Budget</a></li>--%>
+          <li id="tax" runat="server"><a href="<%= ResolveUrl("~/Master/TAX_MASTER.aspx") %>">Tax</a></li>
+          <%--<li id="trolley" runat="server"><a href="<%= ResolveUrl("~/Master/TROLLEY_MASTER.aspx") %>">Trolley</a></li>--%>
+          <li id="transport" runat="server"><a href="<%= ResolveUrl("~/Master/TRANSPORT_MASTER.aspx") %>">Transport</a></li>
+          <%--   <li id="Li5" runat="server"><a href="<%= ResolveUrl("~/Master/SPEC_MASTER.aspx") %>">RM Spec Code</a></li>
+          <li id="Li6" runat="server"><a href="<%= ResolveUrl("~/Master/RM_UPLOAD.aspx") %>">RM Master Upload</a></li>
+          <li id="Li11" runat="server"><a href="<%= ResolveUrl("~/Master/GENERAL_UPLOAD.aspx") %>">Part Master Upload</a></li>--%>
+          <li id="Li1" runat="server"><a href="<%= ResolveUrl("~/Production/BOM.aspx") %>">BOM</a></li>
+          <li id="department" runat="server"><a href="<%= ResolveUrl("~/Master/DEPARTMENT_MASTER.aspx") %>">DEPARTMENT MASTER</a></li>
+          <li id="machine" runat="server"><a href="<%= ResolveUrl("~/Master/MACHINE_MASTER.aspx") %>">MACHINE MASTER</a></li>
+          <li id="storemaster" runat="server"><a href="<%= ResolveUrl("~/Master/STORE_MASTER.aspx") %>">STORE MASTER</a></li>
+          <%--  <li id="Li14" runat="server"><a href="<%= ResolveUrl("~/Master/PARTMASTER_GROUPING.aspx") %>">Part Master Grouping</a></li>
+          <li id="VBM" runat="server"><a href="<%= ResolveUrl("~/Master/VENDOR_BLANKMASTER.aspx") %>">Vendor Blank Master Upload</a></li>
+          <li id="buded" runat="server"><a href="<%= ResolveUrl("~/Purchase/BUDGETEDIT.aspx") %>">Budget Edit</a></li>--%>
+      </ul>
+  </li>
+                                    <li><a><i class="fa fa-bilibili"></i>Purchase<span class="fa fa-chevron-down"></span></a>
+                                        <!-- Purchase Menu -->
+                                        <ul class="nav child_menu">
+                                            <!-- PR Main Menu -->
+                                          <%--  <li id="pr" runat="server"><a href="<%= ResolveUrl("~/Purchase/PR.aspx") %>">Purchase Request</a></li>--%>
+                                            <%--<li>
+                                                <a>PR<span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">
+                                                   
+                                                </ul>
+                                            </li>--%>
+                                            <!-- PO Main Menu -->
+                                            <li id="purchaseorder" runat="server"><a href="<%= ResolveUrl("~/Purchase/PURCHASE_ORDER.aspx") %>">Purchase Order</a></li>
+                                            <li id="Li27" runat="server"><a href="<%= ResolveUrl("~/Purchase/Po_APPROVAL.aspx") %>">PO Approval</a></li>
+                                            <%--<li id="Li27" runat="server"><a href="<%= ResolveUrl("~/Purchase/Po_Amendment.aspx") %>">PO Amendment</a></li>--%>
+                                                    
+                                            <%--  <li>
+                                                <a>PO<span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">
+                                                  
+                                                </ul>
+                                            </li>--%>
+                                            <!-- GR Main Menu -->
+                                            <li>
+                                                <%--<a>Goods Receipt <span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">--%>
+                                                    <li id="manualguds" runat="server">
+                                                        <a href="<%= ResolveUrl("~/Purchase/MANUAL_GOODS_RECEIPT.aspx") %>">Goods Receipt</a>
+                                                    </li>
+                                                   <li id="Li13" runat="server"><a href="<%= ResolveUrl("~/Master/STOREMOVEMENT.aspx") %>">Store Movement</a></li>
+                                                   <%-- <li id="Li181" runat="server"><a href="<%= ResolveUrl("~/Purchase/CKDGR.aspx") %>">CKD GR</a></li>
+                                                    <li id="NONPOCKD" runat="server"><a href="<%= ResolveUrl("~/Purchase/NONPO_CKD.aspx") %>">NONPO CKD GR</a></li>
+                                                    <li id="Li156" runat="server"><a href="<%= ResolveUrl("~/Purchase/SERVICEGR.aspx") %>">Service GR</a></li>
+                                                    <li id="Li19" runat="server"><a href="<%= ResolveUrl("~/Purchase/SCRAP_GRN.aspx") %>">Scarp GR</a></li>--%>
+                                                    <%--<li id="vendorguds" runat="server">
+                                                        <a href="<%= ResolveUrl("~/Purchase/VENDOR_GOODS_RECEIPT.aspx") %>">Vendor</a>
+                                                    </li>--%>
+                                                    <%--<li id="Li12" runat="server"><a href="<%= ResolveUrl("~/Purchase/GRRECEIPT.aspx") %>">GR Label</a></li>--%>
+
+                                                  <%--  <li>
+                                                        <a>RM GR<span class="fa fa-chevron-down"></span></a>
+                                                        <ul class="nav child_menu">--%>
+                                                            <!-- ✅ Added a nested child menu for RM -->
+                                                           <%-- <li id="Li25" runat="server"><a href="<%= ResolveUrl("~/Purchase/PURCHASEGRRM.aspx") %>">Purschase </a></li>--%>
+                                                            <%--<li id="rmservice" runat="server" visible="false"><a href="<%= ResolveUrl("~/Purchase/RM_COILGR.aspx") %>">JobWork</a></li>--%>
+                                                          <%--  <li id="Li28" runat="server"><a href="<%= ResolveUrl("~/Purchase/RM.aspx") %>">JOBWORK</a></li>
+                                                        </ul>
+                                                    </li>
+
+
+
+                                                    <li>
+                                                        <a>OLD RM GR<span class="fa fa-chevron-down"></span></a>
+                                                        <ul class="nav child_menu">--%>
+                                                            <!-- ✅ Added a nested child menu for RM -->
+                                                            <%--<li id="rmcoilgr" runat="server"><a href="<%= ResolveUrl("~/Purchase/PURCHASEGR.aspx") %>">Purschase </a></li>--%>
+                                                            <%--<li id="rmservice" runat="server" visible="false"><a href="<%= ResolveUrl("~/Purchase/RM_COILGR.aspx") %>">JobWork</a></li>--%>
+                                                          <%--  <li id="Li13" runat="server"><a href="<%= ResolveUrl("~/Purchase/RMRECEIPT.aspx") %>">JOBWORK</a></li>
+                                                        </ul>
+                                                    </li>
+                                                    <li id="nonpo" runat="server">
+                                                        <a href="<%= ResolveUrl("~/Purchase/NON_PO.aspx") %>">Others</a>
+                                                    </li>--%>
+                                               <%-- </ul>--%>
+                          <%--                             <li id="Li7" runat="server"><a href="<%= ResolveUrl("~/Purchase/MATERIALREQUESTGEN.aspx") %>">Material Request </a></li>--%>
+                                            </li>
+
+
+<%--                                            <li>
+                                                <a>Material Issue<span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">--%>
+                                                    <!-- ✅ Added a nested child menu for RM -->
+
+                                                    <li id="Li3" runat="server"><a href="<%= ResolveUrl("~/Production/MATERIAL_ISSUE.aspx") %>">Material Issue</a></li>
+                                                      <li id="Li4" runat="server"><a href="<%= ResolveUrl("~/Purchase/PACKING.aspx") %>">PACKING</a></li>
+                                                          <li id="Li5" runat="server"><a href="<%= ResolveUrl("~/Purchase/ACTUAL_AND_PLANNED.aspx") %>">ACTUAL V/S PLANNED</a></li>
+                                                         <li id="Li6" runat="server"><a href="<%= ResolveUrl("~/Purchase/DayWiseDispatchActualVsPlanned.aspx") %>">DAY WISE ACTUAL V/S PLANNED</a></li>
+                                                 <%--   <li id="servicedc" runat="server"><a href="<%= ResolveUrl("~/Purchase/VENDOR_ISSUE.aspx") %>">Vendor Issue</a></li>
+                                                    <li id="Li8" runat="server"><a href="<%= ResolveUrl("~/Purchase/SERVICE_DC.aspx") %>">Jobwork Issue</a></li>--%>
+                                          <%--          <li id="Li10" runat="server"><a href="<%= ResolveUrl("~/Purchase/GENERALREQ.aspx") %>">Material Issue </a></li>--%>
+                                                    <%--<li id="Li15" runat="server"><a href="<%= ResolveUrl("~/Purchase/RM_ISSUE.aspx") %>">RM Issue </a></li>--%>
+
+<%--                                                </ul>
+                                            </li>--%>
+                                            <%--<li>
+                                                <a>Cancel<span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">
+                                                      <li id="PRCAN" runat="server">
+      <a href="<%= ResolveUrl("~/Purchase/PR_CANCEL.aspx") %>">PR</a>
+  </li>
+                                                    <li id="Li22" runat="server">
+                                                        <a href="<%= ResolveUrl("~/Purchase/Cancel.aspx") %>">PO</a>
+                                                    </li>
+                                                    <li>
+                                                        <a>GRN<span class="fa fa-chevron-down"></span></a>
+                                                        <ul class="nav child_menu">
+                                                            <li id="Li21" runat="server">
+                                                                <a href="<%= ResolveUrl("~/Purchase/GR_Cancel.aspx") %>">RM </a>
+                                                            </li>
+                                                            <li id="VENCAN" runat="server">
+                                                                <a href="<%= ResolveUrl("~/Purchase/VENDORGRNCANCEL.aspx") %>">VENDOR </a>
+                                                            </li>
+                                                            <li id="GENCAN" runat="server">
+                                                                <a href="<%= ResolveUrl("~/Purchase/GENGRNCANCEL.aspx") %>">GENERAL </a>
+                                                            </li>
+                                                            <li id="CKDCAN" runat="server">
+                                                                <a href="<%= ResolveUrl("~/Purchase/CKDGRNCANCEL.aspx") %>">CKD </a>
+                                                            </li>
+                                                        </ul>
+                                                    </li>
+                                                    <li id="Li23" runat="server">
+                                                        <a href="<%= ResolveUrl("~/Purchase/DC_CANCEL.aspx") %>">DC</a>
+                                                    </li>
+                                                    <li id="Li24" runat="server">
+                                                        <a href="<%= ResolveUrl("~/Purchase/SCRP GR CANCEL.aspx") %>">SCRAP</a>
+                                                    </li>
+                                                </ul>
+                                            </li>--%>
+
+                                            <!-- DC Main Menu -->
+<%--                                            <li>
+                                                <a>DC<span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">
+                                                    <li id="manualdc" runat="server"><a href="<%= ResolveUrl("~/Purchase/MANUAL_DC.aspx") %>">Manual DC</a></li>
+                                                           <li id="Li12" runat="server"><a href="<%= ResolveUrl("~/Purchase/CUSTOMER_RECEIVING.aspx") %>">CUSTOMER RECEIVE</a></li>
+                                                    <li id="Li26" runat="server"><a href="<%= ResolveUrl("~/Purchase/VENDOR_INWARD.aspx") %>">INWARD DC  </a></li>
+                                                    <li id="Li5" runat="server"><a href="<%= ResolveUrl("~/Purchase/DC_CLOSE.aspx") %>">DC CLOSE </a></li>
+                                                </ul>
+                                            </li>--%>
+
+                                           <%-- <li id="Li16" runat="server"><a href="<%= ResolveUrl("~/Purchase/Scrapbudget.aspx") %>">Scrap Budget</a></li>
+                                            <li id="Li17" runat="server"><a href="<%= ResolveUrl("~/Purchase/STOCKUPDATE.aspx") %>">Stock Update</a></li>
+                                           <li id="grnup" runat="server"><a href="<%= ResolveUrl("~/Purchase/GRNUPDATE.aspx") %>">GRN Update</a></li>
+                                            
+                                            <!-- RM Main Menu -->
+                                            <li>
+                                                <a>Old Issue<span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">
+                                                    <!-- ✅ Added a nested child menu for RM -->
+
+                                                    <li id="Li300" runat="server"><a href="<%= ResolveUrl("~/OLDISSUE/VENDOR_ISSUES.aspx") %>">Vendor Issue</a></li>
+                                                    <li id="Li310" runat="server"><a href="<%= ResolveUrl("~/OLDISSUE/SERVICE_DCS.aspx") %>">Jobwork Issue</a></li>
+                                                </ul>
+                                            </li>
+                                              <li id="DCREPRINT" runat="server"><a href="<%= ResolveUrl("~/Purchase/DC_REPRINT.aspx") %>">DC REPRINT</a></li>--%>
+                                        </ul>
+                                    </li>
+                                    <li><a><i class="fa fa-industry"></i>Production<span class="fa fa-chevron-down"></span></a>
+                                        <ul class="nav child_menu">
+                                            <!-- production menu -->
+                                                      <li id="Li2" runat="server"><a href="<%= ResolveUrl("~/Production/WORK_ORDER.aspx") %>">Work Order</a></li>
+<%--                                             <li id="Li4" runat="server"><a href="<%= ResolveUrl("~/Production/PRODUCTION_LIST.aspx") %>">Production List</a></li>
+                                                  <li id="Li6" runat="server"><a href="<%= ResolveUrl("~/Production/PRODUCTION_REJECT.aspx") %>">Production Reject</a></li>
+                                                       <li id="Li8" runat="server"><a href="<%= ResolveUrl("~/Production/PRODUCTION_REJECTIONAL_APPROVED.aspx") %>">Production Reject Approval</a></li>
+
+                                                             <li id="Li11" runat="server"><a href="<%= ResolveUrl("~/Production/Production_Return_Approval.aspx") %>">Production Return Approval</a></li>
+                                            <li id="Li18" runat="server"><a href="<%= ResolveUrl("~/Purchase/Production_Return.aspx") %>">Production Return</a></li>
+
+                                  
+
+                                           
+                                            
+                                     
+                                            
+                    <li id="Li9" runat="server"><a href="<%= ResolveUrl("~/Production/DC_GR.aspx") %>">DC GR </a></li>--%>
+                                        </ul>
+                                    </li>
+
+                                    <li id="report" runat="server"><a><i class="fa fa-sitemap"></i>Reports <span class="fa fa-chevron-down"></span></a>
+
+                                        <!-- Purchase Menu -->
+                                        <ul class="nav child_menu">
+                                            <!-- PR Main Menu -->
+                                            <li>
+                                                <a>Purchase<span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">
+                                <%--                    <li><a href="<%= ResolveUrl("~/REPORTS/GATE_ENTRY_REPORT.aspx") %>">Gate Entry</a></li>--%>
+                                                            <li><a href="<%= ResolveUrl("~/PURCHASE_ORDER_REPORT.aspx") %>">PURCHASE ORDER REPORT</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_REPORT.aspx") %>">Goods Receipt with Same Inv Qty and Actual Qty</a></li>
+                                                        <li><a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_REPORT_DIFF.aspx") %>">Goods Receipt with Different Inv Qty and Actual Qty</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_ISSUE_REPORT.aspx") %>">Material Issue</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_REQUEST_REPORT.aspx") %>">Material Request</a></li>
+<%--                                                     <li><a href="<%= ResolveUrl("~/REPORTS/VENDORGRN_REPORT.aspx") %>">Vendor Goods Receipt</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/GR_INSPECTION_REPORT.aspx") %>">GR Inspection</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/PO_REPORT.aspx") %>">Purchase Order</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/PRICEMASTER_REPORT.aspx") %>">Pricemaster Report</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/PURCHASE_REPORT.aspx") %>">Purchase Request</a></li>--%>
+
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/STOCK_REPORT.aspx") %>">STOCK</a></li>
+                                                                  <li><a href="<%= ResolveUrl("~/REPORTS/LIVESTOCK_REPORT.aspx") %>">LIVE STOCK</a></li>
+                                                                 <li><a href="<%= ResolveUrl("~/REPORTS/STOCK_LEDGER_REPORT.aspx") %>">STOCK LEDGER</a></li>
+                                                            <li><a href="<%= ResolveUrl("~/REPORTS/PACKING_REPORT.aspx") %>">PACKING DETAILS</a></li>
+                                              <%--          <li><a href="<%= ResolveUrl("~/REPORTS/CHILD_STOCK_REPORT.aspx") %>">CHILD STOCK REPORT</a></li>--%>
+                                       <%--             <li><a href="<%= ResolveUrl("~/REPORTS/DC_REPORT.aspx") %>">DC</a></li>--%>
+<%--                                                    <li><a href="<%= ResolveUrl("~/REPORTS/BATCHWISE_REPORT.aspx") %>">BatchWise Report</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/BUDGET_REPORT.aspx") %>">Budget Report</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/SCARP_REPORT.aspx") %>">Scrap Report</a></li>--%>
+
+<%--                                                    <li><a href="<%= ResolveUrl("~/REPORTS/LEDGER_REPORT.aspx") %>">Ledger Report</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/COMPANY_REPORT.aspx") %>">Company Report</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/Reconciliation_REPORT.aspx") %>">Reconciliation Report</a></li>--%>
+                                                </ul>
+                                            </li>
+<%--                                            <li>
+                                                <a>Purchase Cancel <span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/PO_CANCEL_REPORT.aspx") %>">Purchase Order</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_CANCEL_REPORT.aspx") %>">Goods Receipt</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/DC_CANCEL_REPORT.aspx") %>">DC</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/SCRAP_CANCEL_REPORT.aspx") %>">Scrap </a></li>
+
+                                                </ul>
+                                            </li>--%>
+                                            <!-- PO Main Menu -->
+<%--                                            <li>
+                                                <a>Production<span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_ISSUE_REPORT.aspx") %>">Material Issue</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_REQUEST_REPORT.aspx") %>">Material Request</a></li>
+                                                                <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_RETURN_REPORT.aspx") %>">Production Return</a></li>
+                                                              <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_REJECTION_REPORT.aspx") %>">Production Reject</a></li>
+                                                
+                                          <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_ENTRY_REPORT.aspx") %>">Production Entry Report</a></li>
+                                                        <li><a href="<%= ResolveUrl("~/REPORTS/DC_REPORT.aspx") %>">Manual Dc Report</a></li>
+                                                                               <li><a href="<%= ResolveUrl("~/REPORTS/DC_INWARD.aspx") %>">Dc Inward Report</a></li>
+                                                                                          <li><a href="<%= ResolveUrl("~/REPORTS/PURCHASE_DC_INWARD.aspx") %>">Purchase Dc Inward Report</a></li>
+                                                            <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_REPORT.aspx") %>">Production Stock</a></li>
+                                                       <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_CHILD_REPORT.aspx") %>">Production Child Stock</a></li>
+                                                </ul>
+                                            </li>--%>
+<%--                                            <li>
+                                                <a>Sales<span class="fa fa-chevron-down"></span></a>
+                                                <ul class="nav child_menu">
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/CUMPARTS.aspx") %>">Parts Report</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/CUSTOMERWISE_REPORT.aspx") %>">Customerwise Report</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/Daily_Report.aspx") %>">Daily Report</a></li>
+                                                     <li><a href="<%= ResolveUrl("~/REPORTS/TRANSPORT_NAME.aspx") %>">Transport Name Report</a></li>
+                                                    <li><a href="<%= ResolveUrl("~/REPORTS/CUSTOMERTRIPINVOICE.aspx") %>">Invoice Daily Report</a></li>
+
+                                                </ul>
+                                            </li>--%>
+                                        </ul>
+                                    </li>
+                                                                         <li><a><i class="fa fa-desktop"></i>Settings<span class="fa fa-chevron-down"></span></a>
+      <ul class="nav child_menu">
+          <li id="email" runat="server"><a href="<%= ResolveUrl("EmailMaster.aspx") %>">Email Master</a></li>
+      </ul>
+  </li>
+
+                                    <li><a href="<%= ResolveUrl("~/Login.aspx") %>"><i class="fa fa-sign-out"></i>Logout</a></li>
+
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- top navigation -->
+
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+
+            </div>
+        </div>
+
+
+        <!-- /page content -->
+
+        <!-- footer content -->
+        <footer>
+            <div class="pull-right">
+                <a href="https://Ecosoftzolutions.org/">Powered by Ecosoftzolutions </a>
+            </div>
+            <div class="clearfix"></div>
+        </footer>
+
+    </form>
+    <!-- /compose -->
+
+    <!-- jQuery -->
+    <script src="<%= ResolveUrl("~/Referpak/vendors/jquery/dist/jquery.min.js") %>"></script>
+
+    <!-- Bootstrap -->
+    <script src="<%= ResolveUrl("~/Referpak/vendors/bootstrap/dist/js/bootstrap.bundle.min.js") %>"></script>
+
+    <!-- FastClick -->
+    <script src="<%= ResolveUrl("~/Referpak/vendors/fastclick/lib/fastclick.js") %>"></script>
+
+    <!-- NProgress -->
+    <script src="<%= ResolveUrl("~/Referpak/vendors/nprogress/nprogress.js") %>"></script>
+
+    <!-- bootstrap-wysiwyg -->
+    <script src="<%= ResolveUrl("~/Referpak/vendors/bootstrap-wysiwyg/js/bootstrap-wysiwyg.min.js") %>"></script>
+
+    <script src="<%= ResolveUrl("~/Referpak/vendors/jquery.hotkeys/jquery.hotkeys.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/vendors/google-code-prettify/src/prettify.js") %>"></script>
+
+    <!-- DataTables -->
+    <script src="<%= ResolveUrl("~/Referpak/Datatable/jquery.dataTables.min.js") %>"></script>
+    <link href="<%= ResolveUrl("~/Referpak/Datatable/jquery.dataTables.css") %>" rel="stylesheet" />
+
+    <link href="<%= ResolveUrl("~/Referpak/Datatable/buttons.dataTables.min.css") %>" rel="stylesheet" />
+    <script src="<%= ResolveUrl("~/Referpak/Datatable/dataTables.buttons.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/Datatable/buttons.flash.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/Datatable/buttons.html5.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/Datatable/buttons.print.min.js") %>"></script>
+
+    <!-- Custom Theme Scripts -->
+    <script src="<%= ResolveUrl("~/Referpak/build/js/custom.min.js") %>"></script>
+
+    <!-- Select2 -->
+    <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js") %>"></script>
+
+
+    <script type="text/javascript">
+        function allowDecimal(event) {
+            var charCode = (event.which) ? event.which : event.keyCode;
+
+            // Allow control keys (backspace, delete, etc.)
+            if (charCode === 8 || charCode === 46) {
+                return true;
+            }
+
+            // Allow only one decimal point
+            var inputValue = event.target.value;
+            if (charCode === 46 && inputValue.indexOf('.') !== -1) {
+                return false;
+            }
+
+            // Allow digits (0-9)
+            if (charCode >= 48 && charCode <= 57) {
+                return true;
+            }
+
+            // If any other key is pressed, don't allow
+            return false;
+        }
+    </script>
+
+    <script>
+        function isAlphanumeric(event) {
+            var charCode = event.charCode || event.keyCode;
+            // Allow letters (a-z, A-Z), numbers (0-9), and control keys like backspace (8)
+            if (
+                (charCode >= 48 && charCode <= 57) || // 0-9
+                (charCode >= 65 && charCode <= 90) || // A-Z
+                (charCode >= 97 && charCode <= 122) || // a-z
+                charCode == 8 || // Backspace
+                charCode == 13 // Enter
+            ) {
+                return true;
+            }
+            return false; // Block other characters
+        }
+
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const menuItems = document.querySelectorAll(".side-menu > li > a");
+
+            menuItems.forEach(item => {
+                item.addEventListener("click", function (event) {
+                    event.stopPropagation(); // Prevent event from bubbling up to the document
+
+                    // Close all open submenus except the clicked one
+                    document.querySelectorAll(".side-menu > li > ul.child_menu").forEach(submenu => {
+                        if (submenu !== this.nextElementSibling) {
+                            submenu.style.display = "none";
+                        }
+                    });
+
+                    // Toggle the clicked submenu
+                    let submenu = this.nextElementSibling;
+                    if (submenu && submenu.classList.contains("child_menu")) {
+                        submenu.style.display = (submenu.style.display === "block") ? "none" : "block";
+                    }
+                });
+            });
+
+            // Close all submenus when clicking anywhere on the page (outside the menu)
+            document.addEventListener("click", function () {
+                document.querySelectorAll(".side-menu > li > ul.child_menu").forEach(submenu => {
+                    submenu.style.display = "none";
+                });
+            });
+
+            // Prevent menu from closing when clicking inside it
+            document.querySelector(".side-menu").addEventListener("click", function (event) {
+                event.stopPropagation();
+            });
+        });
+    </script>
+
+    <%-- <script>
+        $(document).ready(function () {
+            // Toggle the visibility of child menus
+            $('.side-menu li > a').click(function (e) {
+                var $this = $(this);
+                var $parent = $this.parent('li');
+
+                // Close other open menus
+                if (!$parent.hasClass('active')) {
+                    $parent.siblings().removeClass('active').find('.child_menu').slideUp();
+                    $parent.addClass('active').find('.child_menu').slideDown();
+                } else {
+                    $parent.removeClass('active').find('.child_menu').slideUp();
+                }
+
+                e.stopPropagation();
+            });
+        });
+
+    </script>--%>
+</body>
+</html>
+

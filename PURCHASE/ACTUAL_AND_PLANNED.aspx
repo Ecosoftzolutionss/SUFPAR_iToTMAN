@@ -1,0 +1,158 @@
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ACTUAL_AND_PLANNED.aspx.cs" Inherits="IERP.ACTUAL_AND_PLANNED" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+
+    <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
+    <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js") %>"></script>
+
+    <style>
+        @keyframes blink {
+            0% { opacity: 1; color: red; }
+            50% { opacity: 0; color: red; }
+            100% { opacity: 1; color: red; }
+        }
+        .blinking-text { animation: blink 1s infinite; }
+        .required::after { content: "*"; color: red; margin-left: 2px; }
+        .hidden-file-upload { display: none; }
+        .custom-file-upload {
+            display: inline-block;
+            padding: 7px 20px;
+            cursor: pointer;
+            background-color: #4f52568f;
+            color: white;
+            border-radius: 4px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .custom-file-upload:hover { background-color: #4f52568f; }
+    </style>
+
+    <div class="top_nav">
+        <div class="nav_menu">
+            <div class="nav toggle">
+                <a id="menu_toggle"><i class="fa fa-bars"></i></a>
+            </div>
+            <nav class="nav navbar-nav">
+                <ul class="navbar-right" style="text-align: center">
+                    <span style="font-size: 20px; text-align: center; font-weight: 600;">STOCK UPDATE</span>
+                    <li class="nav-item dropdown open" style="padding-left: 15px;">
+                        <a href="javascript:;" class="user-profile">
+                            Welcome <asp:Label ID="lbusername" runat="server" Text="Label" Style="color: #28a745"></asp:Label>
+                            <img src="<%= ResolveUrl("~/Img/user.png") %>" alt="">
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <div class="right_col" role="main">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="x_panel">
+                    <div class="x_content">
+                        <div class="row">
+                            <br />
+                            <div class="col-lg-3">
+                                <div class="form-group row">
+                                    <label for="Year" class="col-sm-4 col-form-label required">Year</label>
+                                    <div class="col-sm-6">
+                                        <asp:DropDownList ID="ddlYear" runat="server" class="form-control"></asp:DropDownList>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="form-group row">
+                                    <label for="Month" class="col-sm-4 col-form-label required">Month</label>
+                                    <div class="col-sm-6">
+                                        <asp:DropDownList ID="ddlMonth" runat="server" class="form-control">
+                                            <asp:ListItem Value="0">Select Month</asp:ListItem>
+                                            <asp:ListItem Value="1">January</asp:ListItem>
+                                            <asp:ListItem Value="2">February</asp:ListItem>
+                                            <asp:ListItem Value="3">March</asp:ListItem>
+                                            <asp:ListItem Value="4">April</asp:ListItem>
+                                            <asp:ListItem Value="5">May</asp:ListItem>
+                                            <asp:ListItem Value="6">June</asp:ListItem>
+                                            <asp:ListItem Value="7">July</asp:ListItem>
+                                            <asp:ListItem Value="8">August</asp:ListItem>
+                                            <asp:ListItem Value="9">September</asp:ListItem>
+                                            <asp:ListItem Value="10">October</asp:ListItem>
+                                            <asp:ListItem Value="11">November</asp:ListItem>
+                                            <asp:ListItem Value="12">December</asp:ListItem>
+                                        </asp:DropDownList>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-3">
+                                <label for="StockUpdate" class="col-form-label required">Stock Update</label>
+                                <asp:FileUpload ID="FileUpload1" runat="server" CssClass="hidden-file-upload" accept=".xlsx" />
+                                <label class="custom-file-upload" for="<%= FileUpload1.ClientID %>">
+                                    Choose File <i class="fa-solid fa-upload" style="margin-left:10px;"></i>
+                                </label>
+                                <span id="fileNameDisplay"></span>
+                            </div>
+
+                            <div class="col-lg-2">
+                                <asp:Button runat="server" Text="Save" ID="Button1" CssClass="btn btn-primary" OnClick="Save_Click" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12" style="text-align:center">
+                                <asp:Label runat="server" ID="lbalert" Style="font-size:20px" CssClass="blinking-text"></asp:Label>
+                            </div>
+                        </div>
+
+                        <asp:GridView ID="GridView1" runat="server" CssClass="mydatagrid MOT" AutoGenerateColumns="False">
+                            <Columns>
+                               <asp:TemplateField HeaderText="S.NO" SortExpression="" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                        <ItemTemplate>
+                                            <asp:Label runat="server" Text="<%#Container.DataItemIndex+1 %>" CssClass="form-label"></asp:Label>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                <asp:BoundField DataField="CUSTOMER_NAME" HeaderText="Customer Name" />
+                                <asp:BoundField DataField="PART_NO" HeaderText="Part No" />
+                                <asp:BoundField DataField="QTY" HeaderText="Quantity" />
+                                <asp:BoundField DataField="TIMESTAMP" HeaderText="Time Stamp" DataFormatString="{0:dd-MMM-yyyy HH:mm:ss}" />
+                                <asp:BoundField DataField="USERNAME" HeaderText="User Name" />
+                            </Columns>
+                        </asp:GridView>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('<%= FileUpload1.ClientID %>').addEventListener('change', function () {
+            var fileName = this.files.length > 0 ? this.files[0].name : "No file chosen";
+            document.getElementById("fileNameDisplay").textContent = fileName;
+        });
+    </script>
+                <script>
+                    $("#<%= ddlMonth.ClientID %>").select2({
+                        /*placeholder: "Select a company name/id Type",*/
+                        /*allowClear: true*/
+                    });
+                </script>
+                    <script>
+                        $("#<%= ddlYear.ClientID %>").select2({
+                            /*placeholder: "Select a company name/id Type",*/
+                            /*allowClear: true*/
+                        });
+                    </script>
+         <script type="text/javascript">
+             $(function () {
+                 $("[id*=GridView1]").DataTable(
+                     {
+                         bLengthChange: true,
+                         lengthMenu: [[10, 15, -1], [10, 15, "All"]],
+                         bFilter: true,
+                         bSort: true,
+                         bPaginate: true
+                     });
+             });
+         </script>
+</asp:Content>
