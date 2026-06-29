@@ -198,8 +198,8 @@ namespace IERP
                 txtGRSearch.Focus();
                 return;
             }
-            string[] parts = scannedValue.Split(' ');
-            if (parts.Length < 2)
+            int firstSpaceIndex = scannedValue.IndexOf(' ');
+            if (firstSpaceIndex < 1)
             {
                 lbalert.Visible = true;
                 lbalert.Text = "Invalid format. Expected format: GR_NO PART_NO";
@@ -207,8 +207,9 @@ namespace IERP
                 txtGRSearch.Focus();
                 return;
             }
-            string grNo = parts[0];
-            string partNo = parts[1];
+
+            string grNo = scannedValue.Substring(0, firstSpaceIndex);
+            string partNo = scannedValue.Substring(firstSpaceIndex + 1);
             // Validate GR_NO and PART_NO in STORE_TRANSACTION
             string query = @"SELECT TOP 1 ID, STORE_NAME, PART_NO, GR_NO, RACK_NO, QTY
                     FROM STORE_TRANSACTION

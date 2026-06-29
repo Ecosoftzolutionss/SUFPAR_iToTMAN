@@ -8,7 +8,11 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-
+using System.Net;
+using System.Net.Sockets;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 namespace HSMI_E2MS
 {
     public partial class Login : System.Web.UI.Page
@@ -62,6 +66,47 @@ WHERE TRY_CAST(QTY AS FLOAT) < 0 OR TRY_CAST(QTYKGS AS FLOAT) < 0;";
 
             user.Focus();
         }
+       
+
+
+        public string GetSystemNoByUsername(string username)
+        {
+            string systemNo = "";
+
+            try
+            {
+                // ✅ Connection String (Web.config nundi)
+                string conStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
+
+                using (SqlConnection con = new SqlConnection(conStr))
+                {
+                    string qry = "SELECT SYSTEM_NO FROM USER_MASTER WHERE USER_NAME = @username";
+
+                    using (SqlCommand cmd = new SqlCommand(qry, con))
+                    {
+                        cmd.Parameters.AddWithValue("@username", username);
+
+                        con.Open();
+
+                        object result = cmd.ExecuteScalar();
+
+                        if (result != null)
+                        {
+                            systemNo = result.ToString();
+                        }
+
+                        con.Close();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Utilities.LogErrors(ex);
+            }
+
+            return systemNo;
+        }
+
         protected void but_Click(object sender, EventArgs e)
         {
             try
@@ -70,76 +115,64 @@ WHERE TRY_CAST(QTY AS FLOAT) < 0 OR TRY_CAST(QTYKGS AS FLOAT) < 0;";
                 string username = user.Text.Trim();
                 string password = pass.Text.Trim();
 
-                if (username == "ADMIN" && password == "admin@123")
-                {
-                    Session["id"] = "1";
-                    Session["disname"] = "Admin";
-                    //    con.Open();
-                    //    string qry = "SELECT * FROM [ADMIN] WHERE   [USERNAME] = '" + username.Trim() + "' and [PASSWORD] = '" + password.Trim() + "' ";
-                    //    SqlDataReader rdr = Utilities.executeQuery(qry);
-                    //    if (rdr.Read())
-                    //    {
-                    //        Session["id"] = rdr["ID"].ToString();
-                    //        Session["username"] = rdr["USERNAME"].ToString();
-                    //        Session["dpass"] = rdr["PASSWORD"].ToString();
-                    //        Session["disname"] = rdr["DISPLAYNAME"].ToString();
-                    //        Session["plant"] = rdr["PLANT"].ToString();
-                    //        Label1.Text = rdr["ID"].ToString();
-                    //        Response.Redirect("Dashboard.aspx");
-                    //    }
-                    //    else
-                    //    {
-                    //        Label1.Visible = true;
-                    //        Label1.Text = "Wrong Credentials";
+                string deviceId = hdnDeviceId.Value; // ✅ Frontend device id
+                string systemNo = GetSystemNoByUsername(username); // ✅ DB system no
 
-                    //        pass.Focus();
-                    //        pass.Text = "";
-                    //        user.Text = "";
-                    //    }
-                    //    con.Close();
-                    Response.Redirect("MOT_DASHBOARD.aspx");
-                }
-                else
+                // 🔥 STEP 1: SYSTEM CHECK
+                bool isValidSystem = false;
+
+                // SYSTEM_NO split (comma separated)
+                string[] systemList = systemNo.Split(',');
+
+                foreach (string sys in systemList)
                 {
-                    con.Open();
-                    string qry = "SELECT * FROM USER_MASTER WHERE  [USER_NAME] = '" + username.Trim() + "' and [PASSWORD] = '" + password.Trim() + "' ";
-                    SqlDataReader rdr = Utilities.executeQuery(qry);
+                    if (sys.Trim() == deviceId)
+                    {
+                        isValidSystem = true;
+                        break;
+                    }
+                }
+
+                // ❌ If no match
+                if (!isValidSystem)
+                {
+                    Label1.Visible = true;
+                    Label1.Text = "ACCESS DENIED - INVALID SYSTEM";
+                    return;
+                }
+
+                // 🔥 STEP 2: LOGIN CHECK
+                con.Open();
+                string qry = "SELECT * FROM USER_MASTER WHERE USER_NAME=@username AND PASSWORD=@password";
+
+                using (SqlCommand cmd = new SqlCommand(qry, con))
+                {
+                    cmd.Parameters.AddWithValue("@username", username);
+                    cmd.Parameters.AddWithValue("@password", password);
+
+                    SqlDataReader rdr = cmd.ExecuteReader();
+
                     if (rdr.Read())
                     {
                         Session["id"] = rdr["USER_ID"].ToString();
-                        Session["username"] = rdr["USER_NAME"].ToString();                     
+                        Session["username"] = rdr["USER_NAME"].ToString();
                         Session["disname"] = rdr["USER_NAME"].ToString();
-                        Session["dpass"] = rdr["PASSWORD"].ToString();
                         Session["department"] = rdr["USER_DEPT"].ToString();
                         Session["division"] = rdr["USER_DIV"].ToString();
-                        //Label1.Text = rdr["USER_ID"].ToString();
+                        Session["system_no"] = rdr["SYSTEM_NO"].ToString();
 
-                        if (password.Trim() == Session["dpass"].ToString())
-                        {
-                            Response.Redirect("MOT_DASHBOARD.aspx");
-                        }
-                        else
-                        {
-                            Label1.Visible = true;
-                            Label1.Text = "Wrong Credentials";
-                            pass.Focus();
-                            pass.Text = "";
-                            user.Text = "";
-                            return;
-                        }
+                        Response.Redirect("MOT_DASHBOARD.aspx");
                     }
                     else
                     {
                         Label1.Visible = true;
                         Label1.Text = "Wrong Credentials";
-
-                        pass.Focus();
-                        pass.Text = "";
-                        user.Text = "";
                     }
+
                     rdr.Close();
-                    con.Close();
                 }
+
+                con.Close();
             }
             catch (Exception ex)
             {

@@ -1,6 +1,14 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="GOODS_RECEIPT_REPORT_DIFF.aspx.cs" Inherits="IERP.GOODS_RECEIPT_REPORT_DIFF" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
+
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
     <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>
     <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
@@ -49,7 +57,7 @@
             </div>
             <nav class="nav navbar-nav">
                 <ul class=" navbar-right" style="text-align: center">
-                    <span style="font-size: 20px; text-align: center; font-weight: 600;">GOODS RECEIPT REPORT</span>
+                    <span style="font-size: 20px; text-align: center; font-weight: 600;">GOODS RECEIPT REPORT DIFF INV & ACTUAL QTY</span>
                     <li class="nav-item dropdown open" style="padding-left: 15px;">
 
                         <a href="javascript:;" class="user-profile " aria-haspopup="true" id="navbarDropdown" data-toggle="dropdown" aria-expanded="false">Welcome
@@ -70,7 +78,7 @@
                             <br />
                             <div class="col-lg-4">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-4 col-form-label">Company Name</label>
+                                    <label for="Description" class="col-sm-4 col-form-label">Supplier Name</label>
                                     <div class="col-sm-7">
                                         <%--        <asp:DropDownList runat="server" class="form-control" ID="ddlcomidname" TabIndex="5" multiple="multiple">
         </asp:DropDownList>--%>
@@ -139,13 +147,26 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
                                    <asp:BoundField DataField="GR_NO" HeaderText="GR NO" ItemStyle-HorizontalAlign="Center" />
-        <asp:BoundField DataField="GR_DATE" HeaderText="GR Date" ItemStyle-HorizontalAlign="Center" />
-        <asp:BoundField DataField="COMPANY_ID" HeaderText="Company ID" ItemStyle-HorizontalAlign="Center" />
-        <asp:BoundField DataField="COMP_NAME" HeaderText="Company Name" ItemStyle-HorizontalAlign="Center" />
+     <asp:TemplateField HeaderText="GR Date">
+    <ItemTemplate>
+        <%# Eval("GR_DATE", "{0:dd-MM-yyyy}") %>
+    </ItemTemplate>
+    <ItemStyle HorizontalAlign="Center" />
+</asp:TemplateField>
+        <asp:BoundField DataField="COMPANY_ID" HeaderText="Supplier ID" ItemStyle-HorizontalAlign="Center" />
+        <asp:BoundField DataField="COMP_NAME" HeaderText="Supplier Name" ItemStyle-HorizontalAlign="Center" />
         <asp:BoundField DataField="PO_NO" HeaderText="PO Number" ItemStyle-HorizontalAlign="Center" />
         <asp:BoundField DataField="PO_TYPE" HeaderText="PO Type" ItemStyle-HorizontalAlign="Center" />
         <asp:BoundField DataField="INV_DC_NO" HeaderText="Invoice No" ItemStyle-HorizontalAlign="Center" />
-        <asp:BoundField DataField="INV_DC_DATE" HeaderText="Invoice Date" ItemStyle-HorizontalAlign="Center" />
+<asp:TemplateField HeaderText="Invoice Date">
+    <ItemTemplate>
+        <%# Eval("INV_DC_DATE") != DBNull.Value 
+            ? Convert.ToDateTime(Eval("INV_DC_DATE")).ToString("dd-MM-yyyy") 
+            : "" %>
+    </ItemTemplate>
+    <ItemStyle HorizontalAlign="Center" />
+</asp:TemplateField>
+
      <%--   <asp:BoundField DataField="DC_NO" HeaderText="DC No" ItemStyle-HorizontalAlign="Center" />--%>
         <asp:BoundField DataField="PART_NO" HeaderText="Part No" ItemStyle-HorizontalAlign="Center" />
         <asp:BoundField DataField="PART_NAME" HeaderText="Part Name" ItemStyle-HorizontalAlign="Center" />
@@ -155,6 +176,8 @@
                                   <asp:BoundField DataField="REJECTED_QTY" HeaderText="Rejected Qty" ItemStyle-HorizontalAlign="Center" />
                               <asp:BoundField DataField="REMARKS" HeaderText="Remarks" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="RACK_NO" HeaderText="Rack No" ItemStyle-HorizontalAlign="Center" />
+                             <asp:BoundField DataField="VEHICLE_NO" HeaderText="Vehicle No" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="Value" HeaderText="Value" DataFormatString="{0:N2}" ItemStyle-HorizontalAlign="Center" />
 
                           
                         </Columns>
@@ -196,7 +219,7 @@
     <script>
         $(document).ready(function () {
             $("#<%= ddlcomidname.ClientID %>").select2({
-                placeholder: "Select company name(s)",
+                placeholder: "Select Supplier name(s)",
                 allowClear: true
             });
         });

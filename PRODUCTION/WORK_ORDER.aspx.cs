@@ -1,4 +1,5 @@
-﻿using Microsoft.Reporting.WebForms;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using Microsoft.Reporting.WebForms;
 using OnBarcode.Barcode;
 using System;
 using System.Collections.Generic;
@@ -8,6 +9,8 @@ using System.Data.SqlClient;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Transactions;
+using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -31,8 +34,10 @@ namespace IERP
             if (!IsPostBack)
             {
                 Loadpartid();
+                BindDepartment();
+                BindDepartment1();
                 //LoadPartName();
-               
+
 
                 string _userId = Session["id"]?.ToString();
                 if (!string.IsNullOrEmpty(_userId))
@@ -45,6 +50,7 @@ namespace IERP
             }
             BindGrid();
             DetailGrid();
+            
             lbalert.Visible = false;
         }
         private void DetailGrid()
@@ -126,17 +132,22 @@ FROM (
         MR.USER_STAMP,
         T.WO_NO,
         B.FGINPART_NO AS FG_PART_NO,
-        T.QuantitytoProduce,
-        ROUND(B.USAGE, 0) AS Usage,
-        (T.QuantitytoProduce * ROUND(B.USAGE, 0)) AS Required
+
+        CAST(T.QuantitytoProduce AS DECIMAL(18,2)) AS QuantitytoProduce,
+        B.USAGE AS Usage,
+
+        CAST(T.QuantitytoProduce AS DECIMAL(18,2)) * B.USAGE AS Required
+
     FROM MATERIAL_REQUEST MR
     LEFT JOIN tbl_WorkOrder T ON MR.WO_NO = T.WO_NO
-    LEFT JOIN [BOM] B ON T.BOM_NO = B.BOM_NO
+    LEFT JOIN BOM B ON T.BOM_NO = B.BOM_NO
     WHERE MR.MATREQ_NO = @MATREQ_NO
       AND B.FGINPART_NO = @PART_NO
       AND T.WO_NO = @WO_NO
 ) X
-ORDER BY X.INPART_NO";
+ORDER BY X.INPART_NO;
+";
+
 
 
 
@@ -293,7 +304,7 @@ ORDER BY X.INPART_NO";
 
         private void SetVisibility(string[] arr)
         {
-            if (arr.Length < 65)
+            if (arr.Length < 100)
             {
                 //Response.Write("Invalid privilege array length: " + arr.Length);
                 return;
@@ -322,7 +333,7 @@ ORDER BY X.INPART_NO";
             {
                 string userId = Session["id"]?.ToString();
                 string[] privileges = GetPrivileges7(userId);
-                if (privileges.Length <65)
+                if (privileges.Length < 100)
                 {
                     return;
                 }
@@ -337,47 +348,99 @@ ORDER BY X.INPART_NO";
             }
         }
 
+        private void BindDepartment1()
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = @"
+SELECT DISTINCT WO_Department AS DEPT_NAME
+FROM tbl_WorkOrder
+WHERE WO_Department IS NOT NULL
+  AND WO_Department <> ''
+ORDER BY DEPT_NAME;";
 
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    DropDownList1.DataSource = dt;
+                    DropDownList1.DataBind();
+                }
+            }
+
+            // Default option
+            DropDownList1.Items.Insert(0,
+                new ListItem("-- Select --", ""));
+        }
+        protected void ddlWODepartment_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string dept = DropDownList1.SelectedValue;
+
+            // 🔐 Persist filter
+            Session["WO_DEPT"] = dept;
+
+            BindGrid(dept);
+        }
 
         private void BindGrid()
         {
-            //string query = "SELECT * FROM [tbl_WorkOrder] where status = 'Open'"; // Fixed typo in SELECT query
+            string dept = Session["WO_DEPT"]?.ToString();
+            BindGrid(dept);
+        }
+        private void BindGrid(string dept)
+        {
+            string query = @"
+    SELECT 
+        WO_NO,
+        BOM_NO,
+        Item_No,
+        item_name,
+        QuantitytoProduce,
+        WO_Department AS Department,
+        STATUS
+    FROM tbl_WorkOrder
+    WHERE STATUS IN ('Open')";
 
-            string query = "SELECT * FROM [tbl_WorkOrder]";
+            // 🔴 Department filter apply cheyyali
+            if (!string.IsNullOrEmpty(dept))
+            {
+                query += " AND WO_Department = @Department";
+            }
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
+                    if (!string.IsNullOrEmpty(dept))
+                    {
+                        cmd.Parameters.AddWithValue("@Department", dept);
+                    }
+
                     SqlDataAdapter adapter = new SqlDataAdapter(cmd);
-                    DataTable dt = new DataTable(); // Use a more descriptive variable name
+                    DataTable dt = new DataTable();
                     adapter.Fill(dt);
 
-                    // Set Grid visibility based on data availability
                     if (dt.Rows.Count > 0)
                     {
-                        // Data exists, bind to GridView
                         GridDetail.DataSource = dt;
                         GridDetail.DataBind();
-                        GridDetail.Visible = true;
                     }
                     else
                     {
-                        // No records found, add an empty row with the "No Records Found" message
-                        dt.Rows.Add(dt.NewRow()); // Add an empty row
+                        dt.Rows.Add(dt.NewRow());
                         GridDetail.DataSource = dt;
                         GridDetail.DataBind();
 
-                        // Clear the first row's cells and add a merged cell with the message
-                        int columncount = GridDetail.Columns.Count; // Use GridView's columns count instead of rows count
+                        int columncount = GridDetail.Columns.Count;
                         GridDetail.Rows[0].Cells.Clear();
                         GridDetail.Rows[0].Cells.Add(new TableCell());
                         GridDetail.Rows[0].Cells[0].ColumnSpan = columncount;
-                        GridDetail.Rows[0].Cells[0].Text = "No Records Found"; // Set the message text
+                        GridDetail.Rows[0].Cells[0].Text = "No Records Found";
                     }
                 }
 
-                // Ensure GridView headers are accessible
                 GridDetail.UseAccessibleHeader = true;
                 if (GridDetail.HeaderRow != null)
                 {
@@ -385,6 +448,7 @@ ORDER BY X.INPART_NO";
                 }
             }
         }
+
         private void LoadBomNo()
         {
             try
@@ -493,6 +557,32 @@ ORDER BY X.INPART_NO";
                 return "MR0000000001";  // Default for the first entry
             }
         }
+
+        private void BindDepartment()
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = @"
+            SELECT DEPT_NAME 
+            FROM DEPARTMENT_MASTER
+            ORDER BY DEPT_NAME";
+
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    ddlWODepartment.DataSource = dt;
+                    ddlWODepartment.DataBind();
+                }
+            }
+
+            // Default option
+            ddlWODepartment.Items.Insert(0,
+                new ListItem("-- Select --", ""));
+        }
+
         protected void ClearForm(object sender, EventArgs e)
         {
             try
@@ -526,112 +616,155 @@ ORDER BY X.INPART_NO";
         {
             try
             {
+                // ✅ Validate part number
                 if (ddlpartno.SelectedItem == null || ddlpartno.SelectedItem.Text == "Select ID")
                 {
                     lbalert.Visible = true;
                     lbalert.Text = "Please select a valid part number.";
-                    lbalert.ForeColor = System.Drawing.Color.Red; // Red for error
-                    return; // Stop further processing
-                   
+                    lbalert.ForeColor = System.Drawing.Color.Red;
+                    return;
                 }
 
-                // Check if BOM No is selected and not the "Select ID" default option
-                //if (ddlBomno.SelectedItem == null || ddlBomno.SelectedItem.Text == "Select BOM No")
-                //{
-                //    lbalert.Visible = true;
-                //    lbalert.Text = "Please select a valid BOM number.";
-                //    lbalert.ForeColor = System.Drawing.Color.Red;
-                //    return;
-                   
-                //}
-
-                // Check if quantity is entered and is a valid integer
+                // ✅ Validate quantity
                 int quantityToProduce;
-                if (string.IsNullOrEmpty(txtQuantity.Text) || !int.TryParse(txtQuantity.Text, out quantityToProduce))
+                if (!int.TryParse(txtQuantity.Text, out quantityToProduce))
                 {
                     lbalert.Visible = true;
                     lbalert.Text = "Please enter a valid quantity.";
                     lbalert.ForeColor = System.Drawing.Color.Red;
                     return;
-                    
                 }
-
-                // Insert work order
+                if (string.IsNullOrEmpty(ddlWODepartment.SelectedValue))
+                {
+                    lbalert.Visible = true;
+                    lbalert.Text = "Please select a valid department.";
+                    lbalert.ForeColor = System.Drawing.Color.Red;
+                    return;
+                }
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     string[] strPartNo = ddlpartno.SelectedItem.ToString().Split('|');
                     string partNo7 = strPartNo[0].Trim(); // FG Part No
+
+                    // ✅ Correct Query (Your required one)
                     string checkQuery = @"
-                SELECT COUNT(*)
-                FROM [tbl_WorkOrder]
-                WHERE STATUS IN ('Open','Pending') AND Item_No = @PartNo";
+                SELECT TOP 1 WO_No, QuantitytoProduce, STATUS 
+                FROM [tbl_WorkOrder] 
+                WHERE Item_No = @PartNo 
+                  AND STATUS IN ('Open', 'Pending')
+                ORDER BY WO_No DESC";
+
                     using (SqlCommand checkCmd = new SqlCommand(checkQuery, con))
                     {
                         checkCmd.Parameters.AddWithValue("@PartNo", partNo7);
-                        if (con.State != ConnectionState.Open)
+
+                        con.Open();
+
+                        using (SqlDataReader reader = checkCmd.ExecuteReader())
                         {
-                            con.Open();
-                        }
-                        int existingCount = (int)checkCmd.ExecuteScalar();
-                        if (existingCount > 0)
-                        {
-                            lbalert.Visible = true;
-                            lbalert.Text = $"Cannot create a new work order. An open work order already exists for Part No: {partNo7}.";
-                            lbalert.ForeColor = System.Drawing.Color.Red;
-                            return;
+                            if (reader.Read())
+                            {
+                                string existingStatus = reader["STATUS"].ToString();
+
+                                // ✅ Block if any Open or Pending WO exists
+                                lbalert.Visible = true;
+                                lbalert.Text = "Cannot create new Work Order. There is already an OPEN or PENDING Work Order.";
+                                lbalert.ForeColor = System.Drawing.Color.Red;
+                                return;
+                            }
                         }
                     }
 
+                    // ✅ If no open/pending WO, create new one
 
-
-                    string woNo = GenerateNextWorkNo(con); 
-                    string partNo = ddlpartno.SelectedItem.Text; // Get selected part number
-                    //string bomNo = ddlBomno.SelectedItem.Value;
+                    string woNo = GenerateNextWorkNo(con);
+                    string partNo = ddlpartno.SelectedItem.Text;
                     string bomNo = txtBomNo.Text;
                     string process = string.Empty;
-                    string query = "SELECT TOP 1 Process FROM Bom WHERE Bom_no = @BomNo";  // Use parameterized query
 
-                    using (SqlCommand cmd = new SqlCommand(query, con))
+
+
+                    // ✅ Check input part stock before creating WO
+                    List<StockShortageItem> shortageList = CheckInputPartStockBeforeWO(con, bomNo, partNo7, quantityToProduce);
+
+                    if (shortageList.Count > 0)
                     {
-                        cmd.Parameters.AddWithValue("@BomNo", bomNo); // Add parameter to prevent SQL injection
-                        object result = cmd.ExecuteScalar();
-                        if (result != DBNull.Value)
+                        lbalert.Visible = true;
+                        lbalert.ForeColor = System.Drawing.Color.Red;
+
+                        string message = "Cannot create Work Order. Stock not available for below input parts:<br/><br/>";
+
+                        foreach (StockShortageItem item in shortageList)
                         {
-                            process = result.ToString(); // Assign the Process value if found
+                            message += "INPART NO: " + item.InPartNo +
+                                       " | NAME: " + item.InPartName +
+                                       " | REQUIRED: " + item.RequiredQty.ToString("0.###") +
+                                       " | AVAILABLE: " + item.AvailableQty.ToString("0.###") +
+                                       " | SHORT: " + item.ShortQty.ToString("0.###") +
+                                       "<br/>";
+                        }
+
+                        lbalert.Text = message;
+                        return;
+                    }
+
+
+                    // ✅ Get Process from BOM
+                    string bomQuery = "SELECT TOP 1 Process FROM Bom WHERE Bom_no = @BomNo";
+
+                    using (SqlCommand cmd = new SqlCommand(bomQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@BomNo", bomNo);
+                        object result = cmd.ExecuteScalar();
+
+                        if (result != null)
+                        {
+                            process = result.ToString();
                         }
                     }
-                    quantityToProduce = Convert.ToInt32(txtQuantity.Text); // Get quantity from TextBox
-                    string status = "Open"; // Example status
-                    InsertWorkOrder(con, woNo, partNo, bomNo, quantityToProduce, status , process);
+
+                    // ✅ Insert new Work Order
+                    string status = "Open";
+                    //sfup
+                    //InsertWorkOrder(con, woNo, partNo, bomNo, quantityToProduce, status, process);
+                    string woDepartment = ddlWODepartment.SelectedValue;
+                    InsertWorkOrder(con, woNo, partNo, bomNo, quantityToProduce, status, process, woDepartment);
+
                 }
 
-                // Display success message
-                ddlpartno.SelectedIndex = 0; 
-
-                txtBomNo.Text = string.Empty;
+                // ✅ Success UI reset
+                ddlpartno.SelectedIndex = 0;
+                txtBomNo.Text = "";
                 txtQuantity.Text = "";
+
                 lbalert.Visible = true;
-                DetailGrid();
+                lbalert.ForeColor = System.Drawing.Color.Green;
                 lbalert.Text = "Work Order saved successfully.";
+
+                DetailGrid();
                 BindGrid();
-   
-                //  lblMessage.ForeColor = System.Drawing.Color.Green;
+                BindDepartment1();
             }
             catch (Exception ex)
             {
-               
                 lbalert.Visible = true;
                 lbalert.Text = "Error: " + ex.Message;
-               
+                lbalert.ForeColor = System.Drawing.Color.Red;
             }
         }
 
-        public void InsertWorkOrder(SqlConnection con, string woNo, string ddlPartNoSelectedItem, string ddlBomnoSelectedItem, int quantityToProduce, string status, string process)
+        //sfup
+        //public void InsertWorkOrder(SqlConnection con, string woNo, string ddlPartNoSelectedItem, string ddlBomnoSelectedItem, int quantityToProduce, string status, string process)
+        public void InsertWorkOrder(SqlConnection con, string woNo, string ddlPartNoSelectedItem,
+    string ddlBomnoSelectedItem, int quantityToProduce, string status,
+    string process, string woDepartment)
+
+
         {
             try
             {
                
-
+                
           
                 string[] str = ddlPartNoSelectedItem.Split('|');
                 string itemNo = str.Length > 0 ? str[0].Trim() : string.Empty;  // Extract Item No
@@ -639,14 +772,62 @@ ORDER BY X.INPART_NO";
                
                 string userStamp = Session["disname"].ToString(); // Assuming the username is stored in the session
                 DateTime timeStamp = DateTime.Now;
-                string bomNo = ddlBomnoSelectedItem; 
+                string bomNo = ddlBomnoSelectedItem;
 
-                
+                string department = Session["department"] != null ? Session["department"].ToString() : "N/A";
+
+                string fgQcValue = string.Empty;
+                string fgQcQuery = "SELECT TOP 1 FGQC FROM [BOM] WHERE [BOM_NO] = @BOM AND FGINPART_NO = @FG";
+
+                using (SqlCommand cmd = new SqlCommand(fgQcQuery, con))
+                {
+                    cmd.Parameters.AddWithValue("@BOM", bomNo);
+                    cmd.Parameters.AddWithValue("@FG", itemNo);
+
+                    object result = cmd.ExecuteScalar();
+
+                    if (result == null || result == DBNull.Value)
+                    {
+                        // No record found → return empty
+                        fgQcValue = string.Empty;
+                    }
+                    else
+                    {
+                        // result is a bit → 0 or 1
+                        int bitValue = Convert.ToInt32(result);
+
+                        // Only return "1". If 0, return empty
+                        fgQcValue = bitValue == 1 ? "1" : string.Empty;
+                    }
+                }
+
+                //    string query = @"
+                //INSERT INTO [tbl_WorkOrder]
+                //([WO_NO], [BOM_NO], [Item_No], [item_name], [QuantitytoProduce], [UserStamp], [TimeStamp], [STATUS],[Process])
+                //VALUES
+                //(@WO_NO, @BOM_NO, @Item_No, @Item_Name, @QuantitytoProduce, @UserStamp, GETDATE(), @STATUS,@Process)";
+                //sfup add WO_Department
                 string query = @"
-            INSERT INTO [tbl_WorkOrder]
-            ([WO_NO], [BOM_NO], [Item_No], [item_name], [QuantitytoProduce], [UserStamp], [TimeStamp], [STATUS],[Process])
-            VALUES
-            (@WO_NO, @BOM_NO, @Item_No, @Item_Name, @QuantitytoProduce, @UserStamp, GETDATE(), @STATUS,@Process)";
+        INSERT INTO [tbl_WorkOrder]
+(
+ [WO_NO], [BOM_NO], [Item_No], [item_name],
+ [QuantitytoProduce], [UserStamp], [TimeStamp],
+ [STATUS], [Process],
+ [Department],       -- session value
+ [WO_Department],    -- dropdown value
+ FG_QC
+)
+VALUES
+(
+ @WO_NO, @BOM_NO, @Item_No, @Item_Name,
+ @QuantitytoProduce, @UserStamp, GETDATE(),
+ @STATUS, @Process,
+ @Department,
+ @WO_Department,
+ @FG_QC
+)
+";
+
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
@@ -659,6 +840,13 @@ ORDER BY X.INPART_NO";
                     cmd.Parameters.AddWithValue("@UserStamp", userStamp);
                     cmd.Parameters.AddWithValue("@STATUS", status);
                     cmd.Parameters.AddWithValue("@Process", process);
+                    //cmd.Parameters.AddWithValue("@Department", department);
+                    cmd.Parameters.AddWithValue("@Department", department);        // 🔹 SESSION
+                    cmd.Parameters.AddWithValue("@WO_Department", woDepartment);  // 🔹 DROPDOWN
+
+                    cmd.Parameters.AddWithValue("@FG_QC", fgQcValue);
+                    //sfup
+                    //cmd.Parameters.AddWithValue("@WO_Department", woDepartment);
 
                     // Open connection if it is not already open
                     if (con.State != ConnectionState.Open)
@@ -682,7 +870,7 @@ ORDER BY X.INPART_NO";
         {
             try
             {
-                string query = "select  ID,(PART_NO + ' | ' + PART_NAME) as PART_NO  from PART_MASTER WHERE type = 'FINISHED GOODS' ";
+                string query = "select  ID,(PART_NO + ' | ' + PART_NAME) as PART_NO  from PART_MASTER WHERE type = 'FINISHED GOODS' OR type = 'SUB-FG'";
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     using (SqlCommand cmd = new SqlCommand(query, con))
@@ -709,86 +897,7 @@ ORDER BY X.INPART_NO";
             LoadBomNo();
         }
 
-        //private void LoadPartName()
-        //{
-        //    try
-        //    {
-        //        // Ensure a valid selection
-        //        if (ddlpartno.SelectedIndex > 0) // Ensure it's not the default "Select" item
-        //        {
-        //            string selectedPartNo = ddlpartno.SelectedValue;
-        //            string query = "SELECT DISTINCT PART_NAME FROM [IERP_SHI].[dbo].[PART_MASTER] WHERE PART_NO = @PART_NO";
-
-        //            using (SqlConnection con = new SqlConnection(connectionString))
-        //            {
-        //                using (SqlCommand cmd = new SqlCommand(query, con))
-        //                {
-        //                    cmd.Parameters.AddWithValue("@PART_NO", selectedPartNo);
-        //                    con.Open();
-        //                    SqlDataReader rdr = cmd.ExecuteReader();
-
-        //                    // If data is found, bind the PART_NAME to the TextBox
-        //                    if (rdr.HasRows)
-        //                    {
-        //                        while (rdr.Read())
-        //                        {
-        //                            txtPartName.Text = rdr["PART_NAME"].ToString();
-        //                        }
-        //                    }
-        //                    else
-        //                    {
-        //                        // If no data is found, you can show a default message
-        //                        txtPartName.Text = "No part name found";
-        //                    }
-        //                    rdr.Close();
-        //                }
-        //            }
-        //        }
-        //        else
-        //        {
-        //            // If no valid selection is made, clear or display a message in the TextBox
-        //            txtPartName.Text = "Please select a part number.";
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        // Handle any errors that might occur
-        //        Console.WriteLine("Error: " + ex.Message);
-        //    }
-        //}
-
-        private void BindData()
-        {
-            // SQL query you provided
-            string query = @"
-            SELECT 
-                wo.WO_NO,
-                wo.BOM_NO, th.INPART_NO,
-                wo.Item_No,
-                wo.QuantitytoProduce,
-                ROUND(th.USAGE, 0) AS Usage,
-                (wo.QuantitytoProduce * ROUND(th.USAGE, 0)) AS required,
-                (SELECT qty FROM STOCK WHERE PART_ID = wo.Item_No) AS avail,
-                ((wo.QuantitytoProduce * ROUND(th.USAGE, 0)) - (SELECT qty FROM STOCK WHERE PART_ID = wo.Item_No)) AS bal
-            FROM [tbl_WorkOrder] AS wo
-            JOIN [bom] AS th
-                ON wo.BOM_NO = th.BOM_NO
-            WHERE wo.WO_NO = 'WO0004' AND wo.BOM_NO = 'BOM0004'";
-
-            // Create a DataTable to hold the query results
-            DataTable dt = new DataTable();
-
-            // Create a connection and execute the query
-            using (SqlConnection conn = new SqlConnection(connectionString))
-            {
-                SqlDataAdapter da = new SqlDataAdapter(query, conn);
-                da.Fill(dt);  // Fill the DataTable with the query result
-            }
-
-            // Bind the DataTable to the GridView
-            GridView1.DataSource = dt;
-            GridView1.DataBind();
-        }
+        
        
         protected void GridDetail_RowCommand(object sender, GridViewCommandEventArgs e)
         {
@@ -851,6 +960,7 @@ ORDER BY X.INPART_NO";
                             lbalert.Text = "Work Order deleted successfully.";
                             DetailGrid();
                             BindGrid();
+                            BindDepartment1();
                         }
                         else
                         {
@@ -860,13 +970,14 @@ ORDER BY X.INPART_NO";
                             lbalert.Text = "Work Order is not in 'Open' status. Deletion failed.";
                             DetailGrid();
                             BindGrid();
+                            BindDepartment1();
                         }
                     }
                 }
             }
 
         }
-
+        //
         // Method to process the material request
         private void ProcessMaterialRequest(string woNo, string bomNo)
         {
@@ -884,10 +995,10 @@ ORDER BY X.INPART_NO";
             public string Item_Name { get; set; }
             public string PROCESS { get; set; }
             public int QuantitytoProduce { get; set; }
-            public int Usage { get; set; }
-            public int Required { get; set; }
-            public int Avail { get; set; }
-            public int Bal { get; set; }
+            public decimal Usage { get; set; }
+            public decimal Required { get; set; }
+            public decimal Avail { get; set; }
+            public decimal Bal { get; set; }
         }
         protected void SubmitAllMaterialRequests_Click(object sender, EventArgs e)
         {
@@ -904,21 +1015,23 @@ ORDER BY X.INPART_NO";
                 // Extract values from GridView
                 string woNo = row.Cells[1].Text;  // WO_NO in the second column
                 string bomNo = row.Cells[2].Text; // BOM_NO in the third column
-                string inPartNo = row.Cells[3].Text; // INPART_NO in the fourth column
+                string inPartNo = HttpUtility.HtmlDecode(row.Cells[3].Text); // INPART_NO in the fourth column
 
-                string inPartNAME = row.Cells[4].Text; // Item_No in the fifth column
+
+                string inPartNAME = HttpUtility.HtmlDecode(row.Cells[4].Text);
+
                 //string itemName = row.Cells[5].Text; // item_name in the sixth column
                 string process = row.Cells[5].Text; // PROCESS in the seventh column
 
                 // Safely parse numeric columns with fallback to zero if empty or invalid
                 //int quantityToProduce = ParseOrDefault(row.Cells[6].Text); // Quantity to Produce
-                int usage = ParseOrDefault(row.Cells[6].Text); // Usage
-                int required = ParseOrDefault(row.Cells[7].Text); // Required
-                int avail = ParseOrDefault(row.Cells[8].Text); // Available Stock
-                int balance = ParseOrDefault(row.Cells[9].Text); // Balance
+                decimal usage = ParseOrDefault(row.Cells[6].Text);
+                decimal required = ParseOrDefault(row.Cells[7].Text);
+                decimal avail = ParseOrDefault(row.Cells[8].Text);
+                decimal balance = ParseOrDefault(row.Cells[9].Text);
 
 
-                if (avail <= 0)
+                if (avail < required)
                 {
                     allPartsAvailable = false;
                     missingPartNo = inPartNo; // Store the missing part number
@@ -943,7 +1056,6 @@ ORDER BY X.INPART_NO";
                 });
             }
 
-            // Now save the list to the database
             if (allPartsAvailable && materialRequests.Count > 0)
             {
                 SaveMaterialRequests(materialRequests);
@@ -957,6 +1069,7 @@ ORDER BY X.INPART_NO";
             }
             BindGrid();
             DetailGrid();
+            BindDepartment1();
         }
 
         private void SaveMaterialRequests(List<MaterialRequest> materialRequests)
@@ -1027,11 +1140,12 @@ ORDER BY X.INPART_NO";
         }
 
 
-        private int ParseOrDefault(string value)
+        private decimal ParseOrDefault(string value)
         {
-            int result;
-            return int.TryParse(value, out result) ? result : 0;
+            decimal result;
+            return decimal.TryParse(value, out result) ? result : 0m;
         }
+
 
 
 
@@ -1083,7 +1197,8 @@ ORDER BY X.INPART_NO";
                         cmd.Parameters.AddWithValue("@WO_NO", woNo);
                         cmd.Parameters.AddWithValue("@PART_NO", itemNo);
                         cmd.Parameters.AddWithValue("@PART_NAME", itemName); // Assuming you have the item name. Replace with actual logic if needed
-                        cmd.Parameters.AddWithValue("@REQ_OTY", Convert.ToInt32(qtyToProduce)); // Convert the quantity to an integer
+                        cmd.Parameters.AddWithValue("@REQ_OTY", Convert.ToDecimal(qtyToProduce));
+                        // Convert the quantity to an integer
                         cmd.Parameters.AddWithValue("@PROCESS", process); // Assuming "Process A", replace with actual process if needed
                         cmd.Parameters.AddWithValue("@STATUS", "Open"); // Default status, you can change it as needed
                         cmd.Parameters.AddWithValue("@USER_STAMP", userStamp);
@@ -1129,29 +1244,32 @@ ORDER BY X.INPART_NO";
         private void BindModalData(string woNo, string bomNo)
         {
             string query = @"
-        SELECT DISTINCT
-            wo.WO_NO, 
-            wo.BOM_NO, 
-            th.INPART_NO,  
- th.INPART_NAME,  
-	        th.PROCESS,
-            wo.QuantitytoProduce, 
-            ROUND(th.USAGE, 0) AS Usage, 
-            (wo.QuantitytoProduce * ROUND(th.USAGE, 0)) AS required, 
- (SELECT TOP 1 qty 
-     FROM STOCK 
-     WHERE PART_ID = th.INPART_NO) AS avail, 
-((SELECT TOP 1 qty 
-      FROM STOCK 
-      WHERE PART_ID = th.INPART_NO) - (wo.QuantitytoProduce * ROUND(th.USAGE, 0))) AS bal
-        FROM 
-            [tbl_WorkOrder] AS wo
-        JOIN 
-           [bom] AS th
-        ON 
-            wo.BOM_NO = th.BOM_NO
-        WHERE 
-            wo.WO_NO = @WO_NO AND wo.BOM_NO = @BOM_NO and wo.STATUS = 'Open'";
+SELECT DISTINCT
+    wo.WO_NO, 
+    wo.BOM_NO, 
+    th.INPART_NO,  
+    th.INPART_NAME,  
+    th.PROCESS,
+    wo.QuantitytoProduce, 
+    TRY_CAST(th.USAGE AS DECIMAL(18,6)) AS Usage,
+    (wo.QuantitytoProduce * TRY_CAST(th.USAGE AS DECIMAL(18,6))) AS required,
+    (SELECT TOP 1 qty 
+        FROM STOCK 
+        WHERE PART_ID = th.INPART_NO) AS avail,
+    ((SELECT TOP 1 qty 
+        FROM STOCK 
+        WHERE PART_ID = th.INPART_NO) 
+        - (wo.QuantitytoProduce * TRY_CAST(th.USAGE AS DECIMAL(18,6)))) AS bal
+FROM 
+    [tbl_WorkOrder] AS wo
+JOIN 
+    [bom] AS th
+    ON wo.BOM_NO = th.BOM_NO
+WHERE 
+    wo.WO_NO = @WO_NO 
+    AND wo.BOM_NO = @BOM_NO 
+    AND wo.STATUS = 'Open'";
+
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
@@ -1204,7 +1322,7 @@ ORDER BY X.INPART_NO";
         }
 
 
-        // Example of DeleteRecord function
+        // Example of DeleteRecord function done
         private void DeleteRecord(int id)
         {
             string query = "DELETE FROM [tbl_WorkOrder] WHERE ID = @ID";
@@ -1219,7 +1337,75 @@ ORDER BY X.INPART_NO";
                 }
             }
         }
+        private List<StockShortageItem> CheckInputPartStockBeforeWO(SqlConnection con, string bomNo, string fgPartNo, int quantityToProduce)
+        {
+            List<StockShortageItem> shortageList = new List<StockShortageItem>();
 
+            string query = @"
+SELECT 
+    B.INPART_NO,
+    B.INPART_NAME,
+    TRY_CAST(B.USAGE AS DECIMAL(18,6)) AS USAGE,
+    (@QuantityToProduce * TRY_CAST(B.USAGE AS DECIMAL(18,6))) AS REQUIRED_QTY,
+    ISNULL(S.AvailableQty, 0) AS AVAILABLE_QTY,
+    (ISNULL(S.AvailableQty, 0) - (@QuantityToProduce * TRY_CAST(B.USAGE AS DECIMAL(18,6)))) AS BALANCE_QTY
+FROM BOM B
+OUTER APPLY
+(
+    SELECT ISNULL(SUM(TRY_CAST(QTY AS DECIMAL(18,6))), 0) AS AvailableQty
+    FROM STOCK
+    WHERE PART_ID = B.INPART_NO
+) S
+WHERE B.BOM_NO = @BOM_NO
+  AND B.FGINPART_NO = @FG_PART_NO
+  AND ISNULL(LTRIM(RTRIM(B.INPART_NO)), '') <> ''
+  AND TRY_CAST(B.USAGE AS DECIMAL(18,6)) IS NOT NULL";
+
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@BOM_NO", bomNo);
+                cmd.Parameters.AddWithValue("@FG_PART_NO", fgPartNo);
+                cmd.Parameters.AddWithValue("@QuantityToProduce", quantityToProduce);
+
+                if (con.State != ConnectionState.Open)
+                {
+                    con.Open();
+                }
+
+                using (SqlDataReader rdr = cmd.ExecuteReader())
+                {
+                    while (rdr.Read())
+                    {
+                        decimal requiredQty = rdr["REQUIRED_QTY"] == DBNull.Value ? 0 : Convert.ToDecimal(rdr["REQUIRED_QTY"]);
+                        decimal availableQty = rdr["AVAILABLE_QTY"] == DBNull.Value ? 0 : Convert.ToDecimal(rdr["AVAILABLE_QTY"]);
+
+                        if (availableQty < requiredQty)
+                        {
+                            shortageList.Add(new StockShortageItem
+                            {
+                                InPartNo = rdr["INPART_NO"].ToString(),
+                                InPartName = rdr["INPART_NAME"].ToString(),
+                                Usage = rdr["USAGE"] == DBNull.Value ? 0 : Convert.ToDecimal(rdr["USAGE"]),
+                                RequiredQty = requiredQty,
+                                AvailableQty = availableQty,
+                                ShortQty = requiredQty - availableQty
+                            });
+                        }
+                    }
+                }
+            }
+
+            return shortageList;
+        }
+        public class StockShortageItem
+        {
+            public string InPartNo { get; set; }
+            public string InPartName { get; set; }
+            public decimal Usage { get; set; }
+            public decimal RequiredQty { get; set; }
+            public decimal AvailableQty { get; set; }
+            public decimal ShortQty { get; set; }
+        }
     }
 
 

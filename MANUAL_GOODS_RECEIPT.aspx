@@ -166,9 +166,9 @@
                                     <asp:Label ID="compname" runat="server" Text="" Style="font-size: 16px; color: #007bff;"></asp:Label>
                                 </div>
                             </div>
-                                                    <div class="col-lg-1">
+                                                    <div class="col-lg-2">
     <div class="form-group row" runat="server" id="execis">
-        <label for="Description" class="col-sm-4 col-form-label ">Excise Duty</label>
+        <label for="Description" class="col-sm-4 col-form-label ">Price Charges</label>
         <div class="col-sm-7">
             <asp:TextBox runat="server" class="form-control" ID="txtexcise" TabIndex="4" Text="0" onkeypress="return (event.charCode == 8 || event.charCode == 13 || event.charCode == 46) ? true : (event.charCode >= 48 && event.charCode <= 57);"></asp:TextBox>
         </div>

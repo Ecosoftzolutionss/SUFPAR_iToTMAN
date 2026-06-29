@@ -106,11 +106,11 @@ namespace IERP
             }
             if (arr[20] == "1")
             {
-                machine.Visible = true;
+                machine_list.Visible = true;
             }
             else
             {
-                machine.Visible = false;
+                machine_list.Visible = false;
             }
             if (arr[24] == "1")
             {
@@ -185,23 +185,23 @@ namespace IERP
             {
                 Li2.Visible = false;
             }
-            if (arr[60] == "1")
-            {
-                report.Visible = true;
-            }
-            else
-            {
-                report.Visible = false;
-            }
+            //if (arr[60] == "1")
+            //{
+            //    report.Visible = true;
+            //}
+            //else
+            //{
+            //    report.Visible = false;
+            //}
+            //if (arr[64] == "1")
+            //{
+            //    Li13.Visible = true;
+            //}
+            //else
+            //{
+            //    Li13.Visible = false;
+            //}
             if (arr[64] == "1")
-            {
-                Li13.Visible = true;
-            }
-            else
-            {
-                Li13.Visible = false;
-            }
-            if (arr[68] == "1")
             {
                 Li4.Visible = true;
             }
@@ -209,7 +209,8 @@ namespace IERP
             {
                 Li4.Visible = false;
             }
-            if (arr[72] == "1")
+
+            if (arr[68] == "1")
             {
                 Li5.Visible = true;
             }
@@ -217,7 +218,260 @@ namespace IERP
             {
                 Li5.Visible = false;
             }
+            if (arr[72] == "1")
+            {
+                Li7.Visible = true;
+            }
+            else
+            {
+                Li7.Visible = false;
+            }
+            if (arr[76] == "1")
+            {
+                Li10.Visible = true;
+            }
+            else
+            {
+                Li10.Visible = false;
+            }
+            if (arr[80] == "1")
+            {
+                Li12.Visible = true;
+                Li18.Visible = true;
+            }
+            else
+            {
+                Li12.Visible = false;
+                Li18.Visible = false;
+            }
+            if (arr[84] == "1")
+            {
+                dc7.Visible = true;
+            }
+            else
+            {
+                dc7.Visible = false;
+            }
 
+            if (arr[88] == "1")
+            {
+                Li16.Visible = true;
+            }
+            else
+            {
+                Li16.Visible = false;
+            }
+            if (arr[92] == "1")
+            {
+                Li17.Visible = true;
+            }
+            else
+            {
+                Li17.Visible = false;
+            }
+            if (arr[96] == "1")
+            {
+                Li8.Visible = true;
+            }
+            else
+            {
+                Li8.Visible = false;
+            }
+            if (arr[100] == "1")
+            {
+                Li9.Visible = true;
+            }
+            else
+            {
+                Li9.Visible = false;
+            }
+            if (arr[104] == "1")
+            {
+                Li14.Visible = true;
+            }
+            else
+            {
+                Li14.Visible = false;
+            }
+            //
+            if (arr[108] == "1")
+            {
+                report1.Visible = true;
+            }
+            else
+            {
+                report1.Visible = false;
+            }
+            if (arr[112] == "1")
+            {
+                report2.Visible = true;
+            }
+            else
+            {
+                report2.Visible = false;
+            }
+            if (arr[116] == "1")
+            {
+                report3.Visible = true;
+            }
+            else
+            {
+                report3.Visible = false;
+            }
+            if (arr[120] == "1")
+            {
+                report41.Visible = true;
+                report42.Visible = true;
+                report43.Visible = true;
+                Li15.Visible = true;
+            }
+            else
+            {
+                report41.Visible = false;
+                report42.Visible = false;
+                report43.Visible = false;
+                Li15.Visible = false;
+            }
+            if (arr[124] == "1")
+            {
+                report5.Visible = true;
+            }
+            else
+            {
+                report5.Visible = false;
+            }
+            if (arr[128] == "1")
+            {
+                report6.Visible = true;
+            }
+            else
+            {
+                report6.Visible = false;
+            }
+            if (arr[132] == "1")
+            {
+                report7.Visible = true;
+            }
+            else
+            {
+                report7.Visible = false;
+            }
+            if (arr[136] == "1")
+            {
+                Li11.Visible = true;
+            }
+            else
+            {
+                Li11.Visible = false;
+            }
+            if (arr[140] == "1")
+            {
+                report8.Visible = true;
+            }
+            else
+            {
+                report8.Visible = false;
+            }
+            if (arr[144] == "1")
+            {
+                report9.Visible = true;
+            }
+            else
+            {
+                report9.Visible = false;
+            }
+            if (arr[148] == "1")
+            {
+                report10.Visible = true;
+            }
+            else
+            {
+                report10.Visible = false;
+            }
+            if (arr[152] == "1")
+            {
+                report11.Visible = true;
+            }
+            else
+            {
+                report11.Visible = false;
+            }
+            if (arr[156] == "1")
+            {
+                report12.Visible = true;
+            }
+            else
+            {
+                report12.Visible = false;
+            }
+            if (arr[160] == "1")
+            {
+                report13.Visible = true;
+                Li20.Visible = true;
+            }
+            else
+            {
+                report13.Visible = false;
+                Li20.Visible = false;
+            }
+            if (arr[164] == "1")
+            {
+                Li6.Visible = true;
+                Li19.Visible = true;
+            }
+            else
+            {
+                Li6.Visible = false;
+                Li19.Visible = false;
+            }
+            if (arr[168] == "1")
+            {
+                Li745.Visible = true;
+            }
+            else
+            {
+                Li745.Visible = false;
+            }
+            if (arr[172] == "1")
+            {
+                Li3436.Visible = true;
+            }
+            else
+            {
+                Li3436.Visible = false;
+            }
+            if (arr[176] == "1")
+            {
+                line.Visible = true;
+            }
+            else
+            {
+                line.Visible = false;
+            }
+            if (arr[180] == "1")
+            {
+                Li23.Visible = true;
+            }
+            else
+            {
+                Li23.Visible = false;
+            }
+            if (arr[184] == "1")
+            {
+                report14.Visible = true;
+            }
+            else
+            {
+                report14.Visible = false;
+            }
+            if (arr[188] == "1")
+            {
+                report15.Visible = true;
+            }
+            else
+            {
+                report15.Visible = false;
+            }
         }
 
     }

@@ -25,6 +25,8 @@ namespace IERP
             {
                
                 BindPartNoName();
+                //BindDepartment(); 
+
                 //BindparttypeDropdown();
             }
 
@@ -105,6 +107,8 @@ namespace IERP
 
         protected void btnSearch_Click(object sender, EventArgs e)
         {
+            //string department = ddlDepartment.SelectedValue;
+
             // Get filter values
             string partNo = ddlPartNoName.Text.Trim();
             //string parttype = ddlparttype.Text;
@@ -113,8 +117,21 @@ namespace IERP
             string toDate = txtToDate.Text;
 
             // Build the SQL query based on the filters
-            string query = "SELECT ID,MATREQ_NO,MATREQ_DATE,WO_NO,PART_NO,PART_NAME,REQ_OTY,USER_STAMP,LINE,ISSUE_DATE FROM MATERIAL_REQUEST  WHERE 1=1";
-
+            //sfup
+            //string query = "SELECT ID,MATREQ_NO,MATREQ_DATE,WO_NO,PART_NO,PART_NAME,REQ_OTY,USER_STAMP,LINE,ISSUE_DATE FROM MATERIAL_REQUEST  WHERE 1=1";
+            string query = @"
+SELECT 
+    MR.ID,
+    MR.MATREQ_NO,
+    MR.MATREQ_DATE,
+    MR.WO_NO,
+    MR.PART_NO,
+    MR.PART_NAME,
+    MR.REQ_OTY,
+    MR.USER_STAMP
+FROM MATERIAL_REQUEST MR
+WHERE 1 = 1";
+//done
             // Add conditions based on the filters
             if (!string.IsNullOrEmpty(partNo))
             {
@@ -128,6 +145,7 @@ namespace IERP
             {
                 query += " AND WO_NO = '" + wono + "'";
             }
+// 
             if (!string.IsNullOrEmpty(fromDate) && !string.IsNullOrEmpty(toDate))
             {
                 // Parse and format dates
@@ -190,6 +208,28 @@ namespace IERP
                 }
             }
         }
+        //private void BindDepartment()
+        //{
+        //    using (SqlConnection con = new SqlConnection(
+        //        ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
+        //    {
+        //        string query = "SELECT DEPT_NAME FROM DEPARTMENT_MASTER ORDER BY DEPT_NAME";
+
+        //        using (SqlDataAdapter da = new SqlDataAdapter(query, con))
+        //        {
+        //            DataTable dt = new DataTable();
+        //            da.Fill(dt);
+
+        //            ddlDepartment.DataSource = dt;
+        //            ddlDepartment.DataTextField = "DEPT_NAME";
+        //            ddlDepartment.DataValueField = "DEPT_NAME";
+        //            ddlDepartment.DataBind();
+        //        }
+        //    }
+
+        //    ddlDepartment.Items.Insert(0, new ListItem("Select Department", ""));
+        //}
+
         protected void btnClear_Click(object sender, EventArgs e)
         {
             Response.Redirect("MATERIAL_REQUEST_REPORT.aspx");

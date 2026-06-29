@@ -24,15 +24,6 @@ namespace IERP
         protected global::System.Web.UI.WebControls.Label lbusername;
 
         /// <summary>
-        /// ddlCompanyCode control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlCompanyCode;
-
-        /// <summary>
         /// ddlPartNoName control.
         /// </summary>
         /// <remarks>
@@ -42,22 +33,31 @@ namespace IERP
         protected global::System.Web.UI.WebControls.DropDownList ddlPartNoName;
 
         /// <summary>
-        /// lbalert control.
+        /// ddlDepartment control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lbalert;
+        protected global::System.Web.UI.WebControls.DropDownList ddlDepartment;
 
         /// <summary>
-        /// hfRecordID control.
+        /// txtFromDate control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfRecordID;
+        protected global::System.Web.UI.WebControls.TextBox txtFromDate;
+
+        /// <summary>
+        /// txtToDate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtToDate;
 
         /// <summary>
         /// btnSearch control.

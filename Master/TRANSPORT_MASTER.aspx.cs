@@ -81,7 +81,7 @@ namespace IERP
 
         private void SetVisibility(string[] arr)
         {
-            if (arr.Length < 108)
+            if (arr.Length < 100)
             {
                 //Response.Write("Invalid privilege array length: " + arr.Length);
                 return;
@@ -118,7 +118,7 @@ namespace IERP
                 // Fetch privileges for the user
                 string[] privileges = GetPrivileges7(userId);
 
-                if (privileges.Length < 108)
+                if (privileges.Length < 100)
                 {
                     System.Diagnostics.Debug.WriteLine($"Invalid privilege array length for USER_ID {userId}: {privileges.Length}");
                     return;

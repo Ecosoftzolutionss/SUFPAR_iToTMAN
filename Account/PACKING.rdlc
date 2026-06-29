@@ -1087,10 +1087,10 @@
                 <Value>=First(Fields!bar_code_image1.Value, "MUL_INV_HMI")</Value>
                 <MIMEType>image/bmp</MIMEType>
                 <Sizing>FitProportional</Sizing>
-                <Top>1.91896cm</Top>
-                <Left>9.49822cm</Left>
-                <Height>2.85306cm</Height>
-                <Width>4.19243cm</Width>
+                <Top>1.20295cm</Top>
+                <Left>6.29799cm</Left>
+                <Height>2.88834cm</Height>
+                <Width>3.09176cm</Width>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -1124,10 +1124,10 @@
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox11</rd:DefaultName>
-                <Top>0.77911in</Top>
+                <Top>0.45971in</Top>
                 <Left>0.11793in</Left>
                 <Height>0.21527in</Height>
-                <Width>2.29493in</Width>
+                <Width>2.31993in</Width>
                 <ZIndex>1</ZIndex>
                 <Style>
                   <Border>
@@ -1162,10 +1162,10 @@
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox11</rd:DefaultName>
-                <Top>1.07493in</Top>
+                <Top>0.98747in</Top>
                 <Left>0.11793in</Left>
-                <Height>0.23611in</Height>
-                <Width>2.29493in</Width>
+                <Height>0.21527in</Height>
+                <Width>2.31993in</Width>
                 <ZIndex>2</ZIndex>
                 <ToolTip>=First(Fields!PART_NO.Value, "MUL_INV_HMI")</ToolTip>
                 <Style>
@@ -1175,10 +1175,9 @@
                 </Style>
               </Textbox>
               <Line Name="Line1">
-                <Top>0.69994in</Top>
-                <Left>0.04233cm</Left>
+                <Top>0.40416in</Top>
                 <Height>0in</Height>
-                <Width>5.54875in</Width>
+                <Width>3.72453in</Width>
                 <ZIndex>3</ZIndex>
                 <Style>
                   <Border>
@@ -1186,58 +1185,6 @@
                   </Border>
                 </Style>
               </Line>
-              <Textbox Name="Textbox2">
-                <CanGrow>true</CanGrow>
-                <KeepTogether>true</KeepTogether>
-                <Paragraphs>
-                  <Paragraph>
-                    <TextRuns>
-                      <TextRun>
-                        <Value>PACKING LABEL</Value>
-                        <Style>
-                          <FontFamily>Calibri</FontFamily>
-                          <FontSize>20pt</FontSize>
-                          <FontWeight>Bold</FontWeight>
-                        </Style>
-                      </TextRun>
-                    </TextRuns>
-                    <Style>
-                      <TextAlign>Center</TextAlign>
-                    </Style>
-                  </Paragraph>
-                </Paragraphs>
-                <rd:DefaultName>Textbox1</rd:DefaultName>
-                <Top>0.16029in</Top>
-                <Left>3.25103in</Left>
-                <Height>0.36249in</Height>
-                <Width>2.139in</Width>
-                <ZIndex>4</ZIndex>
-                <Style>
-                  <Border>
-                    <Style>None</Style>
-                  </Border>
-                  <VerticalAlign>Middle</VerticalAlign>
-                  <PaddingLeft>2pt</PaddingLeft>
-                  <PaddingRight>2pt</PaddingRight>
-                  <PaddingTop>2pt</PaddingTop>
-                  <PaddingBottom>2pt</PaddingBottom>
-                </Style>
-              </Textbox>
-              <Image Name="Image3">
-                <Source>Embedded</Source>
-                <Value>SufparLoginPicsart</Value>
-                <Sizing>FitProportional</Sizing>
-                <Top>0.01388in</Top>
-                <Left>0.11793in</Left>
-                <Height>0.6305in</Height>
-                <Width>1.65in</Width>
-                <ZIndex>5</ZIndex>
-                <Style>
-                  <Border>
-                    <Style>None</Style>
-                  </Border>
-                </Style>
-              </Image>
               <Textbox Name="Textbox16">
                 <CanGrow>true</CanGrow>
                 <KeepTogether>true</KeepTogether>
@@ -1265,50 +1212,12 @@
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox11</rd:DefaultName>
-                <Top>1.43638in</Top>
+                <Top>1.27219in</Top>
                 <Left>0.11793in</Left>
-                <Height>0.23611in</Height>
-                <Width>2.29493in</Width>
-                <ZIndex>6</ZIndex>
+                <Height>0.21527in</Height>
+                <Width>2.31993in</Width>
+                <ZIndex>4</ZIndex>
                 <ToolTip>=First(Fields!PART_NAME.Value, "MUL_INV_HMI")</ToolTip>
-                <Style>
-                  <Border>
-                    <Style>None</Style>
-                  </Border>
-                </Style>
-              </Textbox>
-              <Textbox Name="Textbox17">
-                <CanGrow>true</CanGrow>
-                <KeepTogether>true</KeepTogether>
-                <Paragraphs>
-                  <Paragraph>
-                    <TextRuns>
-                      <TextRun>
-                        <Value>STUFF QTY  : </Value>
-                        <Style>
-                          <FontFamily>Calibri</FontFamily>
-                          <FontSize>11pt</FontSize>
-                          <FontWeight>Bold</FontWeight>
-                        </Style>
-                      </TextRun>
-                      <TextRun>
-                        <Value>=First(Fields!vendor_code.Value, "MUL_INV_HMI")</Value>
-                        <Style>
-                          <FontFamily>Calibri</FontFamily>
-                          <FontSize>11pt</FontSize>
-                          <FontWeight>Bold</FontWeight>
-                        </Style>
-                      </TextRun>
-                    </TextRuns>
-                    <Style />
-                  </Paragraph>
-                </Paragraphs>
-                <rd:DefaultName>Textbox11</rd:DefaultName>
-                <Top>1.80582in</Top>
-                <Left>0.11793in</Left>
-                <Height>0.23611in</Height>
-                <Width>2.29493in</Width>
-                <ZIndex>7</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -1342,31 +1251,108 @@
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox11</rd:DefaultName>
-                <Top>2.11138in</Top>
+                <Top>1.54301in</Top>
                 <Left>0.11793in</Left>
-                <Height>0.23611in</Height>
-                <Width>2.29493in</Width>
-                <ZIndex>8</ZIndex>
+                <Height>0.21527in</Height>
+                <Width>2.31993in</Width>
+                <ZIndex>5</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
                   </Border>
                 </Style>
               </Textbox>
+              <Textbox Name="Textbox19">
+                <CanGrow>true</CanGrow>
+                <KeepTogether>true</KeepTogether>
+                <Paragraphs>
+                  <Paragraph>
+                    <TextRuns>
+                      <TextRun>
+                        <Value>PACKING DATE  : </Value>
+                        <Style>
+                          <FontFamily>Calibri</FontFamily>
+                          <FontSize>11pt</FontSize>
+                          <FontWeight>Bold</FontWeight>
+                        </Style>
+                      </TextRun>
+                      <TextRun>
+                        <Value>=First(Fields!INVOICE_DATE.Value, "MUL_INV_HMI")</Value>
+                        <Style>
+                          <FontFamily>Calibri</FontFamily>
+                          <FontSize>11pt</FontSize>
+                          <FontWeight>Bold</FontWeight>
+                        </Style>
+                      </TextRun>
+                    </TextRuns>
+                    <Style />
+                  </Paragraph>
+                </Paragraphs>
+                <rd:DefaultName>Textbox11</rd:DefaultName>
+                <Top>0.71665in</Top>
+                <Left>0.11793in</Left>
+                <Height>0.21527in</Height>
+                <Width>2.31993in</Width>
+                <ZIndex>6</ZIndex>
+                <ToolTip>=First(Fields!PART_NO.Value, "MUL_INV_HMI")</ToolTip>
+                <Style>
+                  <Border>
+                    <Style>None</Style>
+                  </Border>
+                </Style>
+              </Textbox>
+              <Textbox Name="Textbox2">
+                <CanGrow>true</CanGrow>
+                <KeepTogether>true</KeepTogether>
+                <Paragraphs>
+                  <Paragraph>
+                    <TextRuns>
+                      <TextRun>
+                        <Value>PACKING LABEL</Value>
+                        <Style>
+                          <FontFamily>Calibri</FontFamily>
+                          <FontSize>12pt</FontSize>
+                          <FontWeight>Bold</FontWeight>
+                        </Style>
+                      </TextRun>
+                    </TextRuns>
+                    <Style>
+                      <TextAlign>Center</TextAlign>
+                    </Style>
+                  </Paragraph>
+                </Paragraphs>
+                <rd:DefaultName>Textbox1</rd:DefaultName>
+                <Top>0.03199in</Top>
+                <Left>0.99886in</Left>
+                <Height>0.34439in</Height>
+                <Width>1.439in</Width>
+                <ZIndex>7</ZIndex>
+                <Style>
+                  <Border>
+                    <Style>None</Style>
+                  </Border>
+                  <VerticalAlign>Middle</VerticalAlign>
+                  <PaddingLeft>2pt</PaddingLeft>
+                  <PaddingRight>2pt</PaddingRight>
+                  <PaddingTop>2pt</PaddingTop>
+                  <PaddingBottom>2pt</PaddingBottom>
+                </Style>
+              </Textbox>
             </ReportItems>
             <KeepTogether>true</KeepTogether>
-            <Top>0.26354in</Top>
-            <Left>0.33703cm</Left>
-            <Height>2.8172in</Height>
-            <Width>5.56542in</Width>
+            <Top>0.00546in</Top>
+            <Left>0.11919cm</Left>
+            <Height>1.78674in</Height>
+            <Width>3.73286in</Width>
             <Style>
               <Border>
                 <Style>Solid</Style>
+                <Width>2pt</Width>
               </Border>
             </Style>
           </Rectangle>
         </ReportItems>
-        <Height>8.0645cm</Height>
+        <Height>1.81997in</Height>
         <Style>
           <Border>
             <Style>None</Style>
@@ -1376,15 +1362,10 @@
           </LeftBorder>
         </Style>
       </Body>
-      <Width>15.24cm</Width>
+      <Width>3.81667in</Width>
       <Page>
-        <PageHeight>10.16cm</PageHeight>
-        <PageWidth>15.24cm</PageWidth>
-        <LeftMargin>0cm</LeftMargin>
-        <RightMargin>0cm</RightMargin>
-        <TopMargin>0cm</TopMargin>
-        <BottomMargin>0cm</BottomMargin>
-        <ColumnSpacing>1.27cm</ColumnSpacing>
+        <PageHeight>2in</PageHeight>
+        <PageWidth>4in</PageWidth>
         <Style />
       </Page>
     </ReportSection>
@@ -2051,6 +2032,6 @@ ZSQTQonKQ5wTrpKNfXTOKS/Pe6T/5NcNJE/UN+ecYTdAqFCgsnZti7UhbSF+hB8RE57JEqf/hKb5FM1L
 e8uYSHqu4VFRxlKpNb2ThfScTpshbWJlnDnmp5y05cnsN/zHHDb6SH66zcmcvO1pnLz1yZy4zakRnKT0Cduczolbn85JFn6boDZOFP2Ttz2Hn4w9ls4tOq7Zhw05GyTQvAQ25G6QwAYJfFck4Fzo/XLUSZ/9SSe4P2x+Jn8Yexa/H3um4AzB6YLT+P0Wp35r8KfNT+XPW54iOIldOg/Tu52MHw0GcoWQ7DRp+Ssy8hGhOad8+QGlnfnlyOO5bIvzuXizU7lw6NGct/Gh/Fxw/pCDuGDIgZw/+AAuHLy/4vtz/pD9FH67cP7G+/ELGe2fDtqZtoUlutIWw3nON3w3SGCDBDZIYIMEvusS0JKdzWQ+81wme3mBF1+WxCP6307J8BREgN4GDZzCbweSOg1aWwnZQRfmZEgEziAA1wDRD3IUj4ynuI5CSwsM1wuUExLT9WzS+cTVD19oIqkYgrABcgqD/y6oDyE58ReQ/1Wu/ZRnA2yQwAYJ/OAkwIYe/WAkYL/NQeYoDJfNnj37Em/SpEl3fDrt03PS6fR02ZxQazrovQ69q5HLKJ6G3DcJRlMgmi6bxjWEWFtBTm0ZZBU2BctrCoHKV0Jo/9/J1SEbkM9Xb/V2Geac0gaewv8SZD3Z+hgEArHvxMMGcBrzDbBBDzbowAYd+G7pAFqfIzsROvvfLM+or6+/qLy8/IH/AwAA//9KyllnAAAABklEQVQDAI1Px3+WluJRAAAAAElFTkSuQmCC</ImageData>
     </EmbeddedImage>
   </EmbeddedImages>
-  <rd:ReportUnitType>Cm</rd:ReportUnitType>
+  <rd:ReportUnitType>Inch</rd:ReportUnitType>
   <rd:ReportID>635be487-1f75-41b5-b93e-77de2c1d3208</rd:ReportID>
 </Report>

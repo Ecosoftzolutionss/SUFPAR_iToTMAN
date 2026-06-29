@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -10,7 +9,8 @@ namespace IERP
 {
     public partial class LIVESTOCK_REPORT : System.Web.UI.Page
     {
-        SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString);
+        SqlConnection con = new SqlConnection(
+            ConfigurationManager.ConnectionStrings["strcon"].ConnectionString);
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -21,196 +21,564 @@ namespace IERP
             }
 
             lbusername.Text = Session["disname"]?.ToString() ?? "User";
+
             if (!IsPostBack)
             {
-                BindCompanyCodes();
                 BindPartNoName();
-            }
-        }
-
-        private void BindCompanyCodes()
-        {
-            string query = "SELECT DISTINCT COMP_ID, COMP_NAME FROM CUSTOMER_MASTER WHERE COMP_ID IS NOT NULL AND COMP_NAME IS NOT NULL";
-
-            using (SqlCommand cmd = new SqlCommand(query, con))
-            {
-                try
-                {
-                    con.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    DataTable dt = new DataTable();
-                    dt.Load(reader);
-
-                    // Add a new column to concatenate PART_ID and PART_NAME
-                    dt.Columns.Add("DisplayText", typeof(string), "COMP_ID + ' | ' + COMP_NAME");
-
-                    // Bind the concatenated string to the DropDownList
-                    ddlCompanyCode.DataSource = dt;
-                    ddlCompanyCode.DataTextField = "DisplayText";  // Display the concatenated PART_ID and PART_NAME
-                    ddlCompanyCode.DataValueField = "COMP_NAME";    // Use PART_ID as the value for each item in the dropdown
-                    ddlCompanyCode.DataBind();
-
-                    // Insert a default "Select" option at the top of the dropdown
-                    ddlCompanyCode.Items.Insert(0, new ListItem("Select Company", ""));
-                }
-                catch (Exception ex)
-                {
-                    Utilities.LogErrors(ex);
-                }
-                finally
-                {
-                    con.Close();
-                }
             }
         }
 
         private void BindPartNoName()
         {
-            string query = @"
-                SELECT DISTINCT PART_NO, PART_NAME FROM PART_MASTER WHERE PART_NO IS NOT NULL AND PART_NAME IS NOT NULL";
+            string query = @"SELECT DISTINCT PART_NO, PART_NAME 
+                             FROM PART_MASTER 
+                             WHERE PART_NO IS NOT NULL AND PART_NAME IS NOT NULL";
+
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
-                try
-                {
-                    con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        DataTable dt = new DataTable();
-                        dt.Load(reader);
-                        dt.Columns.Add("DisplayText", typeof(string), "PART_NO + ' | ' + PART_NAME");
-                        ddlPartNoName.DataSource = dt;
-                        ddlPartNoName.DataTextField = "DisplayText";
-                        ddlPartNoName.DataValueField = "PART_NO";
-                        ddlPartNoName.DataBind();
-                        ddlPartNoName.Items.Insert(0, new ListItem("Select Part", ""));
-                    }
-                }
-                catch (Exception ex)
-                {
-                    lbalert.Text = "Error loading parts: " + ex.Message;
-                    lbalert.ForeColor = System.Drawing.Color.Red;
-                }
-                finally
-                {
-                    if (con.State == ConnectionState.Open)
-                        con.Close();
-                }
+                con.Open();
+                DataTable dt = new DataTable();
+                dt.Load(cmd.ExecuteReader());
+
+                dt.Columns.Add("DisplayText", typeof(string), "PART_NO + ' | ' + PART_NAME");
+
+                ddlPartNoName.DataSource = dt;
+                ddlPartNoName.DataTextField = "DisplayText";
+                ddlPartNoName.DataValueField = "PART_NO";
+                ddlPartNoName.DataBind();
+
+                ddlPartNoName.Items.Insert(0, new ListItem("Select Part", ""));
+                con.Close();
             }
         }
 
-        protected void btnSearch_Click(object sender, EventArgs e)
-        {
-            List<string> filters = new List<string>();
-            string companyCode = ddlCompanyCode.SelectedValue.Trim();
-            string partNo = ddlPartNoName.SelectedValue.Trim();
-            string query = @"
-WITH PM AS (
-    SELECT * FROM (
-        SELECT PART_NO, PART_NAME, UOM, TYPE,
-               ROW_NUMBER() OVER (PARTITION BY PART_NO ORDER BY PART_NO) AS rn
-        FROM PART_MASTER
-    ) t
-    WHERE rn = 1
-),
-GRN AS (
-    SELECT PART_NO,
-           MAX(GR_DATE) AS LAST_GR_DATE,
-           MAX(COMP_NAME) AS COMP_NAME
-    FROM GOODS_RECEIPT_DETAILS
-    GROUP BY PART_NO
-),
-MI AS (
-    SELECT PART_NO,
-           MAX(TIME_STAMP) AS LAST_ISSUE_DATE
-    FROM MATERIAL_ISSUE
-    GROUP BY PART_NO
-)
-SELECT
-    S.*,
-    P.PART_NAME AS PARTNAME,
-    P.UOM,
-    P.TYPE,
-    G.COMP_NAME,
-    G.LAST_GR_DATE AS GR_DATE,
-    M.LAST_ISSUE_DATE AS ISSUE_DATE
-FROM STOCK S
-LEFT JOIN PM P ON P.PART_NO = S.PART_ID
-LEFT JOIN GRN G ON G.PART_NO = S.PART_ID
-LEFT JOIN MI M ON M.PART_NO = S.PART_ID
-WHERE P.TYPE != 'CONSUMABLE'";
+        //        private void BindStockGrid()
+        //        {
+        //            DataTable dt = new DataTable();
+        //            string partNo = ddlPartNoName.SelectedValue ?? "";
+        //            string dept = ddlDepartment.SelectedValue ?? "";
 
-            if (!string.IsNullOrEmpty(companyCode))
+        //            DateTime? fromDate = string.IsNullOrEmpty(txtFromDate.Text)
+        //                ? (DateTime?)null
+        //                : Convert.ToDateTime(txtFromDate.Text);
+
+        //            DateTime? toDate = string.IsNullOrEmpty(txtToDate.Text)
+        //                ? (DateTime?)null
+        //                : Convert.ToDateTime(txtToDate.Text).AddDays(1).AddSeconds(-1);
+
+        //            string query;
+        //            string commonCTE = @"
+        //    WITH LatestGRN AS (
+        //        SELECT PART_NO,
+        //               TRY_CAST(RATE AS DECIMAL(18,2)) AS RATE,
+        //               ROW_NUMBER() OVER (PARTITION BY PART_NO ORDER BY ID DESC) AS RN
+        //        FROM GOODS_RECEIPT_DETAILS
+        //    ),
+        //    SubFgRate AS (
+        //        SELECT B.FGINPART_NO,
+        //               SUM(
+        //                    TRY_CONVERT(decimal(18,4), LG.RATE) *
+        //                    TRY_CONVERT(decimal(18,4), B.USAGE)
+        //               ) AS TotalInpartRate
+        //        FROM BOM B
+        //        LEFT JOIN LatestGRN LG 
+        //            ON B.INPART_NO = LG.PART_NO 
+        //            AND LG.RN = 1
+        //        GROUP BY B.FGINPART_NO
+        //    ) ";
+
+        //            // ================= REJECTED =================
+        //            if (dept == "Rejected")
+        //            {
+        //                query = @"
+        //WITH LatestGRN AS (
+        //    SELECT PART_NO,
+        //           TRY_CAST(RATE AS DECIMAL(18,2)) AS RATE,
+        //           ROW_NUMBER() OVER (PARTITION BY PART_NO ORDER BY ID DESC) AS RN
+        //    FROM GOODS_RECEIPT_DETAILS
+        //),
+        //SubFgRate AS (
+        //    SELECT B.FGINPART_NO,
+        //           SUM(
+        //                TRY_CONVERT(decimal(18,4), LG.RATE) *
+        //                TRY_CONVERT(decimal(18,4), B.USAGE)
+        //           ) AS TotalInpartRate
+        //    FROM BOM B
+        //    LEFT JOIN LatestGRN LG
+        //        ON B.INPART_NO = LG.PART_NO
+        //        AND LG.RN = 1
+        //    GROUP BY B.FGINPART_NO
+        //)
+        //SELECT
+        //    PM.PART_NO AS PART_ID,
+        //    PM.PART_NAME AS PARTNAME,
+        //    PM.UOM,
+        //    ISNULL(SUM(TRY_CAST(FQI.QTY AS DECIMAL(18,2))), 0) AS QTY,
+        //    ISNULL(SUM(TRY_CAST(FQI.QTY AS DECIMAL(18,2))), 0)
+        //        * COALESCE(SFR.TotalInpartRate, LGR.RATE, TRY_CAST(PM.BASIC AS DECIMAL(18,2))) AS Value
+        //FROM FG_QUALITY_INSPECTION FQI
+        //INNER JOIN PART_MASTER PM ON FQI.PART_ID = PM.PART_NO
+        //LEFT JOIN LatestGRN LGR ON PM.PART_NO = LGR.PART_NO AND LGR.RN = 1
+        //LEFT JOIN SubFgRate SFR ON PM.PART_NO = SFR.FGINPART_NO
+        //WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+        //  AND (@FromDate IS NULL OR FQI.F_TIME_STAMP >= @FromDate)
+        //  AND (@ToDate IS NULL OR FQI.F_TIME_STAMP <= @ToDate)
+        //GROUP BY PM.PART_NO, PM.PART_NAME, PM.UOM, PM.BASIC, SFR.TotalInpartRate, LGR.RATE
+        //HAVING ISNULL(SUM(TRY_CAST(FQI.QTY AS DECIMAL(18,2))), 0) > 0";
+        //            }
+        //            else if (dept == "CUTTING")
+        //            {
+        //                query = @"
+        //WITH LatestGRN AS (
+        //    SELECT PART_NO,
+        //           TRY_CAST(RATE AS DECIMAL(18,2)) AS RATE,
+        //           ROW_NUMBER() OVER (PARTITION BY PART_NO ORDER BY ID DESC) AS RN
+        //    FROM GOODS_RECEIPT_DETAILS
+        //),
+        //SubFgRate AS (
+        //    SELECT B.FGINPART_NO,
+        //           SUM(
+        //                TRY_CONVERT(decimal(18,4), LG.RATE) *
+        //                TRY_CONVERT(decimal(18,4), B.USAGE)
+        //           ) AS TotalInpartRate
+        //    FROM BOM B
+        //    LEFT JOIN LatestGRN LG
+        //        ON B.INPART_NO = LG.PART_NO
+        //        AND LG.RN = 1
+        //    GROUP BY B.FGINPART_NO
+        //)
+        //SELECT
+        //    WO.WO_NO,
+        //    WO.BOM_NO,
+        //    WO.Item_No AS PART_ID,
+        //    WO.item_name AS PARTNAME,
+        //    PM.UOM,
+        //    (
+        //        ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        //        -
+        //        (
+        //            ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+        //        )
+        //    ) AS QTY,
+        //    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+        //    (
+        //        ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        //        -
+        //        (
+        //            ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+        //        )
+        //    ) * COALESCE(SFR.TotalInpartRate, LGR.RATE, TRY_CAST(PM.BASIC AS DECIMAL(18,2))) AS Value
+        //FROM tbl_WorkOrder WO
+        //LEFT JOIN WORKORDER_DETAILS WD ON WD.WO_NO = WO.WO_NO
+        //LEFT JOIN PART_MASTER PM ON PM.PART_NO = WO.Item_No
+        //LEFT JOIN LatestGRN LGR ON PM.PART_NO = LGR.PART_NO AND LGR.RN = 1
+        //LEFT JOIN SubFgRate SFR ON PM.PART_NO = SFR.FGINPART_NO
+        //WHERE UPPER(WO.WO_Department) = UPPER(@Department)
+        //  AND (WO.STATUS = 'Closed' OR WO.STATUS = 'Pending')
+        //  AND (@PartNo = '' OR WO.Item_No = @PartNo)
+        //  AND (@FromDate IS NULL OR WO.TimeStamp >= @FromDate)
+        //  AND (@ToDate IS NULL OR WO.TimeStamp <= @ToDate)
+        //  AND
+        //  (
+        //      ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        //      -
+        //      (
+        //          ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+        //      )
+        //  ) > 0";
+        //            }
+        //            // ================= CUTTING / STITCHING =================
+        //            else if (dept == "STITCHING")
+        //            {
+        //                query = @"
+        //        SELECT
+        //            WO.WO_NO,
+        //            WO.BOM_NO,
+        //            WO.Item_No AS PART_ID,
+        //            WO.item_name AS PARTNAME,
+        //            PM.UOM,
+
+        //            (
+        //                ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        //                -
+        //                (
+        //                    ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+        //                )
+        //            ) AS QTY,
+
+        //            CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+
+        //            (
+        //                ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        //                -
+        //                (
+        //                    ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+        //                )
+        //            ) * ISNULL(TRY_CAST(PM.BASIC AS DECIMAL(18,2)), 0) AS Value
+
+        //        FROM tbl_WorkOrder WO
+        //        LEFT JOIN WORKORDER_DETAILS WD ON WD.WO_NO = WO.WO_NO
+        //        LEFT JOIN PART_MASTER PM ON PM.PART_NO = WO.Item_No
+
+        //        WHERE UPPER(WO.WO_Department) = UPPER(@Department)
+        //          AND (WO.STATUS = 'Closed' OR WO.STATUS = 'Pending')
+        //          AND (@PartNo = '' OR WO.Item_No = @PartNo)
+        //          AND (@FromDate IS NULL OR WO.TimeStamp >= @FromDate)
+        //          AND (@ToDate IS NULL OR WO.TimeStamp <= @ToDate)
+
+        //          AND
+        //          (
+        //              ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        //              -
+        //              (
+        //                  ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+        //              )
+        //          ) > 0";
+        //            }
+
+        //            // ================= PACKING =================
+        //            else if (dept == "Packing")
+        //            {
+        //                query = @"
+        //        SELECT
+        //            PM.PART_NO AS PART_ID,
+        //            PM.PART_NAME AS PARTNAME,
+        //            PM.UOM,
+        //            TRY_CAST(ST.PACKING_QTY AS DECIMAL(18,2)) AS QTY,
+        //            CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+        //            TRY_CAST(ST.PACKING_QTY AS DECIMAL(18,2))
+        //                * ISNULL(TRY_CAST(PM.BASIC AS DECIMAL(18,2)), 0) AS Value
+        //        FROM STOCK ST
+        //        INNER JOIN PART_MASTER PM ON ST.PART_ID = PM.PART_NO
+        //        WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+        //          AND (@FromDate IS NULL OR ST.F_TIME_STAMP >= @FromDate)
+        //          AND (@ToDate IS NULL OR ST.F_TIME_STAMP <= @ToDate)
+        //          AND TRY_CAST(ST.PACKING_QTY AS DECIMAL(18,2)) > 0
+        //AND PM.type IN('FINISHED GOODS');";
+        //            }
+
+        //            // ================= STORE =================
+        //            else if(dept == "FINISHED GOODS")
+        //            {
+        //                query = @"
+        //        SELECT
+        //            PM.PART_NO AS PART_ID,
+        //            PM.PART_NAME AS PARTNAME,
+        //            PM.UOM,
+        //            TRY_CAST(ST.QTY AS DECIMAL(18,2)) AS QTY,
+        //            CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+        //            TRY_CAST(ST.QTY AS DECIMAL(18,2))
+        //                * ISNULL(TRY_CAST(PM.BASIC AS DECIMAL(18,2)), 0) AS Value
+        //        FROM STOCK ST
+        //        INNER JOIN PART_MASTER PM ON ST.PART_ID = PM.PART_NO
+        //        WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+        //          AND (@FromDate IS NULL OR ST.F_TIME_STAMP >= @FromDate)
+        //          AND (@ToDate IS NULL OR ST.F_TIME_STAMP <= @ToDate)
+        //          AND TRY_CAST(ST.QTY AS DECIMAL(18,2)) > 0
+        //AND PM.type IN('FINISHED GOODS')";
+        //            }
+        //            else
+        //            {
+        //                query = @"
+        //WITH LatestGRN AS (
+        //    SELECT PART_NO,
+        //           TRY_CAST(RATE AS DECIMAL(18,2)) AS RATE,
+        //           ROW_NUMBER() OVER (PARTITION BY PART_NO ORDER BY ID DESC) AS RN
+        //    FROM GOODS_RECEIPT_DETAILS
+        //),
+        //SubFgRate AS (
+        //    SELECT B.FGINPART_NO,
+        //           SUM(
+        //                TRY_CONVERT(decimal(18,4), LG.RATE) *
+        //                TRY_CONVERT(decimal(18,4), B.USAGE)
+        //           ) AS TotalInpartRate
+        //    FROM BOM B
+        //    LEFT JOIN LatestGRN LG
+        //        ON B.INPART_NO = LG.PART_NO
+        //        AND LG.RN = 1
+        //    GROUP BY B.FGINPART_NO
+        //)
+        //SELECT
+        //    PM.PART_NO AS PART_ID,
+        //    PM.PART_NAME AS PARTNAME,
+        //    PM.UOM,
+        //    TRY_CAST(ST.QTY AS DECIMAL(18,2)) AS QTY,
+        //    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+        //    TRY_CAST(ST.QTY AS DECIMAL(18,2))
+        //        * COALESCE(SFR.TotalInpartRate, LGR.RATE, TRY_CAST(PM.BASIC AS DECIMAL(18,2))) AS Value
+        //FROM STOCK ST
+        //INNER JOIN PART_MASTER PM ON ST.PART_ID = PM.PART_NO
+        //LEFT JOIN LatestGRN LGR ON PM.PART_NO = LGR.PART_NO AND LGR.RN = 1
+        //LEFT JOIN SubFgRate SFR ON PM.PART_NO = SFR.FGINPART_NO
+        //WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+        //  AND (@FromDate IS NULL OR ST.F_TIME_STAMP >= @FromDate)
+        //  AND (@ToDate IS NULL OR ST.F_TIME_STAMP <= @ToDate)
+        //  AND TRY_CAST(ST.QTY AS DECIMAL(18,2)) > 0
+        //AND PM.type NOT IN('FINISHED GOODS')";
+        //            }
+
+        //            using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
+        //            using (SqlCommand cmd = new SqlCommand(query, con))
+        //            {
+        //                cmd.Parameters.AddWithValue("@PartNo", partNo);
+        //                cmd.Parameters.AddWithValue("@Department", dept);
+        //                cmd.Parameters.AddWithValue("@FromDate", (object)fromDate ?? DBNull.Value);
+        //                cmd.Parameters.AddWithValue("@ToDate", (object)toDate ?? DBNull.Value);
+
+        //                SqlDataAdapter da = new SqlDataAdapter(cmd);
+        //                da.Fill(dt);
+        //            }
+
+        //            GridDetail.DataSource = dt;
+        //            GridDetail.DataBind();
+        //        }
+        private void BindStockGrid()
+        {
+            DataTable dt = new DataTable();
+            string partNo = ddlPartNoName.SelectedValue ?? "";
+            string dept = ddlDepartment.SelectedValue ?? "";
+
+            DateTime? fromDate = string.IsNullOrEmpty(txtFromDate.Text)
+                ? (DateTime?)null
+                : Convert.ToDateTime(txtFromDate.Text);
+
+            DateTime? toDate = string.IsNullOrEmpty(txtToDate.Text)
+                ? (DateTime?)null
+                : Convert.ToDateTime(txtToDate.Text).AddDays(1).AddSeconds(-1);
+
+            string query;
+
+            string commonCTE = @"
+WITH LatestGRN AS (
+    SELECT PART_NO,
+           TRY_CAST(RATE AS DECIMAL(18,2)) AS RATE,
+           ROW_NUMBER() OVER (PARTITION BY PART_NO ORDER BY ID DESC) AS RN
+    FROM GOODS_RECEIPT_DETAILS
+    WHERE (GR_NO LIKE 'SUFGRN%' OR GR_NO LIKE 'SUFDCGRN%')
+),
+SubFgRate AS (
+    SELECT B.FGINPART_NO,
+           SUM(
+                TRY_CONVERT(decimal(18,4), LG.RATE) *
+                TRY_CONVERT(decimal(18,4), B.USAGE)
+           ) AS TotalInpartRate
+    FROM BOM B
+    LEFT JOIN LatestGRN LG
+        ON B.INPART_NO = LG.PART_NO
+        AND LG.RN = 1
+    GROUP BY B.FGINPART_NO
+) ";
+
+            // ================= REJECTED =================
+            if (dept == "Rejected")
             {
-                filters.Add("G.COMP_NAME = @CompanyCode");
+                query = commonCTE + @"
+SELECT
+    PM.PART_NO AS PART_ID,
+    PM.PART_NAME AS PARTNAME,
+    PM.UOM,
+    ISNULL(SUM(TRY_CAST(FQI.QTY AS DECIMAL(18,2))), 0) AS QTY,
+    ISNULL(SUM(TRY_CAST(FQI.QTY AS DECIMAL(18,2))), 0)
+        * COALESCE(SFR.TotalInpartRate, LGR.RATE, TRY_CAST(PM.BASIC AS DECIMAL(18,2))) AS Value
+FROM FG_QUALITY_INSPECTION FQI
+INNER JOIN PART_MASTER PM ON FQI.PART_ID = PM.PART_NO
+LEFT JOIN LatestGRN LGR ON PM.PART_NO = LGR.PART_NO AND LGR.RN = 1
+LEFT JOIN SubFgRate SFR ON PM.PART_NO = SFR.FGINPART_NO
+WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+  AND (@FromDate IS NULL OR FQI.F_TIME_STAMP >= @FromDate)
+  AND (@ToDate IS NULL OR FQI.F_TIME_STAMP <= @ToDate)
+GROUP BY PM.PART_NO, PM.PART_NAME, PM.UOM, PM.BASIC, SFR.TotalInpartRate, LGR.RATE
+HAVING ISNULL(SUM(TRY_CAST(FQI.QTY AS DECIMAL(18,2))), 0) > 0";
             }
-            if (!string.IsNullOrEmpty(partNo))
+            // ================= CUTTING =================
+            else if (dept == "CUTTING")
             {
-                filters.Add("S.PART_ID = @PartNo");
+                query = commonCTE + @"
+SELECT
+    WO.WO_NO,
+    WO.BOM_NO,
+    WO.Item_No AS PART_ID,
+    WO.item_name AS PARTNAME,
+    PM.UOM,
+    (
+        ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+    ) AS QTY,
+    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+    (
+        ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+    ) * COALESCE(SFR.TotalInpartRate, LGR.RATE, TRY_CAST(PM.BASIC AS DECIMAL(18,2))) AS Value
+FROM tbl_WorkOrder WO
+LEFT JOIN WORKORDER_DETAILS WD ON WD.WO_NO = WO.WO_NO
+LEFT JOIN PART_MASTER PM ON PM.PART_NO = WO.Item_No
+LEFT JOIN LatestGRN LGR ON PM.PART_NO = LGR.PART_NO AND LGR.RN = 1
+LEFT JOIN SubFgRate SFR ON PM.PART_NO = SFR.FGINPART_NO
+WHERE UPPER(WO.WO_Department) = UPPER(@Department)
+  AND (WO.STATUS = 'Closed' OR WO.STATUS = 'Pending')
+  AND (@PartNo = '' OR WO.Item_No = @PartNo)
+  AND (@FromDate IS NULL OR WO.TimeStamp >= @FromDate)
+  AND (@ToDate IS NULL OR WO.TimeStamp <= @ToDate)
+  AND (
+        ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+      ) > 0";
             }
-            if (filters.Count > 0)
+            // ================= STITCHING =================
+            else if (dept == "STITCHING")
             {
-                query += " AND " + string.Join(" AND ", filters); // ✅ Append filters using AND since WHERE already exists
+                query = @"
+SELECT
+    WO.WO_NO,
+    WO.BOM_NO,
+    WO.Item_No AS PART_ID,
+    WO.item_name AS PARTNAME,
+    PM.UOM,
+    (
+        ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+    ) AS QTY,
+    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+    (
+        ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+    ) * ISNULL(TRY_CAST(PM.BASIC AS DECIMAL(18,2)), 0) AS Value
+FROM tbl_WorkOrder WO
+LEFT JOIN WORKORDER_DETAILS WD ON WD.WO_NO = WO.WO_NO
+LEFT JOIN PART_MASTER PM ON PM.PART_NO = WO.Item_No
+WHERE UPPER(WO.WO_Department) = UPPER(@Department)
+  AND (WO.STATUS = 'Closed' OR WO.STATUS = 'Pending')
+  AND (@PartNo = '' OR WO.Item_No = @PartNo)
+  AND (@FromDate IS NULL OR WO.TimeStamp >= @FromDate)
+  AND (@ToDate IS NULL OR WO.TimeStamp <= @ToDate)
+  AND (
+        ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
+        - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
+      ) > 0";
             }
+            // ================= PACKING =================
+            else if (dept == "Packing")
+            {
+                query = @"
+SELECT
+    PM.PART_NO AS PART_ID,
+    PM.PART_NAME AS PARTNAME,
+    PM.UOM,
+    TRY_CAST(ST.PACKING_QTY AS DECIMAL(18,2)) AS QTY,
+    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+    TRY_CAST(ST.PACKING_QTY AS DECIMAL(18,2))
+        * ISNULL(TRY_CAST(PM.BASIC AS DECIMAL(18,2)), 0) AS Value
+FROM STOCK ST
+INNER JOIN PART_MASTER PM ON ST.PART_ID = PM.PART_NO
+WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+  AND (@FromDate IS NULL OR ST.F_TIME_STAMP >= @FromDate)
+  AND (@ToDate IS NULL OR ST.F_TIME_STAMP <= @ToDate)
+  AND TRY_CAST(ST.PACKING_QTY AS DECIMAL(18,2)) > 0
+  AND PM.type IN ('FINISHED GOODS')";
+            }
+            // ================= FINISHED GOODS =================
+            else if (dept == "FINISHED GOODS")
+            {
+                query = @"
+SELECT
+    PM.PART_NO AS PART_ID,
+    PM.PART_NAME AS PARTNAME,
+    PM.UOM,
+    TRY_CAST(ST.QTY AS DECIMAL(18,2)) AS QTY,
+    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+    TRY_CAST(ST.QTY AS DECIMAL(18,2))
+        * ISNULL(TRY_CAST(PM.BASIC AS DECIMAL(18,2)), 0) AS Value
+FROM STOCK ST
+INNER JOIN PART_MASTER PM ON ST.PART_ID = PM.PART_NO
+WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+  AND (@FromDate IS NULL OR ST.F_TIME_STAMP >= @FromDate)
+  AND (@ToDate IS NULL OR ST.F_TIME_STAMP <= @ToDate)
+  AND TRY_CAST(ST.QTY AS DECIMAL(18,2)) > 0
+  AND PM.type IN ('FINISHED GOODS')";
+            }
+            // ================= STORE (Default) =================
+            else
+            {
+                query = commonCTE + @"
+SELECT
+    PM.PART_NO AS PART_ID,
+    PM.PART_NAME AS PARTNAME,
+    PM.UOM,
+    TRY_CAST(ST.QTY AS DECIMAL(18,2)) AS QTY,
+    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+    TRY_CAST(ST.QTY AS DECIMAL(18,2))
+        * COALESCE(SFR.TotalInpartRate, LGR.RATE, TRY_CAST(PM.BASIC AS DECIMAL(18,2))) AS Value
+FROM STOCK ST
+INNER JOIN PART_MASTER PM ON ST.PART_ID = PM.PART_NO
+LEFT JOIN LatestGRN LGR ON PM.PART_NO = LGR.PART_NO AND LGR.RN = 1
+LEFT JOIN SubFgRate SFR ON PM.PART_NO = SFR.FGINPART_NO
+WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+  AND (@FromDate IS NULL OR ST.F_TIME_STAMP >= @FromDate)
+  AND (@ToDate IS NULL OR ST.F_TIME_STAMP <= @ToDate)
+  AND TRY_CAST(ST.QTY AS DECIMAL(18,2)) > 0
+  AND PM.type NOT IN ('FINISHED GOODS')";
+            }
+
+            using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
-                if (!string.IsNullOrEmpty(companyCode))
-                {
-                    cmd.Parameters.AddWithValue("@CompanyCode", companyCode);
-                }
-                if (!string.IsNullOrEmpty(partNo))
-                {
-                    cmd.Parameters.AddWithValue("@PartNo", partNo);
-                }
-                try
-                {
-                    con.Open();
-                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
-                    {
-                        DataSet ds = new DataSet();
-                        da.Fill(ds);
-                        if (ds.Tables[0].Rows.Count > 0)
-                        {
-                            GridDetail.DataSource = ds;
-                            GridDetail.DataBind();
-                        }
-                        else
-                        {
-                            DataTable dt = ds.Tables[0];
-                            dt.Rows.Add(dt.NewRow());
-                            GridDetail.DataSource = dt;
-                            GridDetail.DataBind();
-                            int columnCount = GridDetail.Rows[0].Cells.Count;
-                            GridDetail.Rows[0].Cells.Clear();
-                            GridDetail.Rows[0].Cells.Add(new TableCell
-                            {
-                                ColumnSpan = columnCount,
-                                Text = "No Records Found"
-                            });
-                        }
-                    }
-                    GridDetail.UseAccessibleHeader = true;
-                    GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
-                }
-                catch (Exception ex)
-                {
-                    lbalert.Text = "Error fetching data: " + ex.Message;
-                    lbalert.ForeColor = System.Drawing.Color.Red;
-                }
-                finally
-                {
-                    if (con.State == ConnectionState.Open)
-                        con.Close();
-                }
+                cmd.Parameters.AddWithValue("@PartNo", partNo);
+                cmd.Parameters.AddWithValue("@Department", dept);
+                cmd.Parameters.AddWithValue("@FromDate", (object)fromDate ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@ToDate", (object)toDate ?? DBNull.Value);
+
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                da.Fill(dt);
             }
+
+            GridDetail.DataSource = dt;
+            GridDetail.DataBind();
+        }
+
+        protected void GridDetail_PreRender(object sender, EventArgs e)
+        {
+            if (GridDetail.Rows.Count > 0)
+            {
+                GridDetail.UseAccessibleHeader = true;
+                GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
+            }
+        }
+        //
+//         else if (dept == "physical")
+//            {
+//                query = @"
+//SELECT
+//    PM.PART_NO AS PART_ID,
+//    PM.PART_NAME AS PARTNAME,
+//    PM.UOM,
+//    SUM(TRY_CAST(ST.QTY AS DECIMAL(18,2))) AS QTY,
+//    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+//    SUM(TRY_CAST(ST.QTY AS DECIMAL(18,2)))
+//        * ISNULL(TRY_CAST(PM.BASIC AS DECIMAL(18,2)), 0) AS Value
+//FROM STORE_TRANSACTION ST
+//INNER JOIN PART_MASTER PM ON ST.PART_NO = PM.PART_NO
+//WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+//  AND (@FromDate IS NULL OR ST.TIMESTAMP >= @FromDate)
+//  AND (@ToDate IS NULL OR ST.TIMESTAMP <= @ToDate)
+//  AND TRY_CAST(ST.QTY AS DECIMAL(18,2)) > 0
+//  AND ST.STORE_NAME = 'PHYSICAL'
+//GROUP BY
+//    PM.PART_NO,
+//    PM.PART_NAME,
+//    PM.UOM,
+//    PM.BASIC;";
+//            }
+        protected void btnSearch_Click(object sender, EventArgs e)
+        {
+            BindStockGrid();
         }
 
         protected void btnClear_Click(object sender, EventArgs e)
         {
-            ddlCompanyCode.SelectedIndex = 0;
             ddlPartNoName.SelectedIndex = 0;
             GridDetail.DataSource = null;
             GridDetail.DataBind();
-            lbalert.Text = "";
         }
+
     }
 }

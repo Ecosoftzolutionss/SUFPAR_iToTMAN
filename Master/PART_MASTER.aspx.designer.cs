@@ -24,6 +24,42 @@ namespace IERP
         protected global::System.Web.UI.WebControls.Label lbusername;
 
         /// <summary>
+        /// btnDownloadTemplate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnDownloadTemplate;
+
+        /// <summary>
+        /// fuExcelUpload control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.FileUpload fuExcelUpload;
+
+        /// <summary>
+        /// btnUploadExcel control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnUploadExcel;
+
+        /// <summary>
+        /// lblUploadStatus control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblUploadStatus;
+
+        /// <summary>
         /// ddlPartType control.
         /// </summary>
         /// <remarks>
@@ -159,13 +195,13 @@ namespace IERP
         protected global::System.Web.UI.WebControls.TextBox txtmodel;
 
         /// <summary>
-        /// txthsnsaccode control.
+        /// ddlHSNCode control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txthsnsaccode;
+        protected global::System.Web.UI.WebControls.DropDownList ddlHSNCode;
 
         /// <summary>
         /// txtgateno control.

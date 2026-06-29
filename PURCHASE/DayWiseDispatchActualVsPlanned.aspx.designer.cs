@@ -42,6 +42,15 @@ namespace IERP
         protected global::System.Web.UI.WebControls.DropDownList ddlMonth;
 
         /// <summary>
+        /// ddlCompany control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlCompany;
+
+        /// <summary>
         /// ddlPartNo control.
         /// </summary>
         /// <remarks>
@@ -60,6 +69,24 @@ namespace IERP
         protected global::System.Web.UI.WebControls.Button btnLoad;
 
         /// <summary>
+        /// lblTotalPlannedPercent control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblTotalPlannedPercent;
+
+        /// <summary>
+        /// lblTotalActualPercent control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblTotalActualPercent;
+
+        /// <summary>
         /// lbalert control.
         /// </summary>
         /// <remarks>
@@ -76,5 +103,41 @@ namespace IERP
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView GridView1;
+
+        /// <summary>
+        /// lblTotalPlannedQty control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblTotalPlannedQty;
+
+        /// <summary>
+        /// lblTotalActualQty control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblTotalActualQty;
+
+        /// <summary>
+        /// lblTotalPlannedValue control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblTotalPlannedValue;
+
+        /// <summary>
+        /// lblTotalActualValue control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblTotalActualValue;
     }
 }

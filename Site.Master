@@ -191,6 +191,12 @@
   font-family: 'Quicksand', sans-serif;
 
 }
+                .side-menu, .side-menu a {
+    font-size: 13px !important;
+}
+                                        .nav {
+            flex-direction: column !important;
+        }
 
     </style>
 </head>
@@ -210,284 +216,178 @@
                         <br />
                         <!-- sidebar menu -->
                         <div id="sidebar-menu" class="main_menu_side hidden-print main_menu">
-                            <div class="menu_section">
-                                <ul class="nav side-menu">
-                                     <li><a><i class="fa fa-desktop"></i>Master<span class="fa fa-chevron-down"></span></a>
-      <ul class="nav child_menu">
-          <li id="comid" runat="server"><a href="<%= ResolveUrl("~/Master/COMPANY_MASTER.aspx") %>">Company</a></li>
-          <li id="part" runat="server"><a href="<%= ResolveUrl("~/Master/PART_MASTER.aspx") %>">Part</a></li>
-          <li id="price" runat="server"><a href="<%= ResolveUrl("~/Master/PRICE_MASTER.aspx") %>">Price</a></li>
-          <li id="user" runat="server"><a href="<%= ResolveUrl("~/Master/USER_MASTER.aspx") %>">User</a></li>
-          <%--<li id="budget" runat="server"><a href="<%= ResolveUrl("~/Master/BUDGET_MASTER.aspx") %>">Budget</a></li>--%>
-          <li id="tax" runat="server"><a href="<%= ResolveUrl("~/Master/TAX_MASTER.aspx") %>">Tax</a></li>
-          <%--<li id="trolley" runat="server"><a href="<%= ResolveUrl("~/Master/TROLLEY_MASTER.aspx") %>">Trolley</a></li>--%>
-          <li id="transport" runat="server"><a href="<%= ResolveUrl("~/Master/TRANSPORT_MASTER.aspx") %>">Transport</a></li>
-          <%--   <li id="Li5" runat="server"><a href="<%= ResolveUrl("~/Master/SPEC_MASTER.aspx") %>">RM Spec Code</a></li>
-          <li id="Li6" runat="server"><a href="<%= ResolveUrl("~/Master/RM_UPLOAD.aspx") %>">RM Master Upload</a></li>
-          <li id="Li11" runat="server"><a href="<%= ResolveUrl("~/Master/GENERAL_UPLOAD.aspx") %>">Part Master Upload</a></li>--%>
-          <li id="Li1" runat="server"><a href="<%= ResolveUrl("~/Production/BOM.aspx") %>">BOM</a></li>
-          <li id="department" runat="server"><a href="<%= ResolveUrl("~/Master/DEPARTMENT_MASTER.aspx") %>">DEPARTMENT MASTER</a></li>
-          <li id="machine" runat="server"><a href="<%= ResolveUrl("~/Master/MACHINE_MASTER.aspx") %>">MACHINE MASTER</a></li>
-          <li id="storemaster" runat="server"><a href="<%= ResolveUrl("~/Master/STORE_MASTER.aspx") %>">STORE MASTER</a></li>
-          <%--  <li id="Li14" runat="server"><a href="<%= ResolveUrl("~/Master/PARTMASTER_GROUPING.aspx") %>">Part Master Grouping</a></li>
-          <li id="VBM" runat="server"><a href="<%= ResolveUrl("~/Master/VENDOR_BLANKMASTER.aspx") %>">Vendor Blank Master Upload</a></li>
-          <li id="buded" runat="server"><a href="<%= ResolveUrl("~/Purchase/BUDGETEDIT.aspx") %>">Budget Edit</a></li>--%>
-      </ul>
-  </li>
-                                    <li><a><i class="fa fa-bilibili"></i>Purchase<span class="fa fa-chevron-down"></span></a>
-                                        <!-- Purchase Menu -->
-                                        <ul class="nav child_menu">
-                                            <!-- PR Main Menu -->
-                                          <%--  <li id="pr" runat="server"><a href="<%= ResolveUrl("~/Purchase/PR.aspx") %>">Purchase Request</a></li>--%>
-                                            <%--<li>
-                                                <a>PR<span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">
-                                                   
-                                                </ul>
-                                            </li>--%>
-                                            <!-- PO Main Menu -->
-                                            <li id="purchaseorder" runat="server"><a href="<%= ResolveUrl("~/Purchase/PURCHASE_ORDER.aspx") %>">Purchase Order</a></li>
-                                            <li id="Li27" runat="server"><a href="<%= ResolveUrl("~/Purchase/Po_APPROVAL.aspx") %>">PO Approval</a></li>
-                                            <%--<li id="Li27" runat="server"><a href="<%= ResolveUrl("~/Purchase/Po_Amendment.aspx") %>">PO Amendment</a></li>--%>
-                                                    
-                                            <%--  <li>
-                                                <a>PO<span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">
-                                                  
-                                                </ul>
-                                            </li>--%>
-                                            <!-- GR Main Menu -->
-                                            <li>
-                                                <%--<a>Goods Receipt <span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">--%>
-                                                    <li id="manualguds" runat="server">
-                                                        <a href="<%= ResolveUrl("~/Purchase/MANUAL_GOODS_RECEIPT.aspx") %>">Goods Receipt</a>
-                                                    </li>
-                                                   <li id="Li13" runat="server"><a href="<%= ResolveUrl("~/Master/STOREMOVEMENT.aspx") %>">Store Movement</a></li>
-                                                   <%-- <li id="Li181" runat="server"><a href="<%= ResolveUrl("~/Purchase/CKDGR.aspx") %>">CKD GR</a></li>
-                                                    <li id="NONPOCKD" runat="server"><a href="<%= ResolveUrl("~/Purchase/NONPO_CKD.aspx") %>">NONPO CKD GR</a></li>
-                                                    <li id="Li156" runat="server"><a href="<%= ResolveUrl("~/Purchase/SERVICEGR.aspx") %>">Service GR</a></li>
-                                                    <li id="Li19" runat="server"><a href="<%= ResolveUrl("~/Purchase/SCRAP_GRN.aspx") %>">Scarp GR</a></li>--%>
-                                                    <%--<li id="vendorguds" runat="server">
-                                                        <a href="<%= ResolveUrl("~/Purchase/VENDOR_GOODS_RECEIPT.aspx") %>">Vendor</a>
-                                                    </li>--%>
-                                                    <%--<li id="Li12" runat="server"><a href="<%= ResolveUrl("~/Purchase/GRRECEIPT.aspx") %>">GR Label</a></li>--%>
+    <div class="menu_section">
+        <ul class="nav side-menu">
 
-                                                  <%--  <li>
-                                                        <a>RM GR<span class="fa fa-chevron-down"></span></a>
-                                                        <ul class="nav child_menu">--%>
-                                                            <!-- ✅ Added a nested child menu for RM -->
-                                                           <%-- <li id="Li25" runat="server"><a href="<%= ResolveUrl("~/Purchase/PURCHASEGRRM.aspx") %>">Purschase </a></li>--%>
-                                                            <%--<li id="rmservice" runat="server" visible="false"><a href="<%= ResolveUrl("~/Purchase/RM_COILGR.aspx") %>">JobWork</a></li>--%>
-                                                          <%--  <li id="Li28" runat="server"><a href="<%= ResolveUrl("~/Purchase/RM.aspx") %>">JOBWORK</a></li>
-                                                        </ul>
-                                                    </li>
+            <!-- 1. MASTER -->
+            <li><a><i class="fa fa-desktop"></i> Master <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="comid" runat="server"><a href="<%= ResolveUrl("~/Master/COMPANY_MASTER.aspx") %>">Supplier</a></li>
+                    <li id="part" runat="server"><a href="<%= ResolveUrl("~/Master/PART_MASTER.aspx") %>">Part</a></li>
+                    <li id="price" runat="server"><a href="<%= ResolveUrl("~/Master/PRICE_MASTER.aspx") %>">Price</a></li>
+                    <li id="tax" runat="server"><a href="<%= ResolveUrl("~/Master/TAX_MASTER.aspx") %>">Tax</a></li>
+                    <li id="transport" runat="server"><a href="<%= ResolveUrl("~/Master/TRANSPORT_MASTER.aspx") %>">Transport</a></li>
+                    <li id="Li1" runat="server"><a href="<%= ResolveUrl("~/Production/BOM.aspx") %>">BOM</a></li>
+                    <li id="department" runat="server"><a href="<%= ResolveUrl("~/Master/DEPARTMENT_MASTER.aspx") %>">Department</a></li>
+                    <%--<li id="machine" runat="server"><a href="<%= ResolveUrl("~/Master/MACHINE_MASTER.aspx") %>">Machine</a></li>--%>
+                    <li id="machine_list" runat="server"><a href="<%= ResolveUrl("~/Master/MACHINE_LIST_ADDITION.aspx") %>">Machine List Addition</a></li>
+                    <li id="storemaster" runat="server"><a href="<%= ResolveUrl("~/Master/STORE_MASTER.aspx") %>">Store</a></li>
+                    <li id="line" runat="server"><a href="<%= ResolveUrl("~/Master/LINE_MASTER.aspx") %>">Line</a></li>
+                    <li id="plant" runat="server"><a href="<%= ResolveUrl("~/Master/Plant_Master.aspx") %>">Plant</a></li>
+                </ul>
+            </li>
 
+            <!-- 2. PPC -->
+            <li><a><i class="fa fa-calendar"></i> PPC <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="Li5" runat="server"><a href="<%= ResolveUrl("~/Purchase/ACTUAL_AND_PLANNED.aspx") %>">Planning VS Actual</a></li>
+                    <li id="report7" runat="server"><a href="<%= ResolveUrl("~/Purchase/DayWiseDispatchActualVsPlanned.aspx") %>">Planning VS Actual Report</a></li>
+                </ul>
+            </li>
 
+            <!-- 3. PURCHASE -->
+            <li><a><i class="fa fa-bilibili"></i> Purchase <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="purchaseorder" runat="server"><a href="<%= ResolveUrl("~/Purchase/PURCHASE_ORDER.aspx") %>">Purchase Order</a></li>
+                    <li id="Li13" runat="server"><a href="<%= ResolveUrl("~/Purchase/PO_CANCEL.aspx") %>">PO Unauthorize</a></li>
+                    <li id="Li22" runat="server"><a href="<%= ResolveUrl("~/Purchase/PO_AUTH.aspx") %>">PO Authorize</a></li>
+                    <li id="Li10" runat="server"><a href="<%= ResolveUrl("~/Purchase/Physical_Stock_Update.aspx") %>">Physical Stock Update</a></li>
+                    <li id="Li745" runat="server"><a href="<%= ResolveUrl("~/Purchase/MATERIALREQUESTGEN.aspx") %>">Purchase Material Request</a></li>
+                    <li id="Li3436" runat="server"><a href="<%= ResolveUrl("~/Purchase/GENERALREQ.aspx") %>">Purchase Material Issue</a></li>
+                    <li id="report1" runat="server"><a href="<%= ResolveUrl("~/PURCHASE_ORDER_REPORT.aspx") %>">Purchase Order Report</a></li>
+                    <li id="Li15" runat="server"><a href="<%= ResolveUrl("~/REPORTS/PHYSICAL_STOCK_REPORT.aspx") %>">Physical Stock Report</a></li>
+                    <li id="Li21" runat="server"><a href="<%= ResolveUrl("~/REPORTS/RM_TO_FG.aspx") %>">RM TO FG</a></li>
+                </ul>
+            </li>
 
-                                                    <li>
-                                                        <a>OLD RM GR<span class="fa fa-chevron-down"></span></a>
-                                                        <ul class="nav child_menu">--%>
-                                                            <!-- ✅ Added a nested child menu for RM -->
-                                                            <%--<li id="rmcoilgr" runat="server"><a href="<%= ResolveUrl("~/Purchase/PURCHASEGR.aspx") %>">Purschase </a></li>--%>
-                                                            <%--<li id="rmservice" runat="server" visible="false"><a href="<%= ResolveUrl("~/Purchase/RM_COILGR.aspx") %>">JobWork</a></li>--%>
-                                                          <%--  <li id="Li13" runat="server"><a href="<%= ResolveUrl("~/Purchase/RMRECEIPT.aspx") %>">JOBWORK</a></li>
-                                                        </ul>
-                                                    </li>
-                                                    <li id="nonpo" runat="server">
-                                                        <a href="<%= ResolveUrl("~/Purchase/NON_PO.aspx") %>">Others</a>
-                                                    </li>--%>
-                                               <%-- </ul>--%>
-                          <%--                             <li id="Li7" runat="server"><a href="<%= ResolveUrl("~/Purchase/MATERIALREQUESTGEN.aspx") %>">Material Request </a></li>--%>
-                                            </li>
+            <!-- 4. STORE -->
+            <li><a><i class="fa fa-warehouse"></i> Store <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="manualguds" runat="server"><a href="<%= ResolveUrl("~/Purchase/MANUAL_GOODS_RECEIPT.aspx") %>">Good Receipt</a></li>
+                    <li id="Li3" runat="server"><a href="<%= ResolveUrl("~/Production/MATERIAL_ISSUE.aspx") %>">Production Material Issue</a></li>
+                    <li id="dc7" runat="server">
+                        <a>DC <span class="fa fa-chevron-down"></span></a>
+                        <ul class="nav child_menu">
+                            <li id="manualdc" runat="server"><a href="<%= ResolveUrl("~/Purchase/MANUAL_DC.aspx") %>">Manual DC</a></li>
+                            <li id="Li26" runat="server"><a href="<%= ResolveUrl("~/Purchase/VENDOR_INWARD.aspx") %>">Inward DC</a></li>
+                            <li id="Li53" runat="server"><a href="<%= ResolveUrl("~/Purchase/DC_CLOSE.aspx") %>">DC Close</a></li>
+                        </ul>
+                    </li>
+                    <li id="Li14" runat="server"><a href="<%= ResolveUrl("~/Production/DC_GR.aspx") %>">DC GR</a></li>
+                    <li id="report2" runat="server"><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_ISSUE_REPORT.aspx") %>">Material Issue Report</a></li>
+                    <li id="report41" runat="server"><a href="<%= ResolveUrl("~/REPORTS/LIVESTOCK_REPORT.aspx") %>">Live Stock Report</a></li>
+                    <li id="report42" runat="server"><a href="<%= ResolveUrl("~/REPORTS/STOCK_LEDGER_REPORT.aspx") %>">Stock Ledger Report</a></li>
+                    <li id="report43" runat="server"><a href="<%= ResolveUrl("~/REPORTS/CLOSING_STOCK.aspx") %>">Closing Stock Ledger Report</a></li>
+                   <li id="report8" runat="server">
+    <a>Goods Receipt<span class="fa fa-chevron-down"></span></a>
+    <ul class="nav child_menu">
+        <li>
+            <a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_REPORT_SAME.aspx") %>">
+                Goods Receipt with Same Inv Qty and Actual Qty
+            </a>
+        </li>
+                <li>
+            <a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_REPORT_DIFF.aspx") %>">
+                Goods Receipt with Different Inv Qty and Actual Qty
+            </a>
+        </li>
+                <li>
+            <a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_REPORT.aspx") %>">
+                Goods Receipt with Overall Inv Qty and Actual Qty
+            </a>
+        </li>
+                        <li>
+            <a href="<%= ResolveUrl("~/REPORTS/GRN_QC.aspx") %>">
+                Goods Receipt Quality Checking
+            </a>
+        </li>
+                                <li>
+            <a href="<%= ResolveUrl("~/REPORTS/GRN_INVOICE_DATA.aspx") %>">
+                Goods Receipt Invoice Data
+            </a>
+        </li>
+    </ul>
+</li>
+                    <li id="report9" runat="server"><a href="<%= ResolveUrl("~/REPORTS/DC_REPORT.aspx") %>">DC Report</a></li>
+                </ul>
+            </li>
 
+            <!-- 5. WIP -->
+            <li><a><i class="fa fa-cogs"></i> WIP <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="Li2" runat="server"><a href="<%= ResolveUrl("~/Production/WORK_ORDER.aspx") %>">Production Material Request</a></li>
+                    <li id="report3" runat="server"><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_REQUEST_REPORT.aspx") %>">Material Request Report</a></li>
+                    <li id="report6" runat="server"><a href="<%= ResolveUrl("~/REPORTS/WORKORDER_STATUS_REPORT.aspx") %>">Work Order Report</a></li>
+                    <li id="Li11" runat="server"><a href="<%= ResolveUrl("~/REPORTS/WIP_REPORT.aspx") %>">WIP Report</a></li>
+                </ul>
+            </li>
 
-<%--                                            <li>
-                                                <a>Material Issue<span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">--%>
-                                                    <!-- ✅ Added a nested child menu for RM -->
+            <!-- 6. PRODUCTION -->
+            <li><a><i class="fa fa-industry"></i> Production <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="Li8" runat="server"><a href="<%= ResolveUrl("~/Production/PRODUCTION_LIST.aspx") %>">Production List</a></li>
+                    <li id="Li4" runat="server"><a href="<%= ResolveUrl("~/Purchase/PACKING.aspx") %>">Production Packing</a></li>
+                       <li id="Li24" runat="server"><a href="<%= ResolveUrl("~/Purchase/MANUAL_PACKING.aspx") %>">Manual Packing</a></li>
+                    <li id="Li16" runat="server"><a href="<%= ResolveUrl("~/Purchase/FG_ISSUE.aspx") %>">Scrap Issue</a></li>
+                    <li id="report5" runat="server"><a href="<%= ResolveUrl("~/REPORTS/PACKING_REPORT.aspx") %>">Packing Report</a></li>
+                    <li id="report12" runat="server"><a href="<%= ResolveUrl("~/REPORTS/FG_ISSUE_REPORT.aspx") %>">Scrap Issue Report</a></li>
+                    <li id="report14" runat="server"><a href="<%= ResolveUrl("~/PRODUCTION/PRODUCTION_ENTRY_DAYWISE.aspx") %>">Production Entry Daywise</a></li>
+                    <li id="report15" runat="server"><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_ENTRY_DAYWISE_REPORTS.aspx") %>">Production Entry Daywise Report</a></li>
+                </ul>
+            </li>
 
-                                                    <li id="Li3" runat="server"><a href="<%= ResolveUrl("~/Production/MATERIAL_ISSUE.aspx") %>">Material Issue</a></li>
-                                                      <li id="Li4" runat="server"><a href="<%= ResolveUrl("~/Purchase/PACKING.aspx") %>">PACKING</a></li>
-                                                          <li id="Li5" runat="server"><a href="<%= ResolveUrl("~/Purchase/ACTUAL_AND_PLANNED.aspx") %>">ACTUAL V/S PLANNED</a></li>
-                                                         <li id="Li6" runat="server"><a href="<%= ResolveUrl("~/Purchase/DayWiseDispatchActualVsPlanned.aspx") %>">DAY WISE ACTUAL V/S PLANNED</a></li>
-                                                 <%--   <li id="servicedc" runat="server"><a href="<%= ResolveUrl("~/Purchase/VENDOR_ISSUE.aspx") %>">Vendor Issue</a></li>
-                                                    <li id="Li8" runat="server"><a href="<%= ResolveUrl("~/Purchase/SERVICE_DC.aspx") %>">Jobwork Issue</a></li>--%>
-                                          <%--          <li id="Li10" runat="server"><a href="<%= ResolveUrl("~/Purchase/GENERALREQ.aspx") %>">Material Issue </a></li>--%>
-                                                    <%--<li id="Li15" runat="server"><a href="<%= ResolveUrl("~/Purchase/RM_ISSUE.aspx") %>">RM Issue </a></li>--%>
+            <!-- 7. QUALITY -->
+            <li><a><i class="fa fa-check-circle"></i> Quality <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="Li7" runat="server"><a href="<%= ResolveUrl("~/Purchase/Quality_Check.aspx") %>">GM Quality Check</a></li>
+                    <li id="Li9" runat="server"><a href="<%= ResolveUrl("~/Production/FG_QC.aspx") %>">FG Quality Check</a></li>
+                    <li id="report11" runat="server"><a href="<%= ResolveUrl("~/REPORTS/FG_QC_REPORT.aspx") %>">FG QC Report</a></li>
+                </ul>
+            </li>
 
-<%--                                                </ul>
-                                            </li>--%>
-                                            <%--<li>
-                                                <a>Cancel<span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">
-                                                      <li id="PRCAN" runat="server">
-      <a href="<%= ResolveUrl("~/Purchase/PR_CANCEL.aspx") %>">PR</a>
-  </li>
-                                                    <li id="Li22" runat="server">
-                                                        <a href="<%= ResolveUrl("~/Purchase/Cancel.aspx") %>">PO</a>
-                                                    </li>
-                                                    <li>
-                                                        <a>GRN<span class="fa fa-chevron-down"></span></a>
-                                                        <ul class="nav child_menu">
-                                                            <li id="Li21" runat="server">
-                                                                <a href="<%= ResolveUrl("~/Purchase/GR_Cancel.aspx") %>">RM </a>
-                                                            </li>
-                                                            <li id="VENCAN" runat="server">
-                                                                <a href="<%= ResolveUrl("~/Purchase/VENDORGRNCANCEL.aspx") %>">VENDOR </a>
-                                                            </li>
-                                                            <li id="GENCAN" runat="server">
-                                                                <a href="<%= ResolveUrl("~/Purchase/GENGRNCANCEL.aspx") %>">GENERAL </a>
-                                                            </li>
-                                                            <li id="CKDCAN" runat="server">
-                                                                <a href="<%= ResolveUrl("~/Purchase/CKDGRNCANCEL.aspx") %>">CKD </a>
-                                                            </li>
-                                                        </ul>
-                                                    </li>
-                                                    <li id="Li23" runat="server">
-                                                        <a href="<%= ResolveUrl("~/Purchase/DC_CANCEL.aspx") %>">DC</a>
-                                                    </li>
-                                                    <li id="Li24" runat="server">
-                                                        <a href="<%= ResolveUrl("~/Purchase/SCRP GR CANCEL.aspx") %>">SCRAP</a>
-                                                    </li>
-                                                </ul>
-                                            </li>--%>
+            <!-- 8. FG -->
+            <li><a><i class="fa fa-box"></i> FG <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="report13" runat="server"><a href="<%= ResolveUrl("~/REPORTS/SalesInvoice.aspx") %>">Sale Invoice Part Wise</a></li>
+                    <li id="Li20" runat="server"><a href="<%= ResolveUrl("~/REPORTS/SALES_OVERALL_INVOICE_REPORT.aspx") %>">Sale Invoice Part Overall</a></li>
+                </ul>
+            </li>
 
-                                            <!-- DC Main Menu -->
-<%--                                            <li>
-                                                <a>DC<span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">
-                                                    <li id="manualdc" runat="server"><a href="<%= ResolveUrl("~/Purchase/MANUAL_DC.aspx") %>">Manual DC</a></li>
-                                                           <li id="Li12" runat="server"><a href="<%= ResolveUrl("~/Purchase/CUSTOMER_RECEIVING.aspx") %>">CUSTOMER RECEIVE</a></li>
-                                                    <li id="Li26" runat="server"><a href="<%= ResolveUrl("~/Purchase/VENDOR_INWARD.aspx") %>">INWARD DC  </a></li>
-                                                    <li id="Li5" runat="server"><a href="<%= ResolveUrl("~/Purchase/DC_CLOSE.aspx") %>">DC CLOSE </a></li>
-                                                </ul>
-                                            </li>--%>
+            <!-- 9. ACCOUNT -->
+            <li><a><i class="fa fa-file-invoice"></i> ACCOUNT <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="Li12" runat="server"><a href="<%= ResolveUrl("~/Purchase/Credit_DebitNote.aspx") %>">Credit & Debit Note</a></li>
+                    <li id="Li18" runat="server"><a href="<%= ResolveUrl("~/CREDIT_DEBIT_MANUAL.aspx") %>">Credit & Debit Note Manual</a></li>
+                    <li id="Li6" runat="server"><a href="<%= ResolveUrl("~/REPORTS/CREDIT_DEBIT_REPORT.aspx") %>">Credit/Debit Invoice Report</a></li>
+                    <li id="Li19" runat="server"><a href="<%= ResolveUrl("~/REPORTS/CREDIT_DEBIT_MANUAL.aspx") %>">Credit/Debit Invoice Report Manual</a></li>
+                </ul>
+            </li>
 
-                                           <%-- <li id="Li16" runat="server"><a href="<%= ResolveUrl("~/Purchase/Scrapbudget.aspx") %>">Scrap Budget</a></li>
-                                            <li id="Li17" runat="server"><a href="<%= ResolveUrl("~/Purchase/STOCKUPDATE.aspx") %>">Stock Update</a></li>
-                                           <li id="grnup" runat="server"><a href="<%= ResolveUrl("~/Purchase/GRNUPDATE.aspx") %>">GRN Update</a></li>
-                                            
-                                            <!-- RM Main Menu -->
-                                            <li>
-                                                <a>Old Issue<span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">
-                                                    <!-- ✅ Added a nested child menu for RM -->
+            <!-- MAINTENANCE -->
+            <li><a style="font-size:5px;"><i class="fa fa-tools"></i> Maintenance <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="Li23" runat="server"><a href="<%= ResolveUrl("~/Maintenance/DAILY_MAINTENANCE_RECORD.aspx") %>">Daily Maintenance Record</a></li>
+                    <li id="Li25" runat="server"><a href="<%= ResolveUrl("~/Maintenance/DAILY_MAINTENANCE_REPORT.aspx") %>">Daily Maintenance Report</a></li>
+                </ul>
+            </li>
 
-                                                    <li id="Li300" runat="server"><a href="<%= ResolveUrl("~/OLDISSUE/VENDOR_ISSUES.aspx") %>">Vendor Issue</a></li>
-                                                    <li id="Li310" runat="server"><a href="<%= ResolveUrl("~/OLDISSUE/SERVICE_DCS.aspx") %>">Jobwork Issue</a></li>
-                                                </ul>
-                                            </li>
-                                              <li id="DCREPRINT" runat="server"><a href="<%= ResolveUrl("~/Purchase/DC_REPRINT.aspx") %>">DC REPRINT</a></li>--%>
-                                        </ul>
-                                    </li>
-                                    <li><a><i class="fa fa-industry"></i>Production<span class="fa fa-chevron-down"></span></a>
-                                        <ul class="nav child_menu">
-                                            <!-- production menu -->
-                                                      <li id="Li2" runat="server"><a href="<%= ResolveUrl("~/Production/WORK_ORDER.aspx") %>">Work Order</a></li>
-<%--                                             <li id="Li4" runat="server"><a href="<%= ResolveUrl("~/Production/PRODUCTION_LIST.aspx") %>">Production List</a></li>
-                                                  <li id="Li6" runat="server"><a href="<%= ResolveUrl("~/Production/PRODUCTION_REJECT.aspx") %>">Production Reject</a></li>
-                                                       <li id="Li8" runat="server"><a href="<%= ResolveUrl("~/Production/PRODUCTION_REJECTIONAL_APPROVED.aspx") %>">Production Reject Approval</a></li>
+            <!-- 10. ADMIN -->
+            <li><a><i class="fa fa-cogs"></i> ADMIN <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="Li27" runat="server"><a href="<%= ResolveUrl("~/Purchase/Po_APPROVAL.aspx") %>">PO Approval</a></li>
+                    <li id="user" runat="server"><a href="<%= ResolveUrl("~/Master/USER_MASTER.aspx") %>">User</a></li>
+                    <li id="Li17" runat="server"><a href="<%= ResolveUrl("~/Purchase/Srap_Approve.aspx") %>">Scrap Approve</a></li>
+                    <li id="report10" runat="server"><a href="<%= ResolveUrl("~/REPORTS/RMC_REPORT.aspx") %>">RMC</a></li>
+                    <li id="Li28" runat="server"><a href="<%= ResolveUrl("~/REPORTS/RMC_REPORT.aspx") %>">RMC Report</a></li>
+                </ul>
+            </li>
 
-                                                             <li id="Li11" runat="server"><a href="<%= ResolveUrl("~/Production/Production_Return_Approval.aspx") %>">Production Return Approval</a></li>
-                                            <li id="Li18" runat="server"><a href="<%= ResolveUrl("~/Purchase/Production_Return.aspx") %>">Production Return</a></li>
+            <!-- Logout -->
+            <li><a href="<%= ResolveUrl("~/Login.aspx") %>"><i class="fa fa-sign-out"></i> Logout</a></li>
 
-                                  
-
-                                           
-                                            
-                                     
-                                            
-                    <li id="Li9" runat="server"><a href="<%= ResolveUrl("~/Production/DC_GR.aspx") %>">DC GR </a></li>--%>
-                                        </ul>
-                                    </li>
-
-                                    <li id="report" runat="server"><a><i class="fa fa-sitemap"></i>Reports <span class="fa fa-chevron-down"></span></a>
-
-                                        <!-- Purchase Menu -->
-                                        <ul class="nav child_menu">
-                                            <!-- PR Main Menu -->
-                                            <li>
-                                                <a>Purchase<span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">
-                                <%--                    <li><a href="<%= ResolveUrl("~/REPORTS/GATE_ENTRY_REPORT.aspx") %>">Gate Entry</a></li>--%>
-                                                            <li><a href="<%= ResolveUrl("~/PURCHASE_ORDER_REPORT.aspx") %>">PURCHASE ORDER REPORT</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_REPORT.aspx") %>">Goods Receipt with Same Inv Qty and Actual Qty</a></li>
-                                                        <li><a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_REPORT_DIFF.aspx") %>">Goods Receipt with Different Inv Qty and Actual Qty</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_ISSUE_REPORT.aspx") %>">Material Issue</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_REQUEST_REPORT.aspx") %>">Material Request</a></li>
-<%--                                                     <li><a href="<%= ResolveUrl("~/REPORTS/VENDORGRN_REPORT.aspx") %>">Vendor Goods Receipt</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/GR_INSPECTION_REPORT.aspx") %>">GR Inspection</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/PO_REPORT.aspx") %>">Purchase Order</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/PRICEMASTER_REPORT.aspx") %>">Pricemaster Report</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/PURCHASE_REPORT.aspx") %>">Purchase Request</a></li>--%>
-
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/STOCK_REPORT.aspx") %>">STOCK</a></li>
-                                                                  <li><a href="<%= ResolveUrl("~/REPORTS/LIVESTOCK_REPORT.aspx") %>">LIVE STOCK</a></li>
-                                                                 <li><a href="<%= ResolveUrl("~/REPORTS/STOCK_LEDGER_REPORT.aspx") %>">STOCK LEDGER</a></li>
-                                                            <li><a href="<%= ResolveUrl("~/REPORTS/PACKING_REPORT.aspx") %>">PACKING DETAILS</a></li>
-                                              <%--          <li><a href="<%= ResolveUrl("~/REPORTS/CHILD_STOCK_REPORT.aspx") %>">CHILD STOCK REPORT</a></li>--%>
-                                       <%--             <li><a href="<%= ResolveUrl("~/REPORTS/DC_REPORT.aspx") %>">DC</a></li>--%>
-<%--                                                    <li><a href="<%= ResolveUrl("~/REPORTS/BATCHWISE_REPORT.aspx") %>">BatchWise Report</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/BUDGET_REPORT.aspx") %>">Budget Report</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/SCARP_REPORT.aspx") %>">Scrap Report</a></li>--%>
-
-<%--                                                    <li><a href="<%= ResolveUrl("~/REPORTS/LEDGER_REPORT.aspx") %>">Ledger Report</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/COMPANY_REPORT.aspx") %>">Company Report</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/Reconciliation_REPORT.aspx") %>">Reconciliation Report</a></li>--%>
-                                                </ul>
-                                            </li>
-<%--                                            <li>
-                                                <a>Purchase Cancel <span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/PO_CANCEL_REPORT.aspx") %>">Purchase Order</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_CANCEL_REPORT.aspx") %>">Goods Receipt</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/DC_CANCEL_REPORT.aspx") %>">DC</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/SCRAP_CANCEL_REPORT.aspx") %>">Scrap </a></li>
-
-                                                </ul>
-                                            </li>--%>
-                                            <!-- PO Main Menu -->
-<%--                                            <li>
-                                                <a>Production<span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_ISSUE_REPORT.aspx") %>">Material Issue</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/MATERIAL_REQUEST_REPORT.aspx") %>">Material Request</a></li>
-                                                                <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_RETURN_REPORT.aspx") %>">Production Return</a></li>
-                                                              <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_REJECTION_REPORT.aspx") %>">Production Reject</a></li>
-                                                
-                                          <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_ENTRY_REPORT.aspx") %>">Production Entry Report</a></li>
-                                                        <li><a href="<%= ResolveUrl("~/REPORTS/DC_REPORT.aspx") %>">Manual Dc Report</a></li>
-                                                                               <li><a href="<%= ResolveUrl("~/REPORTS/DC_INWARD.aspx") %>">Dc Inward Report</a></li>
-                                                                                          <li><a href="<%= ResolveUrl("~/REPORTS/PURCHASE_DC_INWARD.aspx") %>">Purchase Dc Inward Report</a></li>
-                                                            <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_REPORT.aspx") %>">Production Stock</a></li>
-                                                       <li><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_CHILD_REPORT.aspx") %>">Production Child Stock</a></li>
-                                                </ul>
-                                            </li>--%>
-<%--                                            <li>
-                                                <a>Sales<span class="fa fa-chevron-down"></span></a>
-                                                <ul class="nav child_menu">
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/CUMPARTS.aspx") %>">Parts Report</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/CUSTOMERWISE_REPORT.aspx") %>">Customerwise Report</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/Daily_Report.aspx") %>">Daily Report</a></li>
-                                                     <li><a href="<%= ResolveUrl("~/REPORTS/TRANSPORT_NAME.aspx") %>">Transport Name Report</a></li>
-                                                    <li><a href="<%= ResolveUrl("~/REPORTS/CUSTOMERTRIPINVOICE.aspx") %>">Invoice Daily Report</a></li>
-
-                                                </ul>
-                                            </li>--%>
-                                        </ul>
-                                    </li>
-                                                                         <li><a><i class="fa fa-desktop"></i>Settings<span class="fa fa-chevron-down"></span></a>
-      <ul class="nav child_menu">
-          <li id="email" runat="server"><a href="<%= ResolveUrl("EmailMaster.aspx") %>">Email Master</a></li>
-      </ul>
-  </li>
-
-                                    <li><a href="<%= ResolveUrl("~/Login.aspx") %>"><i class="fa fa-sign-out"></i>Logout</a></li>
-
-                                </ul>
-                            </div>
-                        </div>
+        </ul>
+    </div>
+</div>
                     </div>
                 </div>
 
@@ -648,6 +548,7 @@
         });
 
     </script>--%>
+
 </body>
 </html>
 

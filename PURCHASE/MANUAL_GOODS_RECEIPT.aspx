@@ -1,9 +1,15 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="MANUAL_GOODS_RECEIPT.aspx.cs" Inherits="IERP.PURCHASE.MANUAL_GOODS_RECEIPT" %>
 
-
 <%@ Register Assembly="Microsoft.ReportViewer.WebForms, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845DCD8080CC91" Namespace="Microsoft.Reporting.WebForms" TagPrefix="rsweb" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
 
 
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
@@ -97,7 +103,7 @@
                             <br />
                             <div class="col-lg-3">
                                 <div class="form-group row">
-                                    <label for="ddlcomidname" class="col-sm-5 col-form-label">Company Name</label>
+                                    <label for="ddlcomidname" class="col-sm-5 col-form-label">Supplier Name</label>
                                     <div class="col-sm-7">
 <asp:DropDownList ID="ddlcomidname" runat="server" CssClass="form-control" AutoPostBack="true"
     OnSelectedIndexChanged="ddlcomidname_SelectedIndexChanged" TabIndex="1">
@@ -114,7 +120,7 @@
 
                             <div class="col-lg-3">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label required">Vehicle No</label>
+                                    <label for="Description" class="col-sm-5 col-form-label">Vehicle No</label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" ID="txtvechicleno" TabIndex="2"></asp:TextBox>
                                     </div>
@@ -139,6 +145,16 @@
                             </div>
 
                             <br />
+                                                        <div class="col-lg-3">
+    <div class="form-group row">
+        <label for="Description" class="col-sm-5 col-form-label required">Part Number/Name</label>
+        <div class="col-sm-7">
+            <asp:DropDownList runat="server" class="form-control" ID="ddlPartno_name" AutoPostBack="true" OnSelectedIndexChanged="ddlPartno_name_SelectedIndexChanged">
+                <asp:ListItem Value="Select partno">Select PartNo</asp:ListItem>
+            </asp:DropDownList>
+        </div>
+    </div>
+</div>
                             <div class="col-lg-3">
     <div class="form-group row">
         <label for="txtponumber" class="col-sm-5 col-form-label">PO NO</label>
@@ -150,23 +166,14 @@
         </div>
     </div>
 </div>
-                            <div class="col-lg-3">
-    <div class="form-group row">
-        <label for="Description" class="col-sm-5 col-form-label required">Part Number/Name</label>
-        <div class="col-sm-7">
-            <asp:DropDownList runat="server" class="form-control" ID="ddlPartno_name" AutoPostBack="true" OnSelectedIndexChanged="ddlPartno_name_SelectedIndexChanged">
-                <asp:ListItem Value="Select partno">Select PartNo</asp:ListItem>
-            </asp:DropDownList>
-        </div>
-    </div>
-</div>
-                                                        <div class="col-lg-2">
+
+                                                        <div class="col-lg-4">
                                 <div class="form-group row">
-                                    Company Name :
+                                    Supplier Name :
                                     <asp:Label ID="compname" runat="server" Text="" Style="font-size: 16px; color: #007bff;"></asp:Label>
                                 </div>
                             </div>
-                                                    <div class="col-lg-1">
+                                                    <div class="col-lg-1" style="display:none">
     <div class="form-group row" runat="server" id="execis">
         <label for="Description" class="col-sm-4 col-form-label ">Excise Duty</label>
         <div class="col-sm-7">
@@ -174,6 +181,24 @@
         </div>
     </div>
 </div>
+     <div class="col-lg-2">
+    <div class="form-group row" runat="server" id="Div1">
+        <label for="Description" class="col-sm-4 col-form-label ">Price Charges</label>
+        <div class="col-sm-7">
+            <asp:TextBox runat="server" class="form-control" ID="txtprice" TabIndex="4" Text="0" onkeypress="return (event.charCode == 8 || event.charCode == 13 || event.charCode == 46) ? true : (event.charCode >= 48 && event.charCode <= 57);"></asp:TextBox>
+        </div>
+    </div>
+</div>
+                            <div class="col-lg-3">
+        <div class="form-group row">
+            <label class="col-sm-5 col-form-label">Attach DC/Invoice PDF</label>
+            <div class="col-sm-7">
+                <asp:FileUpload ID="fuInvoicePDF" runat="server" CssClass="form-control" 
+                    accept=".pdf" />
+                <small class="form-text text-muted">Only PDF files allowed (max 10MB recommended)</small>
+            </div>
+        </div>
+    </div>
                         </div>
                              
 <%--                        <div class="row">
@@ -217,7 +242,7 @@
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
-                                <asp:TemplateField HeaderText="PO BAL QTY" SortExpression="PO_BALQTY" ControlStyle-Width="80px">
+                                <asp:TemplateField HeaderText="PO BAL QTY" SortExpression="PO_BALQTY" ControlStyle-Width="80px" Visible="false">
                                     <ItemTemplate>
                                         <asp:TextBox ID="txtBalQty" runat="server" BorderStyle="None" Text='<%# Eval("PO_BALQTY") %>' ReadOnly="True"></asp:TextBox>
                                     </ItemTemplate>
@@ -305,7 +330,7 @@
                                         <asp:TextBox ID="txtpoqty" BackColor="White" Enabled="false" BorderStyle="None" Text='<%# Eval("PO_QTY") %>' runat="server"></asp:TextBox>
                                     </ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:TemplateField HeaderText="PO BAL QTY" ControlStyle-Width="80px">
+                                <asp:TemplateField HeaderText="PO BAL QTY" ControlStyle-Width="80px" Visible="false">
                                     <ItemTemplate>
                                         <asp:TextBox ID="txtpobalqty" BackColor="White" Enabled="false" BorderStyle="None" Text='<%# Eval("PO_BAL_QTY") %>' runat="server"></asp:TextBox>
                                     </ItemTemplate>
@@ -318,12 +343,12 @@
                                 </asp:TemplateField>
 
 
-                                <asp:TemplateField HeaderText="INV/DC QTY(NO)" ControlStyle-Width="80px">
+                                <asp:TemplateField HeaderText="INV/DC QTY" ControlStyle-Width="80px">
                                     <ItemTemplate>
                                         <asp:TextBox runat="server" ID="txtindcqty" BorderStyle="None" Text='<%# Eval("INV_DC_QTY") %>'></asp:TextBox>
                                     </ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:TemplateField HeaderText="INV/DC QTY(KG)" ControlStyle-Width="80px">
+                                <asp:TemplateField HeaderText="ACTUAL QTY" ControlStyle-Width="80px">
                                     <ItemTemplate>
                                         <asp:TextBox runat="server" ID="txtactualqty" BorderStyle="None" Text='<%# Eval("ACTUAL_QTY") %>'></asp:TextBox>
                                     </ItemTemplate>
@@ -365,7 +390,7 @@
                         </asp:GridView>
                     </div>
                 </div>
-                <div class="col-md-12">
+                <div class="col-md-12" style="display:none">
                     <div class="x_panel">
                         <div class="x_content">
                             <div class="row">
@@ -381,7 +406,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-9">
-                                    <asp:GridView ID="Qtycheck" runat="server" AutoGenerateColumns="false" CssClass="mydatagrid MOT" style="width: 60vw;">
+                                    <asp:GridView ID="Qtycheck" runat="server" AutoGenerateColumns="false" CssClass="mydatagrid MOT" style="width: 60vw;"  Visible="false">
                                         <Columns>
                                             <asp:TemplateField HeaderText="S.NO" SortExpression="" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                                 <ItemTemplate>
@@ -478,7 +503,7 @@
 
                 <div class="row" id="StoreSection" runat="server">
                     <div class="col-lg-3">
-                        <div class="form-group row" style="display:none">
+                        <div class="form-group row">
                             <label for="Description" id="lbl_Store" class="col-sm-4 col-form-label required">Store </label>
                             <asp:DropDownList ID="ddlStore" runat="server" class="form-control" TabIndex="5" DataTextField="STORE_NAME" AppendDataBoundItems="true" Width="155px">
                                 <asp:ListItem Value="0">Select Store</asp:ListItem>
@@ -486,7 +511,7 @@
                         </div>
                     </div>
                     <br />
-                    <asp:Button ID="Save" runat="server" Text="Save" TabIndex="10" CssClass="btn SaveButton" OnClick="Save_Click" />
+                    <asp:Button ID="Save" runat="server" Text="Save" TabIndex="10" CssClass="btn SaveButton" OnClick="Save_Click" OnClientClick="hideSaveButton();"/>
 
 
                 </div>
@@ -520,11 +545,11 @@
                                     <asp:BoundField DataField="GR_NO" HeaderText="GR NO" />
                                     <asp:BoundField DataField="GR_DATE" HeaderText="GR DATE" />
                                    <asp:BoundField DataField="PART_NO" HeaderText="PART NO" />
-                                    <asp:BoundField DataField="COMPANY_ID" HeaderText="SUPPLIER NAME" />
+                                    <asp:BoundField DataField="COMPANY_NAME" HeaderText="SUPPLIER NAME" />
                                     <asp:BoundField DataField="INV_DC_NO" HeaderText="INVOICE / DC NO" />
                                     <asp:BoundField DataField="INV_DC_DATE" HeaderText="INVOICE / DC DATE" />
                                     <asp:BoundField DataField="VEHICLE_NO" HeaderText="VEHICLE NO" />
-                                    <asp:BoundField DataField="NET_AMT" HeaderText="TOTAL AMOUNT" />
+                                    <asp:BoundField DataField="TOTAL_AMT" HeaderText="TOTAL AMOUNT" />
                                             <asp:BoundField DataField="ACTUAL_QTY" HeaderText="ACTUAL QTY" />
                                     <asp:TemplateField HeaderText="ACTION" SortExpression="">
                                         <ItemTemplate>
@@ -623,12 +648,20 @@
             <asp:Label ID="lbldiv" runat="server" Visible="false"></asp:Label>
 
 
-
+                                    <script type="text/javascript">
+                                        function hideSaveButton() {
+                                            document.getElementById('<%= Save.ClientID %>').style.display = 'none';
+                                        }
+                                    </script>
                     <script>
                         function showModal() {
                             var myModal = new bootstrap.Modal(document.getElementById('boxModal'), {});
                             myModal.show();
                         }
+                        document.getElementById('<%= fuInvoicePDF.ClientID %>').addEventListener('change', function (e) {
+                            var fileName = e.target.files.length > 0 ? e.target.files[0].name : '';
+                            document.getElementById('lblSelectedFile').innerText = fileName ? 'Selected: ' + fileName : '';
+                        });
                     </script>
 <script>
     function previewFile() {
@@ -652,6 +685,154 @@
         }
     }
 </script>
+          
+                      <script>
+                          document.addEventListener('DOMContentLoaded', function () {
+                              var table = document.getElementById('<%= adddetails.ClientID %>');
+    if (!table || !table.tBodies.length) return;
+
+    var tbody = table.tBodies[0];
+
+    // Create footer row if needed (your existing code)
+    var totalRow = document.createElement('tr');
+    for (var i = 0; i < table.rows[0].cells.length; i++) {
+        var td = document.createElement('td');
+        td.style.fontWeight = 'bold';
+        td.style.textAlign = 'right';
+        totalRow.appendChild(td);
+    }
+    totalRow.cells[0].innerText = 'Grand Total';
+    totalRow.cells[0].style.textAlign = 'center';
+    tbody.appendChild(totalRow);
+
+    var priceChargesInput = document.getElementById('<%= txtprice.ClientID %>');
+
+    function calculateSums() {
+        var sumRowTotals = 0;           // ← We will sum the actual displayed totals
+        var sumInvQty = 0;
+        var sumActualQty = 0;
+        var sumSgstAmt = 0;
+        var sumCgstAmt = 0;
+        var sumIgstAmt = 0;
+
+        // 1. Update each row + collect sums
+        for (var i = 1; i < table.rows.length - 1; i++) {   // data rows only
+            var row = table.rows[i];
+
+            var inv_qty = parseFloat(row.cells[6].querySelector('input')?.value) || 0;
+            var actual_qty = parseFloat(row.cells[7].querySelector('input')?.value) || 0;
+            var rate = parseFloat(row.cells[5].querySelector('input')?.value) || 0;
+            var sgst_pct = parseFloat(row.cells[8].querySelector('input')?.value) || 0;
+            var cgst_pct = parseFloat(row.cells[9].querySelector('input')?.value) || 0;
+            var igst_pct = parseFloat(row.cells[10].querySelector('input')?.value) || 0;
+            var total_amount = parseFloat(row.cells[11].querySelector('input')?.value) || 0;
+            var subtotal = actual_qty * rate;
+            var sgst_amt = subtotal * sgst_pct / 100;
+            var cgst_amt = subtotal * cgst_pct / 100;
+            var igst_amt = subtotal * igst_pct / 100;
+
+
+            // Collect sums for footer (except final grand)
+            sumInvQty += inv_qty;
+            sumActualQty += actual_qty;
+            sumSgstAmt += sgst_amt;
+            sumCgstAmt += cgst_amt;
+            sumIgstAmt += igst_amt;
+
+            // Important: sum the displayed row totals
+            sumRowTotals += total_amount;
+        }
+
+        // Read price charges only once
+        var priceCharges = parseFloat(priceChargesInput?.value) || 0;
+
+        // Final amount shown only in footer
+        var finalGrandTotal = sumRowTotals + priceCharges + sumIgstAmt + sumCgstAmt + sumSgstAmt;
+
+        // Footer row
+        var footer = table.rows[table.rows.length - 1];
+
+        // Fill footer
+        footer.cells[6].innerText = sumInvQty.toFixed(2);
+        footer.cells[7].innerText = sumActualQty.toFixed(2);
+        footer.cells[8].innerText = sumSgstAmt.toFixed(2);
+        footer.cells[9].innerText = sumCgstAmt.toFixed(2);
+        footer.cells[10].innerText = sumIgstAmt.toFixed(2);
+        footer.cells[11].innerText = sumRowTotals.toFixed(2);     // Sum of all TOTAL AMOUNT column
+        footer.cells[12].innerText = finalGrandTotal.toFixed(2);  // + Price Charges
+
+        footer.cells[12].style.fontWeight = 'bold';
+        footer.cells[12].style.color = '#d32f2f';
+        footer.cells[12].style.fontSize = '19px';
+    }
+
+    // Listeners
+    for (var i = 1; i < table.rows.length - 1; i++) {
+        var row = table.rows[i];
+        row.querySelectorAll('input').forEach(inp => {
+            inp.addEventListener('input', calculateSums);
+        });
+    }
+
+    // Price charges change → only footer updates, rows untouched
+    if (priceChargesInput) {
+        priceChargesInput.addEventListener('input', calculateSums);
+    }
+
+    calculateSums(); // First run
+});
+                      </script>
+
+            <%--<script type="text/javascript">
+                document.addEventListener("DOMContentLoaded", function () {
+                    var today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+                    var txtDate = document.getElementById('<%= txtinvdcdate.ClientID %>');
+
+        // Set current date
+        txtDate.value = today;
+
+        // Disable manual editing & restrict calendar to today only
+        txtDate.setAttribute('min', today);
+        txtDate.setAttribute('max', today);
+        txtDate.setAttribute('readonly', 'readonly'); // Optional: prevent typing
+
+        // Optional: Remove readonly on focus if you want calendar (but still restrict)
+        txtDate.addEventListener('focus', function () {
+            this.removeAttribute('readonly');
+        });
+
+        txtDate.addEventListener('blur', function () {
+            this.setAttribute('readonly', 'readonly');
+            if (this.value !== today) {
+                alert('Only today\'s date is allowed!');
+                this.value = today;
+            }
+        });
+    });
+</script>--%>
+
+<%--            <script type="text/javascript">
+                document.addEventListener("DOMContentLoaded", function () {
+
+                    var today = new Date().toISOString().split('T')[0];
+                    var txtDate = document.getElementById('<%= txtinvdcdate.ClientID %>');
+
+        // Set today's date by default (optional)
+        txtDate.value = today;
+
+        // ❌ Remove restrictions so all dates are selectable
+        txtDate.removeAttribute('min');
+        txtDate.removeAttribute('max');
+        txtDate.removeAttribute('readonly');
+
+        // ❌ Remove validation forcing today
+        txtDate.addEventListener('blur', function () {
+            // no restriction
+        });
+    });
+            </script>--%>
+
+
 
             <script>
                 $("#<%= ddlPartno_name.ClientID %>").select2({
@@ -659,6 +840,12 @@
                     /*allowClear: true*/
                 });
             </script>
+                        <script>
+                            $("#<%= ddlStore.ClientID %>").select2({
+                                /*placeholder: "Select a company name/id Type",*/
+                                /*allowClear: true*/
+                            });
+                        </script>
             <script>
                 $("#<%= ddlcomidname.ClientID %>").select2({
                     /*placeholder: "Select a company name/id Type",*/

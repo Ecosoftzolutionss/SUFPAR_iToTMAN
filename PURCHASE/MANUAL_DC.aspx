@@ -4,12 +4,19 @@
 
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
 
-    <%--  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">--%>
+
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
-    <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>
-    <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js") %>"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/print-js/1.6.0/print.min.js"></script>
 
 
     <script src="charts.js"></script>
@@ -180,7 +187,7 @@
                                     <label for="Description" class="col-sm-4 col-form-label">Department </label>
                                     <div class="col-sm-8">
                                         <asp:DropDownList ID="dd_Department" runat="server" class="form-control"  TabIndex="5" OnSelectedIndexChanged="dd_Department_SelectedIndexChanged" AppendDataBoundItems="true" Width="252px">
-                     
+                                            <asp:ListItem Value="0">Select Department</asp:ListItem>
                                         </asp:DropDownList>
                                     </div>
                                 </div>
@@ -259,90 +266,61 @@
 
                         <div class="row">
 
-<div class="row d-flex flex-wrap" style="align-items: flex-end;">
+                        <div class="col-sm-2">
+                                <div class="form-group">
+                                    <label for="Description" class="required">Part No/Name</label>
+                                    <div class="col-sm-8">
+                 <asp:DropDownList ID="ddlpartno" AutoPostBack="True" runat="server" class="form-control js-states"
+                     TabIndex="1" AppendDataBoundItems="true" DataTextField="Part_No_Name" DataValueField="PART_NO"
+                     OnSelectedIndexChanged="ddlpartno_SelectedIndexChanged" Style="width: 110%;">
+                     <asp:ListItem Value="0">Select Part No</asp:ListItem>
+                 </asp:DropDownList>
+                                    </div>
+                                </div>
+     </div>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <div class="col-sm-2">
+                                <div class="form-group">
+                                    <label for="text">HSN Code</label>
+                                    <asp:TextBox runat="server" class="form-control" ID="txthsncode" ReadOnly="true" TabIndex="11"></asp:TextBox>
+                                </div>
+                            </div>
+                            <div class="col-sm-1">
+                                <div class="form-group">
+                                    <label for="text">UOM</label>
+                                    <asp:TextBox runat="server" class="form-control" ID="txtuom" ReadOnly="true" TabIndex="12"></asp:TextBox>
+                                </div>
+                            </div>
 
-    <!-- Part No/Name -->
-    <div class="col-sm-2" runat="server" id="divPartNo">
-        <div class="form-group">
-            <asp:Label ID="lblPartNo" runat="server" CssClass="required"
-                AssociatedControlID="ddlpartno" Text="Part No/Name"></asp:Label>
-            <asp:DropDownList ID="ddlpartno" runat="server" class="form-control"
-                AutoPostBack="true" TabIndex="1" AppendDataBoundItems="true">
-            </asp:DropDownList>
-        </div>
-    </div>
+                            <div class="col-sm-1">
+                                <div class="form-group">
+                                    <label for="text">Price</label>
+                                    <asp:TextBox runat="server" class="form-control" ID="txtprice" TabIndex="13"></asp:TextBox>
+                                </div>
+                            </div>
 
-    <!-- Dong-A PO No/Name -->
-    <div class="col-sm-2" runat="server" id="divDongAPO">
-        <div class="form-group">
-            <asp:Label ID="lblDongeePONoLabel" runat="server" CssClass="required" 
-                Text="Dong - A PO No/Name"></asp:Label>
-            <asp:DropDownList ID="lblDongeePONo" runat="server" class="form-control"
-                AutoPostBack="true" TabIndex="1" AppendDataBoundItems="true"
-                OnSelectedIndexChanged="LoadPartNumbers">
-            </asp:DropDownList>
-        </div>
-    </div>
+                            <div class="col-sm-1">
+                                <div class="form-group">
+                                    <label for="text">Quantity</label>
+                                    <asp:TextBox runat="server" class="form-control" TabIndex="14" ID="txtquantity" onkeypress="return isNumberKey(event)"></asp:TextBox>
+                                </div>
+                            </div>
 
-    <!-- Dong-A Part No/Name -->
-    <div class="col-sm-2" runat="server" id="divDongAPart">
-        <div class="form-group">
-            <asp:Label ID="lblDongeePartNoLabel" runat="server" CssClass="required"
-                Text="Dong - A Part No/Name"></asp:Label>
-            <asp:DropDownList ID="lblDongeePartNo" runat="server" class="form-control"
-                AutoPostBack="true" TabIndex="1" AppendDataBoundItems="true">
-            </asp:DropDownList>
-        </div>
-    </div>
+                            <%--Add Button--%>
 
-    <!-- HSN Code -->
-    <div class="col-sm-1">
-        <div class="form-group">
-            <label>HSN Code</label>
-            <asp:TextBox runat="server" class="form-control" ID="txthsncode" TabIndex="11"></asp:TextBox>
-        </div>
-    </div>
+                            <div class="col-sm-1" style="margin-top: 20px;">
+                                <div class="form-group">
+                                    <asp:Button runat="server" Text="Add" ID="Add" OnClick="Add_Click" class="btn SaveButton " TabIndex="15" Height="35px" Width="65.89px" OnClientClick="return validateDate();" />
+                                </div>
+                            </div>
 
-    <!-- UOM -->
-    <div class="col-sm-1">
-        <div class="form-group">
-            <label>UOM</label>
-            <asp:TextBox runat="server" class="form-control" ID="txtuom" TabIndex="12"></asp:TextBox>
-        </div>
-    </div>
+                            <%--&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;--%>
 
-    <!-- Price -->
-    <div class="col-sm-1">
-        <div class="form-group">
-            <label>Price</label>
-            <asp:TextBox runat="server" class="form-control" ID="txtprice" TabIndex="13"></asp:TextBox>
-        </div>
-    </div>
-
-    <!-- Quantity -->
-    <div class="col-sm-1">
-        <div class="form-group">
-            <label>Quantity</label>
-            <asp:TextBox runat="server" class="form-control" TabIndex="14" 
-                ID="txtquantity" onkeypress="return isNumberKey(event)"></asp:TextBox>
-        </div>
-    </div>
-
-    <!-- Add Button -->
-    <div class="col-sm-1">
-        <asp:Button runat="server" Text="Add" ID="Add" OnClick="Add_Click" 
-            CssClass="btn SaveButton" TabIndex="15" Height="35px" Width="100%" 
-            OnClientClick="return validateDate();" />
-    </div>
-
-    <!-- Clear Button -->
-    <div class="col-sm-1">
-        <asp:Button ID="Clear" runat="server" Text="Clear" TabIndex="16"
-            OnClick="Clear_Click" CssClass="btn ClearButton" UseSubmitBehavior="false" Width="100%" />
-    </div>
-
-</div>
-
+                            <div class="col-sm-1" style="margin-top: 20px;">
+                                <div class="form-group">
+                                    <asp:Button ID="Clear" runat="server" Text="Clear" TabIndex="16" OnClick="Clear_Click" CssClass="btn ClearButton" UseSubmitBehavior="false" />
+                                </div>
+                            </div>
 
                             <%--Blinking Text--%>
 
@@ -353,9 +331,9 @@
                             <br />
 
 
-                            <div class="row" style="padding-top:10px;max-height:50vh;overflow-y:auto">
+                            <div class="row" style="margin-left: 20px">
 
-                                <asp:GridView ID="Grid_View" runat="server" AutoGenerateColumns="false" DataKeyNames="" CssClass="MOT" style="width: 90vw;"
+                                <asp:GridView ID="Grid_View" runat="server" AutoGenerateColumns="false" DataKeyNames="" CssClass="MOT"
                                     Width="980px" HeaderStyle-CssClass="header" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" OnRowDeleting="Grid_View_RowDeleting">
                                     <Columns>
                                         <asp:TemplateField HeaderText="S.No" SortExpression="" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
@@ -370,29 +348,21 @@
                                         <asp:BoundField DataField="UOM" HeaderText="UOM" ItemStyle-HorizontalAlign="Center" />
                                         <asp:BoundField DataField="PRICE" HeaderText="PRICE" ItemStyle-HorizontalAlign="Center" />
                                         <asp:BoundField DataField="QTY" HeaderText="QTY" ItemStyle-HorizontalAlign="Center" />
-                                        <asp:BoundField DataField="USAGE" HeaderText="USAGE" ItemStyle-HorizontalAlign="Center" />
                                         <asp:BoundField DataField="SGST_RATE" HeaderText="SGST" ItemStyle-HorizontalAlign="Center" />
                                         <asp:BoundField DataField="CGST_RATE" HeaderText="CGST" ItemStyle-HorizontalAlign="Center" />
                                         <asp:BoundField DataField="IGST_RATE" HeaderText="IGST" ItemStyle-HorizontalAlign="Center" />
                                         <asp:BoundField DataField="ASS_VALUE" HeaderText="ASS_VALUE" ItemStyle-HorizontalAlign="Center" />
                                         <asp:BoundField DataField="ISSUE WEIGHT" HeaderText="ISSUE WEIGHT" ItemStyle-HorizontalAlign="Center" />
                                         <asp:BoundField DataField="SCRAP" HeaderText="SCRAP" ItemStyle-HorizontalAlign="Center" />
-                                               <asp:BoundField DataField="PO_NO" HeaderText="PO NUMBER" ItemStyle-HorizontalAlign="Center" />
-                                                <asp:BoundField DataField="FG_NO" HeaderText="SUB-ASSEMBLY PART NO" ItemStyle-HorizontalAlign="Center" />
-                                             <asp:BoundField DataField="FG_PART_NAME" HeaderText="SUB-ASSEMBLY PART NAME" ItemStyle-HorizontalAlign="Center" />
-                                   <asp:BoundField DataField="FG_USAGE" HeaderText="SUB-ASSEMBLY PART Usage" ItemStyle-HorizontalAlign="Center" />
                                         <asp:CommandField ButtonType="Button" HeaderText="ACTION" ShowDeleteButton="True" ItemStyle-HorizontalAlign="Center" />
                                     </Columns>
                                 </asp:GridView>
                             </div>
-
-
-
                         </div>
 
                         <div class="col-sm-1" style="margin-top: 20px; margin-left: 550px">
                             <div class="form-group">
-                                <asp:Button ID="Save" runat="server" Text="Save & Print" OnClick="Save_Click" TabIndex="4" Visible="false" CssClass="btn SaveButton" />
+                                <asp:Button ID="Save" runat="server" Text="Save & Print" OnClick="Save_Click" TabIndex="4" Visible="false" CssClass="btn SaveButton" OnClientClick="hideSaveButton();"/>
                             </div>
                         </div>
                     </div>
@@ -580,18 +550,6 @@
              /*allowClear: true*/
          });
      </script>
-         <script>
-             $("#<%= lblDongeePONo.ClientID %>").select2({
-                 /*placeholder: "Select a company name/id Type",*/
-                 /*allowClear: true*/
-             });
-         </script>
-         <script>
-             $("#<%= lblDongeePartNo.ClientID %>").select2({
-                 /*placeholder: "Select a company name/id Type",*/
-                 /*allowClear: true*/
-             });
-         </script>
 
     <script>
         $("#<%= dd_Customer.ClientID %>").select2({
@@ -629,7 +587,11 @@
             /*allowClear: true*/
         });
     </script>--%>
-
+                                <script type="text/javascript">
+                                    function hideSaveButton() {
+                                        document.getElementById('<%= Save.ClientID %>').style.display = 'none';
+                                    }
+                                </script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             // Restrict input in elements with class 'numeric-only'
@@ -652,21 +614,6 @@
                     bPaginate: true
                 });
         });
-    </script>
-
-    <script>
-        // JavaScript function to restrict special characters
-        function restrictSpecialCharacters(event) {
-            const regex = /^[a-zA-Z0-9]+$/; // Allow only alphanumeric characters
-            const key = String.fromCharCode(event.keyCode || event.which);
-
-            // Prevent input if the character does not match the regex
-            if (!regex.test(key)) {
-                event.preventDefault();
-                return false;
-            }
-            return true;
-        }
     </script>
 
     <%--Quantity--%>

@@ -15,85 +15,67 @@ namespace IERP
     {
 
         /// <summary>
-        /// ScriptManager1 control.
+        /// ddlPartNo control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.ScriptManager ScriptManager1;
+        protected global::System.Web.UI.WebControls.DropDownList ddlPartNo;
 
         /// <summary>
-        /// hfSelectedYear control.
+        /// ddlPeriod control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfSelectedYear;
+        protected global::System.Web.UI.WebControls.DropDownList ddlPeriod;
 
         /// <summary>
-        /// hfSearchPart control.
+        /// rdoPurchaseQty control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfSearchPart;
+        protected global::System.Web.UI.WebControls.RadioButton rdoPurchaseQty;
 
         /// <summary>
-        /// ddlYear control.
+        /// rdoPurchaseValue control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlYear;
+        protected global::System.Web.UI.WebControls.RadioButton rdoPurchaseValue;
 
         /// <summary>
-        /// txtSearchPart control.
+        /// lblTotalSales control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtSearchPart;
+        protected global::System.Web.UI.WebControls.Label lblTotalSales;
 
         /// <summary>
-        /// hfSelectedMode control.
+        /// lblTotalPurchase control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfSelectedMode;
+        protected global::System.Web.UI.WebControls.Label lblTotalPurchase;
 
         /// <summary>
-        /// rptTopCustomers control.
+        /// lblTotalStock control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptTopCustomers;
-
-        /// <summary>
-        /// LinkButton1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton LinkButton1;
-
-        /// <summary>
-        /// litInwardCount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litInwardCount;
+        protected global::System.Web.UI.WebControls.Label lblTotalStock;
 
         /// <summary>
         /// lnkInward control.
@@ -105,6 +87,24 @@ namespace IERP
         protected global::System.Web.UI.WebControls.LinkButton lnkInward;
 
         /// <summary>
+        /// litInwardCount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litInwardCount;
+
+        /// <summary>
+        /// lnkIssued control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton lnkIssued;
+
+        /// <summary>
         /// litIssuedCount control.
         /// </summary>
         /// <remarks>
@@ -112,41 +112,5 @@ namespace IERP
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litIssuedCount;
-
-        /// <summary>
-        /// lnkReturn control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton lnkReturn;
-
-        /// <summary>
-        /// litReturnCount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litReturnCount;
-
-        /// <summary>
-        /// cardDiv control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl cardDiv;
-
-        /// <summary>
-        /// gvConsumables control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView gvConsumables;
     }
 }

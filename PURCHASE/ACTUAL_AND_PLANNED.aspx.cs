@@ -1,10 +1,16 @@
 ﻿using OfficeOpenXml;
+using OfficeOpenXml.Style;
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
+using System.Data.OleDb;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Web.UI.WebControls;
+using System.Globalization;
 
 namespace IERP
 {
@@ -18,7 +24,6 @@ namespace IERP
             {
                 Response.Redirect("~/Login.aspx");
             }
-
             if (!IsPostBack)
             {
                 lbalert.Text = "";
@@ -33,6 +38,7 @@ namespace IERP
                 }
             }
         }
+
         private string[] GetPrivileges(string userId)
         {
             const string sql = "SELECT [WEBPRIVILEGE] FROM [USER_MASTER] WHERE [USER_ID] = @uid";
@@ -60,7 +66,7 @@ namespace IERP
             {
                 return;
             }
-            string permission = arr[73];
+            string permission = arr[69];
             if (permission == "2")
             {
                 Button1.Visible = true;
@@ -70,17 +76,16 @@ namespace IERP
                 Button1.Visible = false;
             }
         }
+
         private void BindYearDropdown()
         {
             int currentYear = DateTime.Now.Year;
             ddlYear.Items.Clear();
             ddlYear.Items.Add(new ListItem("Select Year", "0"));
-
             for (int year = 2000; year <= currentYear + 5; year++)
             {
                 ddlYear.Items.Add(new ListItem(year.ToString(), year.ToString()));
             }
-
             ddlYear.SelectedValue = currentYear.ToString();
         }
 
@@ -88,14 +93,10 @@ namespace IERP
         {
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "SELECT CUSTOMER_NAME, PART_NO, QTY, TIMESTAMP, USERNAME FROM ACTUAL_AND_PLANNED ORDER BY TIMESTAMP DESC";
+                string query = "SELECT CUSTOMER_NAME, PART_NO, QTY, PPC_PLAN, REVISION_PLAN, TIMESTAMP, USERNAME FROM ACTUAL_AND_PLANNED ORDER BY TIMESTAMP DESC";
                 SqlDataAdapter da = new SqlDataAdapter(query, con);
                 DataTable dt = new DataTable();
                 da.Fill(dt);
-
-                // Optional: if you want to call company() only once when page loads first time
-
-
                 if (dt.Rows.Count > 0)
                 {
                     GridView1.DataSource = dt;
@@ -108,7 +109,6 @@ namespace IERP
                     dt.Rows.Add(dt.NewRow());
                     GridView1.DataSource = dt;
                     GridView1.DataBind();
-
                     int columnCount = GridView1.Rows[0].Cells.Count;
                     GridView1.Rows[0].Cells.Clear();
                     GridView1.Rows[0].Cells.Add(new TableCell());
@@ -116,101 +116,210 @@ namespace IERP
                     GridView1.Rows[0].Cells[0].Text = "No Records Found";
                     GridView1.Rows[0].Cells[0].HorizontalAlign = HorizontalAlign.Center;
                 }
-
                 GridView1.UseAccessibleHeader = true;
                 GridView1.HeaderRow.TableSection = TableRowSection.TableHeader;
             }
         }
 
 
-        protected void Save_Click(object sender, EventArgs e)
+
+protected void Save_Click(object sender, EventArgs e)
+    {
+        lbalert.Text = "";
+
+        // Validation
+        if (ddlYear.SelectedValue == "0" || ddlMonth.SelectedValue == "0")
         {
-            if (!FileUpload1.HasFile)
-            {
-                lbalert.Text = "Please upload a valid Excel file (.xlsx).";
-                return;
-            }
+            lbalert.Text = "Select Year and Month";
+            return;
+        }
 
-            string ext = Path.GetExtension(FileUpload1.FileName).ToLower();
-            if (ext != ".xlsx")
-            {
-                lbalert.Text = "Only .xlsx files are allowed.";
-                return;
-            }
+        if (!FileUpload1.HasFile)
+        {
+            lbalert.Text = "Upload Excel file";
+            return;
+        }
 
-            try
+        int year = int.Parse(ddlYear.SelectedValue);
+        int month = int.Parse(ddlMonth.SelectedValue);
+        string user = Session["Username"]?.ToString() ?? "User";
+        bool isRevision = chkPPCPlan.Checked;
+
+        try
+        {
+            using (var stream = FileUpload1.PostedFile.InputStream)
+            using (var package = new ExcelPackage(stream))
             {
-                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-                using (var stream = FileUpload1.PostedFile.InputStream)
-                using (var package = new ExcelPackage(stream))
+                ExcelWorksheet ws = package.Workbook.Worksheets[0];
+
+                int startRow = 2;
+                int lastRow = ws.Dimension.End.Row;
+                int lastCol = ws.Dimension.End.Column;
+
+                // Date columns
+                Dictionary<int, DateTime> dateCols = new Dictionary<int, DateTime>();
+
+                for (int col = 1; col <= lastCol; col++)
                 {
-                    var worksheet = package.Workbook.Worksheets[0];
-                    DataTable dt = new DataTable();
-                    dt.Columns.Add("CUSTOMER_NAME", typeof(string));
-                    dt.Columns.Add("PART_NO", typeof(string));
-                    dt.Columns.Add("QTY", typeof(string));
+                    var cell = ws.Cells[1, col];
+                    string cellText = cell.Text.Trim();
 
-                    for (int row = 2; row <= worksheet.Dimension.End.Row; row++)
+                    DateTime dt;
+
+                    // 🔥 FIX: Exact format parse
+                    if (DateTime.TryParseExact(cellText, "dd-MM-yyyy",
+                        CultureInfo.InvariantCulture,
+                        DateTimeStyles.None, out dt))
                     {
-                        string customerName = worksheet.Cells[row, 1].Text.Trim();
-                        string partNo = worksheet.Cells[row, 2].Text.Trim();
-                        string qty = worksheet.Cells[row, 3].Text.Trim();
+                        if (dt.Year == year && dt.Month == month)
+                            dateCols[col] = dt.Date;
+                    }
+                    // 🔥 fallback (excel internal date)
+                    else if (cell.Value != null && DateTime.TryParse(cell.Value.ToString(), out dt))
+                    {
+                        if (dt.Year == year && dt.Month == month)
+                            dateCols[col] = dt.Date;
+                    }
+                }
 
-                        if (string.IsNullOrEmpty(customerName) || string.IsNullOrEmpty(partNo) || string.IsNullOrEmpty(qty))
+                if (dateCols.Count == 0)
+                {
+                    lbalert.Text = "No valid dates found in Excel";
+                    return;
+                }
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+
+                    string insertQuery = @"
+INSERT INTO ACTUAL_AND_PLANNED
+(CUSTOMER_NAME, PART_NO, QTY, PPC_PLAN, [TIMESTAMP], USERNAME)
+SELECT @Customer, @Part, @Qty, @Qty, @Date, @User
+WHERE NOT EXISTS
+(
+ SELECT 1 FROM ACTUAL_AND_PLANNED
+ WHERE CUSTOMER_NAME=@Customer AND PART_NO=@Part AND [TIMESTAMP]=@Date
+)";
+
+                    string updateQuery = @"
+UPDATE ACTUAL_AND_PLANNED
+SET QTY=@Qty, REVISION_PLAN=@Qty, USERNAME=@User
+WHERE CUSTOMER_NAME=@Customer AND PART_NO=@Part AND [TIMESTAMP]=@Date";
+
+                    string insertRevision = @"
+INSERT INTO ACTUAL_AND_PLANNED
+(CUSTOMER_NAME, PART_NO, QTY, REVISION_PLAN, [TIMESTAMP], USERNAME)
+SELECT @Customer, @Part, @Qty, @Qty, @Date, @User
+WHERE NOT EXISTS
+(
+ SELECT 1 FROM ACTUAL_AND_PLANNED
+ WHERE CUSTOMER_NAME=@Customer AND PART_NO=@Part AND [TIMESTAMP]=@Date
+)";
+
+                    SqlCommand cmd = new SqlCommand("", con);
+
+                    cmd.Parameters.Add("@Customer", SqlDbType.VarChar);
+                    cmd.Parameters.Add("@Part", SqlDbType.VarChar);
+                    cmd.Parameters.Add("@Qty", SqlDbType.Decimal);
+                    cmd.Parameters.Add("@Date", SqlDbType.Date);
+                    cmd.Parameters.Add("@User", SqlDbType.VarChar);
+
+                    for (int row = startRow; row <= lastRow; row++)
+                    {
+                        string customer = ws.Cells[row, 2].Text.Trim();
+                        string part = ws.Cells[row, 3].Text.Trim();
+
+                        if (string.IsNullOrEmpty(customer) || string.IsNullOrEmpty(part))
                             continue;
 
-                        DataRow dr = dt.NewRow();
-                        dr["CUSTOMER_NAME"] = customerName;
-                        dr["PART_NO"] = partNo;
-                        dr["QTY"] = qty;
-                        dt.Rows.Add(dr);
-                    }
-
-                    using (SqlConnection con = new SqlConnection(connectionString))
-                    {
-                        con.Open();
-                        foreach (DataRow row in dt.Rows)
+                        foreach (var dc in dateCols)
                         {
-                            string customer = row["CUSTOMER_NAME"].ToString();
-                            string part = row["PART_NO"].ToString();
-                            string qty = row["QTY"].ToString();
-                            string user = Session["Username"]?.ToString() ?? "User";
+                            var cellText = ws.Cells[row, dc.Key].Text.Trim();
 
-                            SqlCommand checkCmd = new SqlCommand("SELECT COUNT(*) FROM ACTUAL_AND_PLANNED WHERE CUSTOMER_NAME=@Customer AND PART_NO=@Part", con);
-                            checkCmd.Parameters.AddWithValue("@Customer", customer);
-                            checkCmd.Parameters.AddWithValue("@Part", part);
-                            int exists = (int)checkCmd.ExecuteScalar();
+                            if (!decimal.TryParse(cellText, out decimal qty))
+                                continue;
 
-                            if (exists > 0)
+                            cmd.Parameters["@Customer"].Value = customer;
+                            cmd.Parameters["@Part"].Value = part;
+                            cmd.Parameters["@Qty"].Value = qty;
+                            cmd.Parameters["@Date"].Value = dc.Value;
+                            cmd.Parameters["@User"].Value = user;
+
+                            if (isRevision)
                             {
-                                SqlCommand updateCmd = new SqlCommand(
-                                    "UPDATE ACTUAL_AND_PLANNED SET QTY=@Qty, TIMESTAMP=GETDATE(), USERNAME=@User WHERE CUSTOMER_NAME=@Customer AND PART_NO=@Part", con);
-                                updateCmd.Parameters.AddWithValue("@Qty", qty);
-                                updateCmd.Parameters.AddWithValue("@User", user);
-                                updateCmd.Parameters.AddWithValue("@Customer", customer);
-                                updateCmd.Parameters.AddWithValue("@Part", part);
-                                updateCmd.ExecuteNonQuery();
+                                cmd.CommandText = updateQuery;
+                                int rows = cmd.ExecuteNonQuery();
+
+                                if (rows == 0)
+                                {
+                                    cmd.CommandText = insertRevision;
+                                    cmd.ExecuteNonQuery();
+                                }
                             }
                             else
                             {
-                                SqlCommand insertCmd = new SqlCommand(
-                                    "INSERT INTO ACTUAL_AND_PLANNED (CUSTOMER_NAME, PART_NO, QTY, TIMESTAMP, USERNAME) VALUES (@Customer, @Part, @Qty, GETDATE(), @User)", con);
-                                insertCmd.Parameters.AddWithValue("@Customer", customer);
-                                insertCmd.Parameters.AddWithValue("@Part", part);
-                                insertCmd.Parameters.AddWithValue("@Qty", qty);
-                                insertCmd.Parameters.AddWithValue("@User", user);
-                                insertCmd.ExecuteNonQuery();
+                                cmd.CommandText = insertQuery;
+                                cmd.ExecuteNonQuery();
                             }
                         }
                     }
-
-                    lbalert.Text = "Data saved successfully!";
-                    BindGrid();
                 }
             }
-            catch (Exception ex)
+
+            lbalert.Text = "Upload Success";
+            BindGrid();
+        }
+        catch (Exception ex)
+        {
+            lbalert.Text = ex.Message;
+        }
+    }
+
+    protected void btnDownloadTemplate_Click(object sender, EventArgs e)
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            int year = ddlYear.SelectedValue != "0"
+                ? int.Parse(ddlYear.SelectedValue)
+                : DateTime.Now.Year;
+            int month = ddlMonth.SelectedValue != "0"
+                ? int.Parse(ddlMonth.SelectedValue)
+                : DateTime.Now.Month;
+            using (ExcelPackage package = new ExcelPackage())
             {
-                lbalert.Text = "Error: " + ex.Message;
+                var ws = package.Workbook.Worksheets.Add("Plan_Template");
+                // ===== FIXED HEADERS =====
+                ws.Cells[1, 1].Value = "S.No";
+                ws.Cells[1, 2].Value = "Customer Name";
+                ws.Cells[1, 3].Value = "Part No";
+                ws.Cells[1, 4].Value = "UOM";
+                int colIndex = 5;
+                int daysInMonth = DateTime.DaysInMonth(year, month);
+                // ===== DATE HEADERS (VERY IMPORTANT) =====
+                for (int day = 1; day <= daysInMonth; day++)
+                {
+                    DateTime date = new DateTime(year, month, day);
+                    ws.Cells[1, colIndex].Value = date;
+                    ws.Cells[1, colIndex].Style.Numberformat.Format = "dd-MM-yyyy";
+                    colIndex++;
+                }
+                // ===== HEADER FORMATTING =====
+                using (var range = ws.Cells[1, 1, 1, colIndex - 1])
+                {
+                    range.Style.Font.Bold = true;
+                    range.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    range.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+                    range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    range.Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
+                }
+                ws.Cells.AutoFitColumns();
+                string fileName = $"ACTUAL_AND_PLANNED_Template_{month}_{year}.xlsx";
+                byte[] excelData = package.GetAsByteArray();
+                Response.Clear();
+                Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                Response.AddHeader("content-disposition", $"attachment; filename={fileName}");
+                Response.BinaryWrite(excelData);
+                Response.End();
             }
         }
     }

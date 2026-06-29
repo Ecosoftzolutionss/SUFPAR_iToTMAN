@@ -1,5 +1,8 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="STORE_MASTER.aspx.cs" Inherits="IERP.STORE_MASTER" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+
+
+
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
     <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js") %>"></script>
     <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js") %>"></script>
@@ -75,7 +78,7 @@
                             <!-- Rack No -->
                             <div class="col-lg-6">
                                 <div class="form-group row">
-                                    <label for="txtRackNo" class="col-sm-3 col-form-label required">RACK NO</label>
+                                    <label for="txtRackNo" class="col-sm-3 col-form-label required">RACK NAME</label>
                                     <div class="col-sm-8">
                                         <asp:TextBox runat="server" class="form-control" ID="txtRackNo" TabIndex="2"></asp:TextBox>
                                     </div>
@@ -137,7 +140,7 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:BoundField DataField="STORE_NAME" HeaderText="STORE NAME" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="RACK_NO" HeaderText="RACK NO" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="RACK_NO" HeaderText="RACK NAME" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="RACK_TYPE" HeaderText="RACK TYPE" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="ROWS" HeaderText="ROWS" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="PARTITIONS" HeaderText="PARTITIONS" ItemStyle-HorizontalAlign="Center" />

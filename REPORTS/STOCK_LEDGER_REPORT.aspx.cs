@@ -93,10 +93,16 @@ namespace IERP
         {
             try
             {
+                string _con_Str = System.Configuration.ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
                 List<string> filters = new List<string>();
                 string prNo = ddlPartNoName.SelectedValue.Trim();
                 string partType = ddlparttype.SelectedValue.Trim();
                 string query = "";
+
+                // 🟢 NEW DATE FILTERS
+                string fromDate = txtFromDate.Text.Trim();
+                string toDate = txtToDate.Text.Trim();
+
                 // Base Query
                 query = @"
 WITH PM AS (
@@ -108,67 +114,77 @@ WITH PM AS (
     WHERE rn = 1
 )
 SELECT S.PART_NO,
-       P.PART_NAME, -- fixed alias
+       P.PART_NAME,
        P.TYPE,
        S.OPENING_STOCK_QTY,
        S.RECEIPT_QTY,
        S.ISSUED_QTY,
        S.RETURN_QTY,
-       S.CLOSING_QTY
+       S.CLOSING_QTY,
+       S.TIMESTAMP
 FROM STOCK_LEDGER S
 LEFT JOIN PM P ON P.PART_NO = S.PART_NO
 WHERE P.TYPE != 'CONSUMABLE'";
+
                 // Filters
                 if (!string.IsNullOrEmpty(prNo))
-                {
                     filters.Add("P.PART_NO = @PartNo");
-                }
                 if (!string.IsNullOrEmpty(partType))
-                {
                     filters.Add("P.TYPE = @PartType");
-                }
+                if (!string.IsNullOrEmpty(fromDate) && !string.IsNullOrEmpty(toDate))
+                    filters.Add("CAST(S.TIMESTAMP AS DATE) BETWEEN @FromDate AND @ToDate");
+                else if (!string.IsNullOrEmpty(fromDate))
+                    filters.Add("CAST(S.TIMESTAMP AS DATE) >= @FromDate");
+                else if (!string.IsNullOrEmpty(toDate))
+                    filters.Add("CAST(S.TIMESTAMP AS DATE) <= @ToDate");
+
                 if (filters.Count > 0)
+                    query += " AND " + string.Join(" AND ", filters);
+
+                query += " ORDER BY S.TIMESTAMP ASC";
+               
+                using (SqlConnection con = new SqlConnection(_con_Str))
                 {
-                    query += " AND " + string.Join(" AND ", filters); // Append filters using AND since WHERE already exists
-                }
-                // Add ORDER BY clause for timestamp
-                query += " ORDER BY S.TIMESTAMP ASC"; // Assuming TIMESTAMP is a column in STOCK_LEDGER
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    if (!string.IsNullOrEmpty(prNo))
+                    con.Open();
+                    using (SqlCommand cmd = new SqlCommand(query, con))
                     {
-                        cmd.Parameters.AddWithValue("@PartNo", prNo);
+                        if (!string.IsNullOrEmpty(prNo))
+                            cmd.Parameters.AddWithValue("@PartNo", prNo);
+                        if (!string.IsNullOrEmpty(partType))
+                            cmd.Parameters.AddWithValue("@PartType", partType);
+                        if (!string.IsNullOrEmpty(fromDate))
+                            cmd.Parameters.AddWithValue("@FromDate", Convert.ToDateTime(fromDate).Date);
+                        if (!string.IsNullOrEmpty(toDate))
+                            cmd.Parameters.AddWithValue("@ToDate", Convert.ToDateTime(toDate).Date);
+
+                        SqlDataAdapter da = new SqlDataAdapter(cmd);
+                        DataSet ds = new DataSet();
+                        da.Fill(ds);
+
+                        if (ds.Tables[0].Rows.Count > 0)
+                        {
+                            GridDetail.DataSource = ds;
+                            GridDetail.DataBind();
+                        }
+                        else
+                        {
+                            ds.Tables[0].Rows.Add(ds.Tables[0].NewRow());
+                            GridDetail.DataSource = ds;
+                            GridDetail.DataBind();
+                            int columncount = GridDetail.Rows[0].Cells.Count;
+                            GridDetail.Rows[0].Cells.Clear();
+                            GridDetail.Rows[0].Cells.Add(new TableCell());
+                            GridDetail.Rows[0].Cells[0].ColumnSpan = columncount;
+                            GridDetail.Rows[0].Cells[0].Text = "No Records Found";
+                        }
+
+                        GridDetail.UseAccessibleHeader = true;
+                        GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
                     }
-                    if (!string.IsNullOrEmpty(partType))
-                    {
-                        cmd.Parameters.AddWithValue("@PartType", partType);
-                    }
-                    SqlDataAdapter da = new SqlDataAdapter(cmd);
-                    DataSet ds = new DataSet();
-                    da.Fill(ds);
-                    if (ds.Tables[0].Rows.Count > 0)
-                    {
-                        GridDetail.DataSource = ds;
-                        GridDetail.DataBind();
-                    }
-                    else
-                    {
-                        ds.Tables[0].Rows.Add(ds.Tables[0].NewRow());
-                        GridDetail.DataSource = ds;
-                        GridDetail.DataBind();
-                        int columncount = GridDetail.Rows[0].Cells.Count;
-                        GridDetail.Rows[0].Cells.Clear();
-                        GridDetail.Rows[0].Cells.Add(new TableCell());
-                        GridDetail.Rows[0].Cells[0].ColumnSpan = columncount;
-                        GridDetail.Rows[0].Cells[0].Text = "No Records Found";
-                    }
-                    GridDetail.UseAccessibleHeader = true;
-                    GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
                 }
             }
             catch (Exception ex)
             {
-                // optional error handling
                 Response.Write("Error: " + ex.Message);
             }
         }

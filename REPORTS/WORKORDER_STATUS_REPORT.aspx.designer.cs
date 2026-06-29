@@ -33,13 +33,13 @@ namespace IERP
         protected global::System.Web.UI.WebControls.TextBox txtworkorderno;
 
         /// <summary>
-        /// txtprocessno control.
+        /// ddlProcess control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtprocessno;
+        protected global::System.Web.UI.WebControls.DropDownList ddlProcess;
 
         /// <summary>
         /// txtFromDate control.

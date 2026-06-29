@@ -67,7 +67,7 @@ namespace IERP
             {
                 return;
             }
-            string permission = arr[57];
+            string permission = arr[85];
             if (permission == "2")
             {
                 Save.Visible = true;

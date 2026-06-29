@@ -33,6 +33,33 @@ namespace IERP
         protected global::System.Web.UI.WebControls.CheckBox cbimport;
 
         /// <summary>
+        /// btnDownloadTemplate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnDownloadTemplate;
+
+        /// <summary>
+        /// fuExcel control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.FileUpload fuExcel;
+
+        /// <summary>
+        /// btnUploadExcel control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnUploadExcel;
+
+        /// <summary>
         /// txtcompanyid control.
         /// </summary>
         /// <remarks>

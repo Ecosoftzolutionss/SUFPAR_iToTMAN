@@ -96,7 +96,7 @@ namespace IERP.PURCHASE
             {
                 return;
             }
-            string permission = arr[81];
+            string permission = arr[169];
             if (permission == "2")
             {
                 Add.Visible = true;
@@ -120,8 +120,8 @@ namespace IERP.PURCHASE
                 {
                     return;
                 }
-                string permission1 = privileges[83]; // Assuming permission is at index 0
-                string permission2 = privileges[83];
+                string permission1 = privileges[171]; // Assuming permission is at index 0
+                string permission2 = privileges[171];
                 TableCell actionCell = e.Row.Cells[9];
                 var linkButtons = actionCell.Controls.OfType<LinkButton>().ToList();
                 LinkButton deleteButton = linkButtons.FirstOrDefault(lb => lb.CommandName == "DeleteRow");
@@ -192,7 +192,7 @@ namespace IERP.PURCHASE
                     {
                         hasData = true;
                         System.Diagnostics.Debug.WriteLine($"Row: {rdr["MATREQ_NO"]}, {rdr["PART_NO"]}, {rdr["PART_NAME"]}");
-                        string qrText = $"{rdr["MATREQ_NO"]}";
+                        string qrText = $"{rdr["MATREQ_NO"]} {rdr["PART_NO"]}";
 
 
                         byte[] qrBytes;
@@ -326,7 +326,8 @@ namespace IERP.PURCHASE
             {
                 try
                 {
-                    string query = "SELECT DISTINCT PM.PART_NO + ' | ' + PM.PART_NAME AS Part_No_Name FROM PART_MASTER PM INNER JOIN STORE_TRANSACTION ST ON PM.PART_NO = ST.PART_NO AND PM.PART_NAME = ST.PART_NAME WHERE PM.TYPE = 'CONSUMABLE';";
+                    //string query = "SELECT DISTINCT PM.PART_NO + ' | ' + PM.PART_NAME AS Part_No_Name FROM PART_MASTER PM INNER JOIN STORE_TRANSACTION ST ON PM.PART_NO = ST.PART_NO AND PM.PART_NAME = ST.PART_NAME WHERE PM.TYPE = 'CONSUMABLE';";
+                    string query = "SELECT DISTINCT PM.PART_NO + ' | ' + PM.PART_NAME AS Part_No_Name FROM PART_MASTER PM";
                     using (SqlConnection con = new SqlConnection(connectionString))
                     {
                         using (SqlCommand cmd = new SqlCommand(query, con))
@@ -358,7 +359,19 @@ namespace IERP.PURCHASE
         protected void Add_Click(object sender, EventArgs e)
         {
             DataTable dt = (DataTable)ViewState["GridData"];
+            if (ddlPartno_name.SelectedIndex == 0 || string.IsNullOrWhiteSpace(ddlPartno_name.SelectedItem.Text))
+            {
+                lbalert.Visible = true;
+                lbalert.Text = "❌ Please select a Part No!";
+                return;
+            }
 
+            if (string.IsNullOrWhiteSpace(qty.Text))
+            {
+                lbalert.Visible = true;
+                lbalert.Text = "❌ Please enter Quantity!";
+                return;
+            }
 
             String[] str = ddlPartno_name.SelectedItem.ToString().Split('|');
             String PartNo = str[0].Trim();

@@ -1,6 +1,18 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="PART_MASTER.aspx.cs" Inherits="IERP.PART_MASTER" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+
+    <!-- NEW: jQuery + Dependencies Block (Add here to fix script loading) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
+
+
+
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
     <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>
     <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
@@ -122,14 +134,49 @@
             </nav>
         </div>
     </div>
+    <div>
+
+    </div>
     <div class="right_col" role="main">
+       <div class="row" style="margin-top: 20px; margin-bottom: 20px;    display: flex;
+    justify-content: space-between;">
+    <div class="col-md-12 text-center" style="display: flex;
+    justify-content: space-between;">
+        <!-- DOWNLOAD BUTTON - Fixed -->
+        <asp:Button ID="btnDownloadTemplate" runat="server" 
+            Text="Download Empty Excel Template"
+            CssClass="btn SaveButton" 
+            OnClick="btnDownloadTemplate_Click"
+            UseSubmitBehavior="false" 
+            CausesValidation="false" />
+
+        <!-- UPLOAD SECTION - Fixed -->
+        <asp:FileUpload ID="fuExcelUpload" runat="server" 
+            CssClass="btn" 
+            Style="display:inline-block; margin-left:10px;" 
+            Accept=".xlsx,.xls" />
+
+        <!-- This is the most important fix -->
+        <asp:Button ID="btnUploadExcel" runat="server" 
+            Text="Upload Filled Excel"
+            CssClass="btn SaveButton" 
+            OnClick="btnUploadExcel_Click"
+            Style="margin-left:10px;"
+            UseSubmitBehavior="false"
+            CausesValidation="false" />
+
+        <asp:Label ID="lblUploadStatus" runat="server" ForeColor="Green" Font-Bold="true"></asp:Label>
+    </div>
+</div>
         <div class="row">
             <div class="col-md-12">
                 <div class="x_panel">
                     <div class="x_content">
                         <div class="row">
+                                                      
     <br />
     <!-- First Column -->
+
     <div class="col-lg-3">
         <div class="form-group row">
             <label for="Description" class="col-sm-5 col-form-label required">Part Type</label>
@@ -233,13 +280,13 @@
             </div>
         </div>
 
-        <div class="form-group row">
-            <label for="Description" class="col-sm-4 col-form-label">HSN Code</label>
-            <div class="col-sm-7">
-                <asp:TextBox runat="server" class="form-control" TabIndex="18" ID="txthsnsaccode" 
-                    MaxLength="8" onkeypress="return isNumberKey(event)" Text="77788899"></asp:TextBox>
-            </div>
-        </div>
+<div class="form-group row">
+    <label class="col-sm-4 col-form-label required">HSN Code</label>
+    <div class="col-sm-7">
+        <asp:DropDownList ID="ddlHSNCode" runat="server" CssClass="form-control" TabIndex="18">
+        </asp:DropDownList>
+    </div>
+</div>
 
         <div class="form-group row">
             <label for="StuffQuantity" class="col-sm-4 col-form-label">Gate No</label>
@@ -255,7 +302,7 @@
             </div>
         </div>
         <div class="form-group row">
-    <label for="PartImage" class="col-sm-4 col-form-label required">Part Image</label>
+    <label for="PartImage" class="col-sm-4 col-form-label">Part Image</label>
     <div class="col-sm-7">
         <asp:FileUpload ID="fuPartImage" runat="server" class="" TabIndex="2" 
             Accept=".jpg,.jpeg,.png,.gif" />
@@ -301,7 +348,7 @@
         </div>
 
         <div class="form-group row">
-            <label for="Description" class="col-sm-4 col-form-label required">Company Id</label>
+            <label for="Description" class="col-sm-4 col-form-label required">Supplier Id</label>
             <div class="col-sm-7">
                 <asp:DropDownList runat="server" class="form-control" TabIndex="29" ID="ddlactivatestate" 
                     DataTextField="COMP_ID" DataValueField="COMP_ID" AppendDataBoundItems="true">
@@ -356,13 +403,20 @@
             </div>
         </div>
 
-        <div class="form-group row">
-            <label for="Description" class="col-sm-5 col-form-label">Stuff Qty</label>
-            <div class="col-sm-7">
-                <asp:TextBox runat="server" class="form-control" TabIndex="12" ID="txtstuffqty" 
-                    Style="text-transform: uppercase" onkeypress="return allowDecimal(event)" Text="0.00"></asp:TextBox>
-            </div>
-        </div>
+<div class="form-group row">
+    <label for="Description" class="col-sm-5 col-form-label">Stuff Qty</label>
+    <div class="col-sm-7">
+        <asp:TextBox 
+            runat="server" 
+            class="form-control" 
+            TabIndex="12" 
+            ID="txtstuffqty"
+            onkeypress="return allowOnlyNumbers(event)"
+            Text="0">
+        </asp:TextBox>
+    </div>
+</div>
+
 
         <div class="form-group row">
             <label for="Description" class="col-sm-5 col-form-label">Yield Qty</label>
@@ -615,7 +669,7 @@
                                     <asp:Label runat="server" Text="<%# Container.DataItemIndex + 1 %>" CssClass="form-label"></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                             <asp:BoundField DataField="ACTIVATE_STATE" HeaderText="Company Id" ItemStyle-HorizontalAlign="Center" />
+                             <asp:BoundField DataField="ACTIVATE_STATE" HeaderText="Supplier Id" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="PART_NO" HeaderText="Part No" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="PART_NAME" HeaderText="Part Name" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="DESCRIPTION" HeaderText="Description" ItemStyle-HorizontalAlign="Center" />
@@ -626,7 +680,7 @@
                                 <ItemTemplate>
                                     <asp:LinkButton runat="server" CommandName="view" CommandArgument='<%# Eval("ID") %>' ToolTip="View" Style="padding: 10px; color: blue"><i class="fa fa-eye"></i></asp:LinkButton>
                                     <asp:LinkButton runat="server" OnCommand="edit_Command1" CommandName="ed" CommandArgument='<%# Eval("ID") %>' ToolTip="Edit" Style="padding: 10px; color: blue"><i class="fa fa-pencil"></i></asp:LinkButton>
-                                    <asp:LinkButton runat="server" OnCommand="delete_Command1" CommandName="Delete" CommandArgument='<%# Eval("ID") %>' ToolTip="Delete" Style="padding: 10px; color: red" OnClientClick="return confirm('Are you sure you want to delete this company?');"><i class="fa fa-trash" aria-hidden="true"></i></asp:LinkButton>
+                                    <asp:LinkButton runat="server" OnCommand="delete_Command1" CommandName="Delete" CommandArgument='<%# Eval("ID") %>' ToolTip="Delete" Style="padding: 10px; color: red" OnClientClick="return confirm('Are you sure you want to delete this Supplier?');"><i class="fa fa-trash" aria-hidden="true"></i></asp:LinkButton>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
@@ -789,7 +843,7 @@
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label for="Description" class="col-sm-5 col-form-label">Company Id</label>
+                        <label for="Description" class="col-sm-5 col-form-label">Supplier Id</label>
                         <div class="col-sm-7">
                             <asp:TextBox runat="server" class="form-control" ID="txt_activatestate" ReadOnly="true"></asp:TextBox>
                         </div>
@@ -945,7 +999,19 @@
 
 
         </div>
+        </div>
         <asp:Label ID="Label1" runat="server" Text="" Visible="false"></asp:Label>
+    <script type="text/javascript">
+        function allowOnlyNumbers(evt) {
+            var charCode = (evt.which) ? evt.which : evt.keyCode;
+            // allow only 0-9
+            if (charCode < 48 || charCode > 57) {
+                return false;
+            }
+            return true;
+        }
+    </script>
+
         <script>
             $("#<%= ddlPartType.ClientID %>").select2({
                 /*placeholder: "Select a company name/id Type",*/
@@ -964,6 +1030,12 @@
                 /*allowClear: true*/
             });
         </script>
+            <script>
+                $("#<%= ddlHSNCode.ClientID %>").select2({
+                    /*placeholder: "Select a company name/id Type",*/
+                    /*allowClear: true*/
+                });
+            </script>
         <%--<script>
             $("#<%= ddlunit.ClientID %>").select2({
                 /*placeholder: "Select a company name/id Type",*/
@@ -1112,6 +1184,24 @@
                 return true;
             }
         </script>
+    <script type="text/javascript">
+        function validateFileUpload() {
+            var fileUpload = document.getElementById('<%= fuExcelUpload.ClientID %>');
+            if (fileUpload.value.length == 0) {
+                alert("Please select an Excel file to upload!");
+                return false;
+            }
+            // Optional: check extension
+            var allowedExtensions = [".xls", ".xlsx"];
+            var filePath = fileUpload.value;
+            var ext = filePath.substring(filePath.lastIndexOf('.')).toLowerCase();
+            if (allowedExtensions.indexOf(ext) === -1) {
+                alert("Only .xls and .xlsx files are allowed!");
+                return false;
+            }
+            return true;
+        }
+</script>
         <script type="text/javascript">
             function allowOnlyAlphanumeric(event) {
                 var charCode = event.which || event.keyCode;

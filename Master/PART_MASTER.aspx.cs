@@ -1,4 +1,5 @@
-﻿using OfficeOpenXml;
+﻿using ClosedXML.Excel;
+using OfficeOpenXml;
 using OfficeOpenXml;
 using OfficeOpenXml.Drawing;
 using System;
@@ -10,12 +11,12 @@ using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Reflection.Emit;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Services;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-
 
 namespace IERP
 {
@@ -40,6 +41,7 @@ namespace IERP
                 materialtype();
                 uomtype();
                 unittype();
+                LoadHSNCodes();
                 parttype();
                 //LoadPartNo();
                 LoadDeliveryCompanyID();
@@ -139,7 +141,7 @@ namespace IERP
 
         private void SetVisibility(string[] arr)
         {
-            if (arr.Length < 65)
+            if (arr.Length < 100)
             {
                 //Response.Write("Invalid privilege array length: " + arr.Length);
                 return;
@@ -174,7 +176,7 @@ namespace IERP
                 // Fetch privileges for the user
                 string[] privileges = GetPrivileges7(userId);
 
-                if (privileges.Length < 65)
+                if (privileges.Length < 100)
                 {
                     System.Diagnostics.Debug.WriteLine($"Invalid privilege array length for USER_ID {userId}: {privileges.Length}");
                     return;
@@ -251,6 +253,23 @@ namespace IERP
             ddlPartType.DataBind();
             con.Close();
         }
+        public void LoadHSNCodes()
+        {
+            con.Open();
+            SqlCommand com = new SqlCommand("SELECT ID, HSN_CODE AS HSN_CODE FROM TAX_MASTER ORDER BY ID", con);
+            SqlDataAdapter sda = new SqlDataAdapter(com);
+            DataTable dt = new DataTable();
+            sda.Fill(dt);
+
+            ddlHSNCode.DataSource = dt;                    // your dropdown ID
+            ddlHSNCode.DataTextField = "HSN_CODE";         // what user sees
+            ddlHSNCode.DataValueField = "HSN_CODE";        // what gets submitted
+            ddlHSNCode.DataBind();
+
+            ddlHSNCode.Items.Insert(0, new ListItem("-- Select HSN Code --", "")); // optional
+
+            con.Close();
+        }
         public void materialtype()
         {
             con.Open();
@@ -292,27 +311,40 @@ namespace IERP
         {
             try
             {
-                string query = "SELECT COMP_ID FROM CUSTOMER_MASTER";
+                string query = @"
+            SELECT DISTINCT 
+                COMP_ID,
+                (COMP_ID + ' | ' + COMP_NAME) AS DisplayText
+            FROM CUSTOMER_MASTER
+            WHERE COMP_ID IS NOT NULL 
+              AND COMP_NAME IS NOT NULL";
+
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         con.Open();
+
                         SqlDataReader rdr = cmd.ExecuteReader();
+
                         ddlactivatestate.DataSource = rdr;
-                        ddlactivatestate.DataTextField = "COMP_ID";
+                        ddlactivatestate.DataTextField = "DisplayText";
                         ddlactivatestate.DataValueField = "COMP_ID";
                         ddlactivatestate.DataBind();
+
                         rdr.Close();
                     }
                 }
+
                 ddlactivatestate.Items.Insert(0, new ListItem("Select ID", ""));
             }
             catch (Exception ex)
             {
-
+                // Optional: log exception
+                // throw;
             }
         }
+
         protected void btn_Save_Click(object sender, EventArgs e)
         {
             try
@@ -343,6 +375,13 @@ namespace IERP
                 {
                     lbalert.Visible = true;
                     lbalert.Text = "Please Select UOM";
+                    ddlUOM.Focus();
+                    return;
+                }
+                if (ddlactivatestate.SelectedItem.Text.Trim() == "Select ID")
+                {
+                    lbalert.Visible = true;
+                    lbalert.Text = "Please Select Supplier Id";
                     ddlUOM.Focus();
                     return;
                 }
@@ -404,7 +443,7 @@ namespace IERP
                     txtlength.Focus();
                     return;
                 }
-                if (!string.IsNullOrEmpty(txtstuffqty.Text.Trim()) && !decimal.TryParse(txtstuffqty.Text.Trim(), out _))
+                if (string.IsNullOrEmpty(txtstuffqty.Text.Trim()) || !decimal.TryParse(txtstuffqty.Text.Trim(), out _))
                 {
                     lbalert.Visible = true;
                     lbalert.Text = "Stuff Quantity must be a valid number";
@@ -432,13 +471,13 @@ namespace IERP
                     txtbasicrate.Focus();
                     return;
                 }
-                if (!string.IsNullOrEmpty(txtrmweight.Text.Trim()) && !decimal.TryParse(txtrmweight.Text.Trim(), out _))
-                {
-                    lbalert.Visible = true;
-                    lbalert.Text = "RM Weight must be a valid number";
-                    txtrmweight.Focus();
-                    return;
-                }
+                //if (string.IsNullOrEmpty(txtrmweight.Text.Trim()) && !decimal.TryParse(txtrmweight.Text.Trim(), out _))
+                //{
+                //    lbalert.Visible = true;
+                //    lbalert.Text = "RM Weight must be a valid number";
+                //    txtrmweight.Focus();
+                //    return;
+                //}
                 if (!string.IsNullOrEmpty(txtstdweight.Text.Trim()) && !decimal.TryParse(txtstdweight.Text.Trim(), out _))
                 {
                     lbalert.Visible = true;
@@ -453,7 +492,14 @@ namespace IERP
                     txtgravity.Focus();
                     return;
                 }
-
+                // Validate HSN Code selection
+                if (ddlHSNCode.SelectedValue == "" || ddlHSNCode.SelectedIndex == 0)
+                {
+                    lbalert.Visible = true;
+                    lbalert.Text = "Please select HSN Code";
+                    ddlHSNCode.Focus();
+                    return;
+                }
                 // Validate image upload
                 byte[] imageBytes = null;
                 if (fuPartImage.HasFile)
@@ -483,13 +529,13 @@ namespace IERP
                     imageBytes = fuPartImage.FileBytes;
                 }
                 // Optional: Make image upload mandatory
-                else
-                {
-                    lblImageError.Visible = true;
-                    lblImageError.Text = "Please upload a part image.";
-                    fuPartImage.Focus();
-                    return;
-                }
+                //else
+                //{
+                //    lblImageError.Visible = true;
+                //    lblImageError.Text = "Please upload a part image.";
+                //    fuPartImage.Focus();
+                //    return;
+                //}
 
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
@@ -561,7 +607,7 @@ namespace IERP
                         cmd.Parameters.AddWithValue("@PartId", txtpartid.Text.Trim().ToUpper());
                         cmd.Parameters.AddWithValue("@PartName", txtpartname.Text.Trim().ToUpper());
                         cmd.Parameters.AddWithValue("@Description", txtdescription.Text.Trim().ToUpper());
-                        cmd.Parameters.AddWithValue("@ChapterHeading", txthsnsaccode.Text.Trim().ToUpper());
+                        cmd.Parameters.AddWithValue("@ChapterHeading", ddlHSNCode.SelectedValue);
                         cmd.Parameters.AddWithValue("@Model", txtmodel.Text.Trim().ToUpper());
                         cmd.Parameters.AddWithValue("@Type", ddlPartType.SelectedItem.Text.Trim().ToUpper());
                         cmd.Parameters.AddWithValue("@UOM", ddlUOM.SelectedItem.Text.Trim().ToUpper());
@@ -608,13 +654,14 @@ namespace IERP
                         cmd.Parameters.AddWithValue("@SpecCode", txtspec.Text.Trim().ToUpper());
 
                         // Add image parameter
-                        if (imageBytes != null)
+                        // Properly add IMAGE_DATA parameter (varbinary(max))
+                        if (imageBytes != null && imageBytes.Length > 0)
                         {
-                            cmd.Parameters.AddWithValue("@ImageData", imageBytes);
+                            cmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, -1).Value = imageBytes;
                         }
                         else
                         {
-                            cmd.Parameters.AddWithValue("@ImageData", DBNull.Value); // Allow null if no image is uploaded
+                            cmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, -1).Value = DBNull.Value;
                         }
 
                         // Add ID parameter for update operation
@@ -629,7 +676,7 @@ namespace IERP
 
                     ClearFormFields();
                     lbalert.Visible = true;
-                    lbalert.Text = btn_Save.Text == "Update" ? "Record updated successfully" : "Record saved successfully";
+                    lbalert.Text = btn_Save.Text == "Update" ? "Part updated successfully" : "Part saved successfully";
                     lblImageError.Visible = false;
                 }
             }
@@ -645,10 +692,12 @@ namespace IERP
         {
             // Clear TextBoxes
             txtpartnumber.Text = string.Empty;
+            txtpartnumber.Enabled = true;
             txtpartid.Text = string.Empty;
             txtpartname.Text = string.Empty;
+            txtpartname.Enabled = true;
             txtdescription.Text = string.Empty;
-            txthsnsaccode.Text = string.Empty;
+            ddlHSNCode.SelectedIndex = 0;   // selects "-- Select HSN Code --"
             txtmodel.Text = string.Empty;
             txtstuffqty.Text = string.Empty;
             txtspecification.Text = string.Empty;
@@ -952,7 +1001,8 @@ namespace IERP
                 #region Query Process
                 try
                 {
-                    string Id = e.CommandArgument.ToString();
+                btn_Save.Text = "Update";
+                string Id = e.CommandArgument.ToString();
                     Session["ids"] = Id;
                     Label1.Text = Id;
                     using (SqlConnection con = new SqlConnection(connectionString))
@@ -997,8 +1047,29 @@ namespace IERP
                             //ddlunit.SelectedItem.Text = rdr["UNIT"].ToString().Trim();
                             ddlshop.Text = rdr["SHOP"].ToString().Trim();
                             ddlshop1.Text = rdr["SHOP1"].ToString().Trim();
-                            txthsnsaccode.Text = rdr["CHAPTER_HEADING"].ToString().Trim();
-                            txtstuffqty.Text = rdr["STUFF_QTY"].ToString().Trim();
+                        string hsnCode = rdr["CHAPTER_HEADING"]?.ToString()?.Trim();
+
+                        if (!string.IsNullOrEmpty(hsnCode))
+                        {
+                            // Try to select it from the active list
+                            ListItem item = ddlHSNCode.Items.FindByValue(hsnCode);
+                            if (item != null)
+                            {
+                                ddlHSNCode.SelectedValue = hsnCode;
+                            }
+                            else
+                            {
+                                // If the HSN code exists in the old record but is no longer active,
+                                // still show it in the dropdown so user can see the correct value
+                                ddlHSNCode.Items.Insert(1, new ListItem(hsnCode, hsnCode));
+                                ddlHSNCode.SelectedValue = hsnCode;
+                            }
+                        }
+                        else
+                        {
+                            ddlHSNCode.SelectedIndex = 0; // "-- Select HSN Code --"
+                        }
+                        txtstuffqty.Text = rdr["STUFF_QTY"].ToString().Trim();
                             txtyieldqty.Text = rdr["YIELD_QUANTITY"].ToString().Trim();
                             txtvendorcode.Text = rdr["vendor_code"].ToString().Trim();
                             txtshopcode.Text = rdr["SHOP_CODE"].ToString().Trim();
@@ -1042,7 +1113,7 @@ namespace IERP
                             //parttypes();                        
                         }
                         rdr.Close();
-                        btn_Save.Text = "Update";
+
                         //DetailGrid();
                     }
 
@@ -1512,12 +1583,11 @@ namespace IERP
               
                 return;
             }
-            else if (string.IsNullOrWhiteSpace(txthsnsaccode.Text))
+            if (ddlHSNCode.SelectedValue == "" || ddlHSNCode.SelectedIndex == 0)
             {
                 lbalert.Visible = true;
-                lbalert.Text = "Please Enter HSN/SAC Code ";
-                txthsnsaccode.Focus();
-              
+                lbalert.Text = "Please select HSN/SAC Code";
+                ddlHSNCode.Focus();
                 return;
             }
 
@@ -1538,14 +1608,14 @@ namespace IERP
                
                 return;
             }
-            else if (string.IsNullOrWhiteSpace(txtstuffqty.Text))
-            {
-                lbalert.Visible = true;
-                lbalert.Text = "Please Enter Stuff Quantity ";
-                txtstuffqty.Focus();
+            //else if (string.IsNullOrWhiteSpace(txtstuffqty.Text))
+            //{
+            //    lbalert.Visible = true;
+            //    lbalert.Text = "Please Enter Stuff Quantity ";
+            //    txtstuffqty.Focus();
               
-                return;
-            }
+            //    return;
+            //}
 
             else if (string.IsNullOrWhiteSpace(txtspecification.Text))
             {
@@ -1555,14 +1625,14 @@ namespace IERP
                
                 return;
             }
-            else if (string.IsNullOrWhiteSpace(txtrmweight.Text))
-            {
-                lbalert.Visible = true;
-                lbalert.Text = "Please Enter RM Weight ";
-                txtrmweight.Focus();
+            //else if (string.IsNullOrWhiteSpace(txtrmweight.Text))
+            //{
+            //    lbalert.Visible = true;
+            //    lbalert.Text = "Please Enter RM Weight ";
+            //    txtrmweight.Focus();
                
-                return;
-            }
+            //    return;
+            //}
 
             //else if (string.IsNullOrWhiteSpace(txtscarpweight.Text))
             //{
@@ -2025,9 +2095,244 @@ namespace IERP
         //        ScriptManager.RegisterStartupScript(this, this.GetType(), "Popup", "$('#imageModal').modal('show');", true);
         //    }
         //}
+        private string GetString(DataRow row, string colName)
+        {
+            return row.Table.Columns.Contains(colName) ? row[colName]?.ToString().Trim() : "";
+        }
+
+        private decimal GetDecimal(DataRow row, string colName)
+        {
+            if (!row.Table.Columns.Contains(colName)) return 0;
+            decimal val;
+            return decimal.TryParse(row[colName]?.ToString(), out val) ? val : 0;
+        }
 
 
-      
+        protected void btnDownloadTemplate_Click(object sender, EventArgs e)
+        {
+            Response.Clear();
+            Response.Buffer = true;
+            Response.AddHeader("Content-Disposition", "attachment;filename=Part_Master_Template.csv");
+            Response.ContentType = "text/csv";
+
+            StringBuilder sb = new StringBuilder();
+
+            // HEADER (SINGLE LINE – PERFECT)
+            sb.AppendLine(
+                "Supplier ID,Part Number,Part Name,Description,Specification,Part Type,HSN Code," +
+                "Thickness,Width,Length,RM Weight (Kg),Scrap Weight (Kg),Stuff Quantity,Yield Quantity," +
+                "Basic Rate,UOM,Model,Vendor Code,Plant,Plant 1,Gate No,Gate No 1,Shop,Shop 1," +
+                "Shop Code,Shop Code 1,Gravity,GEN"
+            );
+
+            // EMPTY ROW
+            sb.AppendLine(new string(',', 27));
+
+            Response.Write(sb.ToString());
+            Response.End();
+        }
+
+
+
+        protected void btnUploadExcel_Click(object sender, EventArgs e)
+        {
+            if (!fuExcelUpload.HasFile)
+            {
+                lblUploadStatus.Text = "Please select an Excel file!";
+                lblUploadStatus.ForeColor = System.Drawing.Color.Red;
+                return;
+            }
+
+            string fileName = fuExcelUpload.FileName.ToLower();
+            if (!fileName.EndsWith(".xlsx") && !fileName.EndsWith(".xls"))
+            {
+                lblUploadStatus.Text = "Only .xlsx or .xls files are allowed!";
+                lblUploadStatus.ForeColor = System.Drawing.Color.Red;
+                return;
+            }
+
+            try
+            {
+                DataTable dt = LoadExcelToDataTable(fuExcelUpload.PostedFile.InputStream);
+
+                if (dt.Rows.Count == 0)
+                {
+                    lblUploadStatus.Text = "No data found in the Excel file!";
+                    lblUploadStatus.ForeColor = System.Drawing.Color.Red;
+                    return;
+                }
+
+                // Store temporarily & validate + save
+                Session["UploadedPartData"] = dt;
+                ValidateAndSaveBulk(dt);
+            }
+            catch (Exception ex)
+            {
+                lblUploadStatus.Text = "Error reading file: " + ex.Message;
+                lblUploadStatus.ForeColor = System.Drawing.Color.Red;
+            }
+        }
+
+        private DataTable LoadExcelToDataTable(Stream stream)
+        {
+            DataTable dt = new DataTable();
+
+            using (var workbook = new XLWorkbook(stream))
+            {
+                var ws = workbook.Worksheet(1);
+                var headerRow = ws.Row(1);
+
+                // Read headers
+                foreach (var cell in headerRow.CellsUsed())
+                {
+                    string header = cell.GetString().Trim();
+                    if (!string.IsNullOrEmpty(header))
+                        dt.Columns.Add(header);
+                }
+
+                // Read data rows
+                foreach (var row in ws.RowsUsed().Skip(1))
+                {
+                    DataRow dr = dt.NewRow();
+                    for (int i = 0; i < dt.Columns.Count; i++)
+                    {
+                        dr[i] = row.Cell(i + 1).GetString();
+                    }
+                    dt.Rows.Add(dr);
+                }
+            }
+            return dt;
+        }
+
+        private void ValidateAndSaveBulk(DataTable dt)
+        {
+            int total = dt.Rows.Count;
+            int success = 0;
+            int failed = 0;
+            StringBuilder errorLog = new StringBuilder();
+
+            string[] requiredFields = {
+        "Part Type", "Part Number", "Part Name","HSN Code", "UOM", "Supplier ID"
+    };
+
+            foreach (DataRow row in dt.Rows)
+            {
+                // Skip completely blank rows
+                if (row.ItemArray.All(f => string.IsNullOrWhiteSpace(f?.ToString()))) continue;
+
+                // Check required fields
+                var missing = new List<string>();
+                foreach (string field in requiredFields)
+                {
+                    if (!dt.Columns.Contains(field) || string.IsNullOrWhiteSpace(row[field]?.ToString()))
+                        missing.Add(field);
+                }
+
+                if (missing.Any())
+                {
+                    failed++;
+                    errorLog.AppendLine($"Row {dt.Rows.IndexOf(row) + 2}: Missing fields → <b>{string.Join(", ", missing)}</b>");
+                    continue;
+                }
+
+                // All required fields present → Save to DB
+                try
+                {
+                    SaveSinglePart(row);
+                    success++;
+                }
+                catch (Exception ex)
+                {
+                    failed++;
+                    errorLog.AppendLine($"Part Number: <b>{row["Part Number"]}</b> → {ex.Message}");
+                }
+            }
+
+            // Final result message
+            string result = $"<b>Total Rows:</b> {total}<br/>" +
+                            $"<b style='color:green'>Success:</b> {success}<br/>" +
+                            $"<b style='color:red'>Failed:</b> {failed}";
+
+            if (failed > 0)
+                result += "<br/><br/><u style='color:red'>Errors:</u><br/>" + errorLog.ToString();
+
+            lbalert.Text = result;
+            lbalert.Visible = true;
+            lbalert.CssClass = "blinking-text";
+            lbalert.ForeColor = failed == 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red;
+        }
+
+        private void SaveSinglePart(DataRow row)
+        {
+            string connStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
+            string partNo = GetString(row, "Part Number").Trim().ToUpper();
+
+            using (SqlConnection con = new SqlConnection(connStr))
+            {
+                con.Open();
+
+                // Check for duplicate Part Number
+                string checkDup = "SELECT COUNT(*) FROM PART_MASTER WHERE PART_NO = @PartNo";
+                using (SqlCommand cmdCheck = new SqlCommand(checkDup, con))
+                {
+                    cmdCheck.Parameters.AddWithValue("@PartNo", partNo);
+                    if ((int)cmdCheck.ExecuteScalar() > 0)
+                    {
+                        throw new Exception($"Part Number '<b>{partNo}</b>' already exists in database!");
+                    }
+                }
+
+                // FINAL INSERT – ONLY COLUMNS THAT REALLY EXIST IN YOUR TABLE
+                string sql = @"
+            INSERT INTO PART_MASTER (
+                ACTIVATE_STATE, PART_NO, PART_NAME, DESCRIPTION, SPECIFICATION, type,
+                CHAPTER_HEADING, THICKNESS, WIDTH, [LENGTH], RM_WEIGHT, SCRAP_WEIGHT,
+                STUFF_QTY, YIELD_QUANTITY, BASIC, UOM, VENDOR_CODE, MODEL,
+                PLANT_, GATE_NO_, SHOP1, SHOP_CODE1, GEN,
+                TIME_STAMP, USER_STAMP
+            ) VALUES (
+                @SupplierID, @PartNo, @PartName, @Description, @Specification, @PartType,
+                @HSNCode, @Thickness, @Width, @Length, @RMWeight, @ScrapWeight,
+                @StuffQty, @YieldQty, @BasicRate, @UOM, @VendorCode, @Model,
+                @Plant, @GateNo, @Shop1, @ShopCode1, @Gen,
+                GETDATE(), @UserStamp
+            )";
+
+                using (SqlCommand cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@SupplierID", GetString(row, "Supplier ID"));
+                    cmd.Parameters.AddWithValue("@PartNo", partNo);
+                    cmd.Parameters.AddWithValue("@PartName", GetString(row, "Part Name"));
+                    cmd.Parameters.AddWithValue("@PartType", GetString(row, "Part Type"));
+                    cmd.Parameters.AddWithValue("@HSNCode", GetString(row, "HSN Code"));
+                    cmd.Parameters.AddWithValue("@UOM", GetString(row, "UOM"));
+                    cmd.Parameters.AddWithValue("@RMWeight", GetDecimal(row, "RM Weight (Kg)"));
+                    cmd.Parameters.AddWithValue("@StuffQty", GetDecimal(row, "Stuff Quantity"));
+
+                    // Optional fields that exist in DB
+                    cmd.Parameters.AddWithValue("@Description", GetString(row, "Description"));
+                    cmd.Parameters.AddWithValue("@Specification", GetString(row, "Specification"));
+                    cmd.Parameters.AddWithValue("@Thickness", GetDecimal(row, "Thickness"));
+                    cmd.Parameters.AddWithValue("@Width", GetDecimal(row, "Width"));
+        
+                    cmd.Parameters.AddWithValue("@Length", GetDecimal(row, "Length"));
+                    cmd.Parameters.AddWithValue("@ScrapWeight", GetDecimal(row, "Scrap Weight (Kg)"));
+                    cmd.Parameters.AddWithValue("@YieldQty", GetDecimal(row, "Yield Quantity"));
+                    cmd.Parameters.AddWithValue("@BasicRate", GetDecimal(row, "Basic Rate"));
+                    cmd.Parameters.AddWithValue("@VendorCode", GetString(row, "Vendor Code"));
+                    cmd.Parameters.AddWithValue("@Model", GetString(row, "Model"));
+                    cmd.Parameters.AddWithValue("@Plant", GetString(row, "Plant"));
+                    cmd.Parameters.AddWithValue("@GateNo", GetString(row, "Gate No"));
+                    cmd.Parameters.AddWithValue("@Shop1", GetString(row, "Shop 1"));
+                    cmd.Parameters.AddWithValue("@ShopCode1", GetString(row, "Shop Code 1"));
+                    cmd.Parameters.AddWithValue("@Gen", GetString(row, "GEN"));
+                    cmd.Parameters.AddWithValue("@UserStamp", lbusername.Text.Trim());
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
 
 
 

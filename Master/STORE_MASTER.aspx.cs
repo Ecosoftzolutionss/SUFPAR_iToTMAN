@@ -67,7 +67,7 @@ namespace IERP
 
         private void SetVisibility(string[] arr)
         {
-            if (arr.Length < 65)
+            if (arr.Length < 100)
             {
                 return;
             }
@@ -87,7 +87,7 @@ namespace IERP
             {
                 string userId = Session["id"]?.ToString();
                 string[] privileges = GetPrivileges(userId);
-                if (privileges.Length < 65)
+                if (privileges.Length < 100)
                 {
                     return;
                 }

@@ -62,6 +62,10 @@
             background: #000;
             color: white;
         }
+        .btn-info {
+    color: #fff;
+    background-color: #005BAC;
+}
 </style>
 
     <script type="text/javascript">
@@ -89,7 +93,7 @@
             </div>
             <nav class="nav navbar-nav">
                 <ul class=" navbar-right" style="text-align: center">
-                    <span style="font-size: 20px; text-align: center; font-weight: 600;">COMPANY MASTER</span>
+                    <span style="font-size: 20px; text-align: center; font-weight: 600;">SUPPLIER MASTER</span>
                     <li class="nav-item dropdown open" style="padding-left: 15px;">
                         <a href="javascript:;" class="user-profile " aria-haspopup="true" id="navbarDropdown" data-toggle="dropdown" aria-expanded="false">Welcome
                           <asp:Label ID="lbusername" runat="server" Text="Label" Style="color: #28a745"></asp:Label>
@@ -118,11 +122,28 @@
      <br />
  </div>
 
+                                                    <div class="row mt-3">
+    <div class="col-md-12">
+        <asp:Button ID="btnDownloadTemplate" runat="server"
+            CssClass="btn btn-info"
+            Text="Download Excel Template"
+            OnClick="btnDownloadTemplate_Click" />
+
+        <asp:FileUpload ID="fuExcel" runat="server" CssClass="ml-2" />
+
+        <asp:Button ID="btnUploadExcel" runat="server"
+            CssClass="btn btn-success ml-1"
+            Text="Upload Excel"
+            OnClick="btnUploadExcel_Click" />
+    </div>
+</div>
+
+
                         <div class="row">
                               <br />
                             <div class="col-lg-3">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label required">Company ID </label>
+                                    <label for="Description" class="col-sm-5 col-form-label required">Supplier ID </label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" TabIndex="1" ID="txtcompanyid" Style="text-transform: uppercase" onkeypress="return allowOnlyAlphanumeric(event)"></asp:TextBox>
                                     </div>
@@ -141,7 +162,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label required">Email ID </label>
+                                    <label for="Description" class="col-sm-5 col-form-label">Email ID </label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" ID="txtemailid" TabIndex="13" TextMode="email"></asp:TextBox>
                                         <%--<asp:RegularExpressionValidator runat="server" ID="revEmail"  ControlToValidate="txtemailid" ValidationExpression="^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$" ForeColor="Red" ErrorMessage="Invalid email format." Display="Dynamic" />--%>
@@ -159,7 +180,7 @@
 
                             <div class="col-lg-3">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label required">Company Name </label>
+                                    <label for="Description" class="col-sm-5 col-form-label required">Supplier Name </label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" TabIndex="2" ID="txtcompanyname" Style="text-transform: uppercase" onkeypress="return allowOnlyAlphabets(event)"></asp:TextBox>
                                     </div>
@@ -192,7 +213,7 @@
                                     <label for="Description" class="col-sm-5 col-form-label ">TIN No</label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" TabIndex="18" ID="txttinno" MaxLength="11"
-                                            onkeypress="validateTinNoOnBlur(this)" />
+                                            oninput="validateTinNo(this)" />
                                         <span id="txttinnoError" style="color: red; display: none;">Only numeric characters (max 11 digits) are allowed.</span>
 
                                     </div>
@@ -200,7 +221,7 @@
                             </div>
                             <div class="col-lg-3">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label required">Company Type </label>
+                                    <label for="Description" class="col-sm-5 col-form-label required">Supplier Type </label>
                                     <div class="col-sm-7">
                                         <asp:DropDownList runat="server" TabIndex="3" class="form-control" ID="ddlcompanytype">
                                             <asp:ListItem Text="Select Type" Value=""></asp:ListItem>
@@ -217,7 +238,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label required">Contact No </label>
+                                    <label for="Description" class="col-sm-5 col-form-label ">Contact No </label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" ID="txtcontactno" TabIndex="11" MaxLength="10" onkeypress="return isNumberKey(event)"></asp:TextBox>
                                     </div>
@@ -229,7 +250,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label ">Delivery Company ID</label>
+                                    <label for="Description" class="col-sm-5 col-form-label ">Delivery Supplier ID</label>
                                     <div class="col-sm-7">
                                         <asp:DropDownList runat="server" class="form-control" TabIndex="19" ID="ddldeliverycompid" DataTextField="COMP_ID" DataValueField="COMP_ID">
                                         </asp:DropDownList>
@@ -239,7 +260,7 @@
 
                             <div class="col-lg-3">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label required">Vendor Code</label>
+                                    <label for="Description" class="col-sm-5 col-form-label">Vendor Code</label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" TabIndex="4" ID="txtvendorcode" MaxLength="15" Style="text-transform: uppercase" onkeypress="return allowOnlyAlphanumeric(event)"></asp:TextBox>
                                     </div>
@@ -261,19 +282,20 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label required">Contact Person</label>
+                                    <label for="Description" class="col-sm-5 col-form-label">Contact Person</label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" TabIndex="12" ID="txtcontactperson" Style="text-transform: uppercase" onkeypress="return allowOnlyAlphabets(event)"></asp:TextBox>
                                     </div>
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label required">PAN No</label>
+                                    <label for="Description" class="col-sm-5 col-form-label required ">PAN No</label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" TabIndex="16" ID="txtpanno"
                                             onkeyup="this.value = this.value.toUpperCase();"
                                             MaxLength="10" />
 
+                                        <%-- starts --%>
                                         <%--oninput="validatePANInput(this);--%>
 
                                        <%-- <asp:RegularExpressionValidator runat="server"
@@ -293,18 +315,34 @@
                                     </div>
                                 </div>
 
-                                                                <div class="form-group row">
+                                 <%--<div class="form-group row">
                                    <label for="termsconditions" class="col-sm-5 col-form-label required">Terms & Conditions</label>
-  <div class="col-sm-7">
-      <asp:TextBox runat="server" class="form-control" TabIndex="15" ID="termsconditions"></asp:TextBox>
-  </div>
+                                      <div class="col-sm-7">
+                                          <asp:TextBox runat="server" class="form-control" TabIndex="15" ID="termsconditions"></asp:TextBox>
+                                      </div>
+                                </div>--%>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-5 col-form-label required">Terms & Conditions</label>
+                                    <div class="col-sm-7">
+                                        <asp:TextBox runat="server" 
+                                                     ID="termsconditions"
+                                                     TextMode="MultiLine"
+                                                     Rows="6"
+                                                     CssClass="form-control"
+                                                     TabIndex="15"
+                                                     Style="resize: vertical; min-height: 32px; max-height: 600px; overflow-y: auto;">
+                                        </asp:TextBox>
+                                    </div>
                                 </div>
+
+
                             </div>
                         </div>
 
                         <div class="container">
 
-                            <%--  Adding item names --%>
+                            <%--  Adding item names  start--%>
 
 
                             <div class="row">
@@ -317,6 +355,9 @@
                                     <asp:Button ID="btn_clear" runat="server" Text="Clear" TabIndex="22" CssClass="btn btn1 ClearButton" UseSubmitBehavior="false" OnClick="btn_clear_Click" CausesValidation="false" />
                                 </div>
                             </div>
+
+              
+
                             <%--<div style="text-align: center">
                           <asp:Label runat="server" ID="lbalert" Style="font-size:20px" CssClass="blinking-text"></asp:Label>
                           <asp:Button runat="server" Text="Save" ID="btn_Save" class="btn btn-primary btn1" TabIndex="13"  OnClientClick="return validateRequiredFields();"  OnClick="btn_Save_Click" />
@@ -338,10 +379,10 @@
                                     <asp:Label runat="server" Text="<%# Container.DataItemIndex + 1 %>" CssClass="form-label"></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:BoundField DataField="COMP_ID" HeaderText="Company ID" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="COMP_NAME" HeaderText="Company Name" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="COMP_ID" HeaderText="Supplier ID" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="COMP_NAME" HeaderText="Supplier Name" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="TNGST_NO" HeaderText="GSTN" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="Del_COMP_NAME" HeaderText="Delivery Company Name" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="Del_COMP_NAME" HeaderText="Delivery Supplier Name" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="D_GST" HeaderText="Delivery GSTN" ItemStyle-HorizontalAlign="Center" />
                             <asp:TemplateField HeaderText="ACTION">
                                 <ItemTemplate>
@@ -356,7 +397,7 @@
                                     </asp:LinkButton>
 
                                     <!-- Delete Button -->
-                                    <asp:LinkButton runat="server" OnCommand="delete_Command1" CommandName="Delete" CommandArgument='<%# Eval("ID") %>' ToolTip="Delete" Style="padding: 2px; color: red; display: inline-block;" OnClientClick="return confirm('Are you sure you want to delete this company?');">
+                                    <asp:LinkButton runat="server" OnCommand="delete_Command1" CommandName="Delete" CommandArgument='<%# Eval("ID") %>' ToolTip="Delete" Style="padding: 2px; color: red; display: inline-block;" OnClientClick="return confirm('Are you sure you want to delete this Supplier?');">
             <i class="fa fa-trash" aria-hidden="true"></i>
                                     </asp:LinkButton>
                                 </ItemTemplate>
@@ -378,7 +419,7 @@
                         <div class="modal-body">
                             <div class="col-lg-4">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label">Company ID </label>
+                                    <label for="Description" class="col-sm-5 col-form-label">Supplier ID </label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" ID="txt_compid" ReadOnly="true"></asp:TextBox>
                                     </div>
@@ -414,7 +455,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label">Delivery Company Name</label>
+                                    <label for="Description" class="col-sm-5 col-form-label">Delivery Supplier Name</label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" ID="txt_delcompname" ReadOnly="true"></asp:TextBox>
                                     </div>
@@ -422,7 +463,7 @@
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label">Company Name </label>
+                                    <label for="Description" class="col-sm-5 col-form-label">Supplier Name </label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" ID="txt_compname" ReadOnly="true"></asp:TextBox>
                                     </div>
@@ -466,7 +507,7 @@
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-5 col-form-label">Company Type </label>
+                                    <label for="Description" class="col-sm-5 col-form-label">Supplier Type </label>
                                     <div class="col-sm-7">
                                         <asp:TextBox runat="server" class="form-control" ID="txt_comptype" ReadOnly="true"></asp:TextBox>
                                     </div>
@@ -698,6 +739,28 @@
             }
         }
 
+    </script>
+    <script>
+        function validateTinNo(input) {
+            // Remove all non-numeric characters
+            let value = input.value.replace(/[^0-9]/g, '');
+
+            // Truncate to 11 digits if longer
+            if (value.length > 11) {
+                value = value.substring(0, 11);
+            }
+
+            // Set the cleaned value
+            input.value = value;
+
+            // Show or hide error message
+            const errorSpan = document.getElementById('txttinnoError');
+            if (value.length !== 11) {
+                errorSpan.style.display = 'inline';
+            } else {
+                errorSpan.style.display = 'none';
+            }
+        }
     </script>
     <script>
         function validatePANInput(input) {

@@ -1,10 +1,15 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ACTUAL_AND_PLANNED.aspx.cs" Inherits="IERP.ACTUAL_AND_PLANNED" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
     <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js") %>"></script>
     <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js") %>"></script>
-
     <style>
         @keyframes blink {
             0% { opacity: 1; color: red; }
@@ -25,8 +30,11 @@
             text-align: center;
         }
         .custom-file-upload:hover { background-color: #4f52568f; }
+        input#MainContent_btnDownloadTemplate {
+    background: #4f52568f;
+    color: white;
+}
     </style>
-
     <div class="top_nav">
         <div class="nav_menu">
             <div class="nav toggle">
@@ -34,7 +42,7 @@
             </div>
             <nav class="nav navbar-nav">
                 <ul class="navbar-right" style="text-align: center">
-                    <span style="font-size: 20px; text-align: center; font-weight: 600;">STOCK UPDATE</span>
+                    <span style="font-size: 20px; text-align: center; font-weight: 600;">PLAN UPDATE</span>
                     <li class="nav-item dropdown open" style="padding-left: 15px;">
                         <a href="javascript:;" class="user-profile">
                             Welcome <asp:Label ID="lbusername" runat="server" Text="Label" Style="color: #28a745"></asp:Label>
@@ -45,7 +53,6 @@
             </nav>
         </div>
     </div>
-
     <div class="right_col" role="main">
         <div class="row">
             <div class="col-md-12">
@@ -83,7 +90,6 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="col-lg-3">
                                 <label for="StockUpdate" class="col-form-label required">Stock Update</label>
                                 <asp:FileUpload ID="FileUpload1" runat="server" CssClass="hidden-file-upload" accept=".xlsx" />
@@ -92,18 +98,32 @@
                                 </label>
                                 <span id="fileNameDisplay"></span>
                             </div>
-
                             <div class="col-lg-2">
                                 <asp:Button runat="server" Text="Save" ID="Button1" CssClass="btn btn-primary" OnClick="Save_Click" />
                             </div>
+                            <%--//eve--%>
+                            <div class="col-lg-3">
+    <asp:Button
+        ID="btnDownloadTemplate"
+        runat="server"
+        Text="Download Excel Template"
+        CssClass="btn SaveButton"
+        OnClick="btnDownloadTemplate_Click" />
+</div>
+                            <%-- --%>
                         </div>
-
+                        <div class="row">
+                            <div class="col-lg-3">
+                                <div class="form-group row">
+                                    <asp:CheckBox ID="chkPPCPlan" runat="server" Text="PPC Plan Revision" CssClass="form-check" />
+                                </div>
+                            </div>
+                        </div>
                         <div class="row">
                             <div class="col-md-12" style="text-align:center">
                                 <asp:Label runat="server" ID="lbalert" Style="font-size:20px" CssClass="blinking-text"></asp:Label>
                             </div>
                         </div>
-
                         <asp:GridView ID="GridView1" runat="server" CssClass="mydatagrid MOT" AutoGenerateColumns="False">
                             <Columns>
                                <asp:TemplateField HeaderText="S.NO" SortExpression="" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
@@ -114,17 +134,24 @@
                                 <asp:BoundField DataField="CUSTOMER_NAME" HeaderText="Customer Name" />
                                 <asp:BoundField DataField="PART_NO" HeaderText="Part No" />
                                 <asp:BoundField DataField="QTY" HeaderText="Quantity" />
-                                <asp:BoundField DataField="TIMESTAMP" HeaderText="Time Stamp" DataFormatString="{0:dd-MMM-yyyy HH:mm:ss}" />
+                                <asp:BoundField DataField="PPC_PLAN" HeaderText="PPC Plan" />
+                                <asp:BoundField DataField="REVISION_PLAN" HeaderText="Revision Plan" />
+                           <asp:TemplateField HeaderText="Time Stamp">
+    <ItemTemplate>
+        <%# Eval("TIMESTAMP") != DBNull.Value
+            ? Convert.ToDateTime(Eval("TIMESTAMP")).ToString("dd-MMM-yyyy HH:mm:ss")
+            : "" %>
+    </ItemTemplate>
+    <ItemStyle HorizontalAlign="Center" />
+</asp:TemplateField>
                                 <asp:BoundField DataField="USERNAME" HeaderText="User Name" />
                             </Columns>
                         </asp:GridView>
-
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
     <script>
         document.getElementById('<%= FileUpload1.ClientID %>').addEventListener('change', function () {
             var fileName = this.files.length > 0 ? this.files[0].name : "No file chosen";

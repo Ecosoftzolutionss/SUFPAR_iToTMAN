@@ -186,6 +186,24 @@ namespace IERP
         protected global::System.Web.UI.WebControls.TextBox txthsncode;
 
         /// <summary>
+        /// ddlcomid7 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlcomid7;
+
+        /// <summary>
+        /// txtTermsConditions control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtTermsConditions;
+
+        /// <summary>
         /// Label1 control.
         /// </summary>
         /// <remarks>

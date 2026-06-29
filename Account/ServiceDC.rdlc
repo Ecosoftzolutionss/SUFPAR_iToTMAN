@@ -1011,7 +1011,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>SUFPAR AUTO TRIM INDIA PRIVATE LIMITED</Value>
+                    <Value>           SUFPAR AUTO TRIM COMPANY</Value>
                     <Style>
                       <FontSize>12pt</FontSize>
                       <FontWeight>Bold</FontWeight>
@@ -1022,8 +1022,8 @@
               </Paragraph>
             </Paragraphs>
             <rd:DefaultName>Textbox14</rd:DefaultName>
-            <Top>0.13353in</Top>
-            <Left>1.44962in</Left>
+            <Top>0.11964in</Top>
+            <Left>1.77257in</Left>
             <Height>0.25in</Height>
             <Width>4.91559in</Width>
             <ZIndex>1</ZIndex>
@@ -1044,17 +1044,32 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>(C-26,Sipcot Industrial Park Irrunkattukottai, Sriperumbudur - 602117, India, Tamilnadu</Value>
-                    <Style />
+                    <Value>Regd. Office &amp; Factory : Survey No140/1, Gandhi Nagar,1ststreet,</Value>
+                    <Style>
+                      <FontSize>9pt</FontSize>
+                    </Style>
                   </TextRun>
                 </TextRuns>
                 <Style />
+              </Paragraph>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value> Karunilam, Chengalpattu - 603204, TAMILNADU, INDIA.</Value>
+                    <Style>
+                      <FontSize>9pt</FontSize>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
               </Paragraph>
             </Paragraphs>
             <rd:DefaultName>Textbox16</rd:DefaultName>
             <Top>0.54325in</Top>
             <Left>0.91986in</Left>
-            <Height>0.25in</Height>
+            <Height>0.36805in</Height>
             <Width>5.61446in</Width>
             <ZIndex>2</ZIndex>
             <Style>
@@ -2206,7 +2221,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Irrungattukottai Range II</Value>
+                    <Value>Chengalpattu</Value>
                     <Style />
                   </TextRun>
                 </TextRuns>
@@ -2236,7 +2251,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Irrungattukottai Division</Value>
+                    <Value>Chengalpattu</Value>
                     <Style />
                   </TextRun>
                 </TextRuns>
@@ -2297,8 +2312,13 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>33AAACJ2661H1ZV</Value>
-                    <Style />
+                    <Value>33ABAPZ0879K4Z4</Value>
+                    <Style>
+                      <FontStyle>Normal</FontStyle>
+                      <FontWeight>Bold</FontWeight>
+                      <TextDecoration>None</TextDecoration>
+                      <Color>#000000</Color>
+                    </Style>
                   </TextRun>
                 </TextRuns>
                 <Style />

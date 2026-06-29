@@ -15,7 +15,6 @@ using System.Linq;
 using System.Reflection.Emit;
 using System.Runtime.Remoting.Messaging;
 using System.Runtime.Remoting.Metadata.W3cXsd2001;
-using System.Transactions;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -25,6 +24,7 @@ using static System.Runtime.CompilerServices.RuntimeHelpers;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
 using System.IO;
+using System.Web;
 
 namespace IERP
 {
@@ -59,8 +59,8 @@ namespace IERP
                 DEPART();
                 COMP();
                 TAX();
-                //part();
-                //LoadPONumbers();
+                part();
+
 
                 DataTable dt = new DataTable();
                 dt.Columns.Add("PART_ID");
@@ -69,7 +69,6 @@ namespace IERP
                 dt.Columns.Add("UOM");
                 dt.Columns.Add("PRICE");
                 dt.Columns.Add("QTY");
-                dt.Columns.Add("USAGE");
                 dt.Columns.Add("SGST_RATE");
                 dt.Columns.Add("CGST_RATE");
                 dt.Columns.Add("IGST_RATE");
@@ -77,10 +76,6 @@ namespace IERP
 
                 dt.Columns.Add("ISSUE WEIGHT");
                 dt.Columns.Add("SCRAP");
-                dt.Columns.Add("PO_NO");
-                dt.Columns.Add("FG_NO");
-                dt.Columns.Add("FG_PART_NAME");
-                dt.Columns.Add("FG_USAGE");
                 ViewState["Data"] = dt;
                 BindGridView();
 
@@ -93,9 +88,8 @@ namespace IERP
 
             }
             GridRefresh();
-            lbl_dcerror.Visible = false;
-            //part();
-
+            //lbl_dcerror.Visible = false;
+            part();
         }
 
         private string[] GetPrivileges(string userId)
@@ -125,7 +119,7 @@ namespace IERP
             {
                 return;
             }
-            string permission = arr[49];
+            string permission = arr[85];
             if (permission == "2")
             {
                 Add.Visible = true;
@@ -152,8 +146,8 @@ namespace IERP
                 {
                     return;
                 }
-                string permission1 = privileges[50]; // Assuming permission is at index 0
-                string permission2 = privileges[50];
+                string permission1 = privileges[86]; // Assuming permission is at index 0
+                string permission2 = privileges[86];
                 TableCell actionCell = e.Row.Cells[7];
                 var linkButtons = actionCell.Controls.OfType<LinkButton>().ToList();
                 LinkButton editButton = linkButtons.FirstOrDefault(lb => lb.CommandName == "editcmd");
@@ -166,90 +160,30 @@ namespace IERP
         }
 
 
-        //public void part()
-        //{
-        //    con.Open();
-        //    SqlCommand com2 = new SqlCommand("select  ID,(PART_NO + ' | ' + PART_NAME) as PART_NO from PART_MASTER", con);
-        //    // table name   
-        //    SqlDataAdapter sda2 = new SqlDataAdapter(com2);
-        //    DataTable dt2 = new DataTable();
-        //    sda2.Fill(dt2);
-        //    ddlpartno.DataSource = dt2;
-        //    ddlpartno.DataBind();
-        //    con.Close();
-        //}
-        //public void part()
-        //{
-        //    string query = "select ID, (ISNULL(PART_NO,'') + ' | ' + ISNULL(PART_NAME,'')) as PART_NO from PART_MASTER WHERE type != 'FINISHED GOODS'";
-
-        //    using (SqlCommand cmd = new SqlCommand(query, con))
-        //    {
-        //        try
-        //        {
-        //            con.Open();
-        //            SqlDataReader reader = cmd.ExecuteReader();
-        //            DataTable dt = new DataTable();
-        //            dt.Load(reader);
-
-        //            ddlpartno.DataSource = dt;
-        //            ddlpartno.DataTextField = "PART_NO"; // Display text
-        //            ddlpartno.DataValueField = "ID";     // Value
-        //            ddlpartno.DataBind();
-
-        //        }
-        //        catch (Exception ex)
-        //        {
-        //            // Show in page instead of console
-        //            ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Error: " + ex.Message + "');", true);
-        //        }
-        //        finally
-        //        {
-        //            con.Close();
-        //        }
-        //    }
-        //}
-        public void LoadPONumbers(string compName)
+        
+        public void part()
         {
-            //string query = "SELECT DISTINCT PO_NO FROM [PURCHASE_ORDER] WHERE [PO_COMPANYID] = @COMP_ID AND PO_NO IS NOT NULL AND (PO_TYPE = 'GENERAL' OR PO_TYPE = 'CKD') ";
-            string query = "SELECT DISTINCT PO_NO FROM [PURCHASE_ORDER] WHERE  PO_NO IS NOT NULL AND PO_STATUS = 'Open' AND PO_TYPE = 'JOB WORK' AND PO_COMPANYNAME = @compName";
+            string query = "select ID, PART_NO,(ISNULL(PART_NO,'') + ' | ' + ISNULL(PART_NAME,'')) as PART_DATA from PART_MASTER";
 
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
-                cmd.Parameters.AddWithValue("@compName", compName);
-
                 try
                 {
                     con.Open();
                     SqlDataReader reader = cmd.ExecuteReader();
                     DataTable dt = new DataTable();
                     dt.Load(reader);
-                    if (dt.Rows.Count > 0)
-                    {
-                        lblDongeePONo.Visible = true;
-                        lblDongeePONo.DataSource = dt;
-                        lblDongeePONo.DataTextField = "PO_NO";
-                        lblDongeePONo.DataValueField = "PO_NO";
-                        lblDongeePONo.DataBind();
-                        lblDongeePONo.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select PO Number", ""));
 
-        
-                    }
-                    else
-                    {
-                        //txtponumber.Items.Clear(); // Clear any previous data
+                    ddlpartno.DataSource = dt;
+                    ddlpartno.DataTextField = "PART_DATA"; // Display text
+                    ddlpartno.DataValueField = "PART_NO";     // Value
+                    ddlpartno.DataBind();
 
-                        lbl_dcerror.Visible = true;
-                        lbl_dcerror.Text = "No Record Found";
-
-                        lblDongeePONo.Items.Clear();
-                        lblDongeePONo.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select PartNo", ""));
-                        if (lblDongeePartNo.Items.Count > 0)
-                            lblDongeePartNo.SelectedIndex = 0; // Reset to first item (like "-- Select Part --")
-                    }
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine(ex.Message);
+                    // Show in page instead of console
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Error: " + ex.Message + "');", true);
                 }
                 finally
                 {
@@ -257,88 +191,7 @@ namespace IERP
                 }
             }
         }
-        protected void LoadPartNumbers(object sender, EventArgs e)
-        {
-            string poNumber = lblDongeePONo.SelectedValue;
 
-            if (!string.IsNullOrEmpty(poNumber))
-            {
-                LoadPartNumbers1(poNumber);
-  
-            }
-            else
-            {
-                lblDongeePONo.Items.Clear();
-                lblDongeePONo.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select PO Number", ""));
-      
-            }
-        }
-        public void LoadPartNumbers1(string poNumber)
-        {
-
-            string query = "SELECT  (PO_PART_NO  + ' | ' + PO_PART_NAME) as Part_No_Name  FROM PURCHASE_ORDERDETAILS WHERE PO_NO = @PONumber  AND (PO_STATUS = 'Open') ";
-
-
-            using (SqlConnection conn = new SqlConnection(connectionString))
-            {
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("@PONumber", poNumber);
-
-                    conn.Open();
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        DataTable dt = new DataTable();
-                        dt.Load(reader);
-
-                        if (dt.Rows.Count > 0)
-                        {
-                            lblDongeePartNo.Visible = true;
-                            lblDongeePartNo.DataSource = dt;
-                            lblDongeePartNo.DataTextField = "Part_No_Name"; // Display Name
-                            lblDongeePartNo.DataValueField = "Part_No_Name";  // Hidden Value
-                            lblDongeePartNo.DataBind();
-                            lblDongeePartNo.Items.Insert(0, new System.Web.UI.WebControls.ListItem("-- Select Part --", "0"));
-
-                            string _userId = Session["id"]?.ToString();
-                            if (!string.IsNullOrEmpty(_userId))
-                            {
-                                string[] privileges = GetPrivileges(_userId);
-                                if (privileges.Length > 65 && privileges[65] == "2")
-                                {
-                                    Add.Visible = true;
-                                    //clear.Visible = true;
-                                }
-                                else
-                                {
-                                    Add.Visible = false;
-                                    //clear.Visible = false;
-                                }
-                            }
-       
-                        }
-                        else
-                        {
-
-                            lbl_dcerror.Visible = true;
-                            lbl_dcerror.Text = "No Record Found";
-                            lblDongeePartNo.Items.Clear();  // Safely clear the dropdown
-                            lblDongeePartNo.Items.Insert(0, new System.Web.UI.WebControls.ListItem("-- Select Part --", "0")); // Optional default item
-                        }
-
-
-                        //Add.Visible = true;
-                        //clear.Visible = true;
-                        //ddlStore.Visible = true;
-                        //StoreSection.Visible = true;
-                        //Save.Visible = true;
-                        //qualitySection.Visible = true;
-                    }
-                }
-
-            }
-        }
 
         public void TAX()
         {
@@ -404,7 +257,7 @@ namespace IERP
                 }
 
                 // Add a default "Select" option
-                //dd_Department.Items.Insert(0, new ListItem("Select Department", ""));
+                dd_Department.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select Department", ""));
                 //string depttype = "Select [DEPARTMENT_NAME], [DIVISION_NAME] From [DEPARTMENT_NAME] ";
                 //SqlDataReader dept_rdr = Utilities.executeQuery(depttype);
                 //if (dept_rdr.HasRows)
@@ -426,7 +279,7 @@ namespace IERP
         private void GridRefresh()
         {
             con.Open();
-            SqlCommand cmd = new SqlCommand("Select top 20 *, d.[DC_NO], d.[DC_DATE], d.[COMPANY_ID], d.[DC_TYPE], d.[TAX_TYPE],c.[COMP_NAME]  From [CUSTOMER_MASTER] as c inner join [DC] as d ON c.[COMP_ID] = d.[COMPANY_ID] where d.[STATUS] ='MDC' AND d.[DC_TYPE] != 'NON-RETURNABLE'  ORDER BY d.[ID] DESC; ", con);
+            SqlCommand cmd = new SqlCommand("Select top 20 *, d.[DC_NO], d.[DC_DATE], d.[COMPANY_ID], d.[DC_TYPE], d.[TAX_TYPE],c.[COMP_NAME]  From [CUSTOMER_MASTER] as c inner join [DC] as d ON c.[COMP_ID] = d.[COMPANY_ID] where d.[STATUS] ='DC' ORDER BY d.[ID] DESC; ", con);
             SqlDataAdapter da = new SqlDataAdapter(cmd);
             System.Data.DataSet ds = new System.Data.DataSet();
             da.Fill(ds);
@@ -456,82 +309,7 @@ namespace IERP
 
         protected void dd_Customer_SelectedIndexChanged(object sender, EventArgs e)
         {
-            string selectedCustomer = dd_Customer.SelectedItem.Text;
-            string[] parts = selectedCustomer.Split(new string[] { "||" }, StringSplitOptions.None);
-            string activeCode = parts[0];
-            string compName = parts.Length > 1 ? parts[1].Trim() : string.Empty;
-
-            if (compName.ToLower().Contains("dong-a india automotive private limited"))
-            {
-                // Hide normal Part No
-                divPartNo.Visible = false;
-
-                // Show Dong-A fields
-                divDongAPO.Visible = true;
-                divDongAPart.Visible = true;
-                LoadPONumbers(compName);
-            }
-            else
-            {
-                // Show normal Part No
-                divPartNo.Visible = true;
-
-                // Hide Dong-A fields
-                divDongAPO.Visible = false;
-                divDongAPart.Visible = false;
-                LoadPNumbers(activeCode);
-            }
-
             SaveVisible();
-        }
-        public void LoadPNumbers(string activeCode)
-        {
-            //string query = "SELECT DISTINCT PO_NO FROM [PURCHASE_ORDER] WHERE [PO_COMPANYID] = @COMP_ID AND PO_NO IS NOT NULL AND (PO_TYPE = 'GENERAL' OR PO_TYPE = 'CKD') ";
-            string query = "SELECT DISTINCT  PM.PART_NO + ' | ' + PM.PART_NAME AS Part_No_Name,\r\n    CM.COMP_NAME\r\nFROM PART_MASTER PM\r\nINNER JOIN CUSTOMER_MASTER CM\r\n    ON PM.ACTIVATE_STATE = CM.COMP_ID WHERE CM.COMP_ID = @compName;";
-
-            using (SqlCommand cmd = new SqlCommand(query, con))
-            {
-                cmd.Parameters.AddWithValue("@compName", activeCode);
-
-                try
-                {
-                    con.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    DataTable dt = new DataTable();
-                    dt.Load(reader);
-                    if (dt.Rows.Count > 0)
-                    {
-                        ddlpartno.Visible = true;
-                        ddlpartno.DataSource = dt;
-                        ddlpartno.DataTextField = "Part_No_Name";
-                        ddlpartno.DataValueField = "Part_No_Name";
-                        ddlpartno.DataBind();
-                        ddlpartno.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select Part Number", ""));
-
-
-                    }
-                    else
-                    {
-                        //txtponumber.Items.Clear(); // Clear any previous data
-
-                        lbl_dcerror.Visible = true;
-                        lbl_dcerror.Text = "No Record Found";
-
-                        ddlpartno.Items.Clear();
-                        ddlpartno.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select PartNo", ""));
-                        if (ddlpartno.Items.Count > 0)
-                            ddlpartno.SelectedIndex = 0; // Reset to first item (like "-- Select Part --")
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex.Message);
-                }
-                finally
-                {
-                    con.Close();
-                }
-            }
         }
         protected void dd_Department_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -556,78 +334,10 @@ namespace IERP
             SaveVisible();
         }
 
-        //protected void ddl_productname_SelectedIndexChanged(object sender, EventArgs e)
-        //{
-        //    string partid = ddl_productname.SelectedValue;
-        //    if (partid != "0")
-        //    {
-        //        string query = " SELECT p.[CHAPTER_HEADING],p.[UOM], r.[PRICE] FROM [PART_MASTER] as p INNER JOIN [PRICE_MASTER] as r ON p.[PART_NO] = r.[PART_NO]  WHERE p.[PART_ID] ='" + partid + "' ";
-
-        //        SqlDataReader rdr = Utilities.executeQuery(query);
-        //        if (rdr.Read())
-        //        {
-        //            txthsncode.Text = rdr["CHAPTER_HEADING"].ToString();
-        //            txtuom.Text = rdr["UOM"].ToString();
-        //            txtprice.Text = rdr["PRICE"].ToString();
-        //        }
-        //    }
-
-        //    SaveVisible();
-        //}
-
-        //protected void dd_Transport_SelectedIndexChanged(object sender, EventArgs e)
-        //{
-        //    string transid = dd_Transport.SelectedValue;
-
-        //    dd_vehicle.Items.Clear();
-        //    dd_vehicle.Items.Add(new System.Web.UI.WebControls.ListItem("Select Vehicle", "0"));
-
-        //    if (transid != "0")
-        //    {
-        //        string query = "Select v.[VEHICLE_NO] ,v.[DRIVER_NAME], t.[TRANS_ID] From [VEHICLE_MASTER] as v INNER JOIN [TRANSPORT_MASTER] as t ON t.[TRANS_ID] =v.[TRANS_ID] Where v.[TRANS_ID]=@Transid ";
-        //        DataTable dt = new DataTable();
-        //        using (SqlCommand cmd = new SqlCommand(query, con))
-        //        {
-        //            cmd.Parameters.AddWithValue("@Transid", transid);
-        //            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
-        //            {
-        //                da.Fill(dt);
-        //            }
-        //        }
-        //        if (dt.Rows.Count > 0)
-        //        {
-        //            dd_vehicle.DataSource = dt;
-        //            dd_vehicle.DataTextField = "Vehicle_No";
-        //            dd_vehicle.DataValueField = "Vehicle_No";
-        //            dd_vehicle.DataBind();
-        //        }
-        //        else
-        //        {
-        //            dd_vehicle.DataSource = null;
-        //            dd_vehicle.DataBind();
-        //        }
-        //    }
-
-        //    SaveVisible();
-
-        //}
+        
 
         public string driverName = "";
-        //protected void dd_vehicle_SelectedIndexChanged(object sender, EventArgs e)
-        //{
-        //    string vehicleNo = dd_vehicle.SelectedValue;
-        //    if (vehicleNo != "0")
-        //    {
-        //        string query = " SELECT [DRIVER_NAME] FROM [VEHICLE_MASTER]  WHERE [VEHICLE_NO] ='" + vehicleNo + "' ";
-        //        SqlDataReader rdr = Utilities.executeQuery(query);
-        //        if (rdr.Read())
-        //        {
-        //            driverName = rdr["DRIVER_NAME"].ToString();
-
-        //        }
-        //    }
-        //    SaveVisible();
-        //}
+      
 
         public decimal totalValue;
         public decimal sgstamnt;
@@ -635,520 +345,278 @@ namespace IERP
         public decimal igstamnt;
         protected void Add_Click(object sender, EventArgs e)
         {
-            lbl_dcerror.Visible = false;
-            string selectedCustomer = dd_Customer.SelectedItem.Text;
-            string[] parts77 = selectedCustomer.Split(new string[] { "||" }, StringSplitOptions.None);
-            string compName77 = parts77.Length > 1 ? parts77[1].Trim() : string.Empty;
+            lbl_dcerror.Visible = true;
 
-            if (compName77.ToLower().Contains("dong-a india automotive private limited"))
+            if (_return.Checked == false && nonreturn.Checked == false)
             {
+                lbl_dcerror.Text = "Choose DC Type!";
+                return;
+            }
+            if (dd_Customer.SelectedItem.Text.Trim() == "Select Customer")
+            {
+                lbl_dcerror.Text = "Select Customer!";
+                dd_Customer.Focus();
+                return;
+            }
+            if (txttrans.Text == "")
+            {
+                lbl_dcerror.Text = "Enter Transport!";
+                txttrans.Focus();
+                return;
+            }
+            if (txtveh.Text.Trim() == "")
+            {
+                lbl_dcerror.Text = "Enter Vehicle Number!";
+                txtveh.Focus();
+                return;
+            }
 
+            if (dd_Department.SelectedItem.Text.Trim() == "Select Department")
+            {
+                lbl_dcerror.Text = "Select Department!";
+                dd_Department.Focus();
+                return;
+            }
+            if (dd_Taxtype.SelectedItem.Text.Trim() == "Select Tax Type")
+            {
+                lbl_dcerror.Text = "Select Tax Type!";
+                dd_Taxtype.Focus();
+                return;
+            }
+            if (ddlpartno.SelectedItem.Text.Trim() == "Select Part No/Name")
+            {
+                lbl_dcerror.Text = "Select Part No/Name";
+                ddlpartno.Focus();
+                return;
+            }
 
-                // Validation checks for required fields
-                if (_return.Checked == false && nonreturn.Checked == false)
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Choose DC Type!";
-                    return;
-                }
-                if (dd_Customer.SelectedItem.Text.Trim() == "Select Customer")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Select Customer!";
-                    dd_Customer.Focus();
-                    return;
-                }
-                if (txttrans.Text == "")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Enter Transport!";
-                    txttrans.Focus();
-                    return;
-                }
-                if (txtveh.Text.Trim() == "")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Enter Vehicle Number!";
-                    txtveh.Focus();
-                    return;
-                }
-                if (dd_Department.SelectedItem.Text.Trim() == "Select Department")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Select Department!";
-                    dd_Department.Focus();
-                    return;
-                }
-                if (dd_Taxtype.SelectedItem.Text.Trim() == "Select Tax Type")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Select Tax Type!";
-                    dd_Taxtype.Focus();
-                    return;
-                }
-                //if (ddlpartno.SelectedItem.Text.Trim() == "Select Part No/Name")
-                //{
-                //    lbl_dcerror.Visible = true;
-                //    lbl_dcerror.Text = "Select Part No/Name";
-                //    ddlpartno.Focus();
-                //    return;
-                //}
-                if (txtquantity.Text == "")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Enter the Quantity!";
-                    txtquantity.Focus();
-                    return;
-                }
-                if (txtprice.Text == "")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Enter the Price!";
-                    txtprice.Focus();
-                    return;
-                }
+            //if (ddl_productname.SelectedItem.Text.Trim() == "Select Product Name")
+            //{
+            //    lbl_dcerror.Text = "Select Product Name!";
+            //    ddl_productname.Focus();
+            //    return;
+            //}
+            if (txtquantity.Text == "")
+            {
+                lbl_dcerror.Text = "Enter the Quantity!";
+                txtquantity.Focus();
+                return;
+            }
+            if (txtprice.Text == "")
+            {
+                lbl_dcerror.Text = "Enter the Price!";
+                txtprice.Focus();
+                return;
+            }
 
-                // Parse the requested quantity
-                //double issueQty;
-                //if (!double.TryParse(txtquantity.Text, out issueQty) || issueQty <= 0)
-                //{
-                //    lbl_dcerror.Visible = true;
-                //    lbl_dcerror.Text = "Invalid Quantity!";
-                //    txtquantity.Focus();
-                //    return;
-                //}
+            DataTable dtgridview = ViewState["Data"] as DataTable;
+            if (dtgridview != null)
+            {
+                DataRow dr2 = dtgridview.NewRow();
 
-                // Parse the requested quantity
-                double issueQty;
-                if (!double.TryParse(txtquantity.Text, out issueQty) || issueQty <= 0)
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Invalid Quantity!";
-                    txtquantity.Focus();
-                    return;
-                }
+                //string selectedValue = ddl_productname.SelectedItem.Text;
+                // Split the value based on "||"
+                //string[] parts = selectedValue.Split(new string[] { "||" }, StringSplitOptions.None);
+                //string partNumber = parts[0].Trim();
+                //string partName = parts.Length > 1 ? parts[1].Trim() : string.Empty;
 
-                // Get selected PO and Part
-                string poNo7777 = lblDongeePONo.SelectedItem.Text.Trim();   // PO_NO from dropdown
-                string selectedPart77 = lblDongeePartNo.SelectedItem.Text;
-
-                // Split by "||"
-                string[] parts7777 = selectedPart77.Split(new string[] { "|" }, StringSplitOptions.None);
-
-                // First part is PartNo
-                string partNumber7777 = parts7777[0].Trim();
-
-                // If needed PartName also
-                string partName7777 = parts7777.Length > 1 ? parts7777[1].Trim() : string.Empty;
-
-                DataTable dtgridview = ViewState["Data"] as DataTable;
-                if (dtgridview != null && dtgridview.Rows.Count > 0)
-                {
-                    foreach (DataRow row in dtgridview.Rows)
-                    {
-                        if (row["FG_NO"].ToString().Trim() == partNumber7777)
-                        {
-                            lbl_dcerror.Visible = true;
-                            lbl_dcerror.Text = "FG Part No '" + partNumber7777 + "' is already added!";
-                            lblDongeePartNo.Focus();
-                            return;
-                        }
-                    }
-                }
-
-
-
-                double poBalQty = 0;
-
-                using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
-                {
-                    con.Open();  // ✅ You missed this line
-
-                    string stockQuery = "SELECT ISNULL(QTY, 0) FROM STOCK WHERE PART_ID = @PartNo";
-                    SqlCommand stockCmd = new SqlCommand(stockQuery, con);
-                    stockCmd.Parameters.AddWithValue("@PartNo", partNumber7777);
-
-                    double stockQty = Convert.ToDouble(stockCmd.ExecuteScalar());
-
-                    // Fetch store transactions ordered by GR_DATE ASC (FIFO)
-                    string storeQuery = @"
-        SELECT GRN.GR_NO, GRN.GR_DATE, GRN.PART_NO, ST.QTY, ST.ID
-        FROM GOODS_RECEIPT_DETAILS GRN
-        JOIN STORE_TRANSACTION ST ON GRN.GR_NO = ST.GR_NO AND GRN.PART_NO = ST.PART_NO
-        WHERE GRN.PART_NO = @PartNo AND ST.QTY > 0
-        ORDER BY GRN.GR_DATE ASC";
-
-                    SqlCommand storeCmd = new SqlCommand(storeQuery, con);
-                    storeCmd.Parameters.AddWithValue("@PartNo", partNumber7777);
-
-                    DataTable dt = new DataTable();
-                    using (SqlDataAdapter da = new SqlDataAdapter(storeCmd))
-                    {
-                        da.Fill(dt);
-                    }
-
-                    // Calculate total quantity in STORE_TRANSACTION
-                    double storeQty = 0;
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        storeQty += Convert.ToDouble(row["QTY"]);
-                    }
-
-                    // Determine available quantity: min(stockQty, storeQty)
-                    double availableQty = Math.Min(stockQty, storeQty);
-
-                    // Check if requested quantity is available
-                    //if (issueQty > availableQty)
-                    //{
-                    //    lbl_dcerror.Visible = true;
-                    //    lbl_dcerror.Text = "Invalid Quantity, Stock Not Available!";
-                    //    txtquantity.Focus();
-                    //    return;
-                    //}
-                }
-
-
-                // Compare Issue Quantity vs PO Balance
-                //if (issueQty > poBalQty)
-                //{
-                //    lbl_dcerror.Visible = true;
-                //    lbl_dcerror.Text = "Issued Qty (" + issueQty + ") cannot be greater than PO Balance Qty (" + poBalQty + ")";
-                //    txtquantity.Focus();
-                //    return;
-                //}
-
-
-
-
-
-                // Get part number from dropdown
-                string selectedValue = lblDongeePartNo.SelectedItem.Text;
+                // Assign values
+                string selectedValue = ddlpartno.SelectedItem.Text;
                 string[] parts = selectedValue.Split('|');
-                string partNumber = parts[0].Trim(); // Part No
-                string partName = parts.Length > 1 ? parts[1].Trim() : ""; // Part Name
+                string partNumber = parts[0].Trim();  // 0th part → Part No
+                string partName = parts.Length > 1 ? parts[1].Trim() : ""; // 1st part → Part Name
+                //string partNumber = txtproname.Text.Trim();
+                //string partName = txtproname.Text.Trim();
 
+                dr2["PART_ID"] = partNumber;
+                dr2["PART_NAME"] = partName;
+                dr2["HSN_CODE"] = txthsncode.Text;
+                dr2["UOM"] = txtuom.Text;
+                dr2["PRICE"] = txtprice.Text;
+                dr2["QTY"] = txtquantity.Text;
 
-                string selectedValuePo = lblDongeePONo.SelectedItem.Text;
-                string[] parts212 = selectedValuePo.Split('|');
-                string po = parts212[0].Trim(); // Part No
-                string poName = parts212.Length > 1 ? parts212[1].Trim() : ""; // Part Name
-                // Stock validation and deduction
-                using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
+                decimal uomValue;
+                decimal priceValue;
+                bool _quantity = decimal.TryParse(txtquantity.Text, out uomValue);
+                bool _price = decimal.TryParse(txtprice.Text, out priceValue);
+                if (_quantity && _price)
                 {
+                    totalValue = uomValue * priceValue;
+                    dr2["ASS_VALUE"] = totalValue.ToString("0.00");
+                }
+
+                sgstamnt = Convert.ToDecimal(((totalValue * Convert.ToDecimal(txtsgst.Text)) / 100).ToString("0.00"));
+                cgstamnt = Convert.ToDecimal(((totalValue * Convert.ToDecimal(txtcgst.Text)) / 100).ToString("0.00"));
+                igstamnt = Convert.ToDecimal(((totalValue * Convert.ToDecimal(txtigst.Text)) / 100).ToString("0.00"));
+
+                dr2["SGST_RATE"] = sgstamnt;
+                dr2["CGST_RATE"] = cgstamnt;
+                dr2["IGST_RATE"] = igstamnt;
+
+
+
+                dr2["ISSUE WEIGHT"] = 0;
+                dr2["SCRAP"] = 0;
+
+                // Add the new row to the DataTable
+                dtgridview.Rows.Add(dr2);
+
+                // Update ViewState
+                ViewState["Data"] = dtgridview;
+                ddlpartno.SelectedIndex = 0;
+                txthsncode.Text = "";
+                txtuom.Text = "";
+                txtprice.Text = "";
+                txtquantity.Text = "";
+                BindGridView();
+
+                if (Grid_View.Rows.Count > 0)
+                {
+                    Save.Visible = true;
+                }
+                else
+                {
+                    Save.Visible = false;
+                }
+
+            }
+        }
+        protected void ddlpartno_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string selectedPartNo = ddlpartno.SelectedValue;
+
+            if (!string.IsNullOrEmpty(selectedPartNo))
+            {
+                string query = "SELECT UOM, BASIC, CHAPTER_HEADING FROM PART_MASTER WHERE PART_NO = @PartNo";
+
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@PartNo", selectedPartNo);
+
                     try
                     {
                         con.Open();
-                        SqlTransaction transaction = con.BeginTransaction();
+                        SqlDataReader rdr = cmd.ExecuteReader();
 
-                        //DataTable dtgridview = ViewState["Data"] as DataTable;
-                        if (dtgridview != null)
+                        string hsnCode = "";
+
+                        if (rdr.Read())
                         {
-                            // 🔍 Fetch INPARTs from BOM if selected part is FGINPART_NO
-                            string bomQuery = @"
-                SELECT [OUTPART_NO] AS INPART_NO, [OUTPART_NAME] AS INPART_NAME, OUTPUT_USAGE AS USAGE,USAGE AS FG_USAGE
-                FROM [BOM]
-                WHERE INPART_NO = @FGINPART_NO";
+                            txtuom.Text = rdr["UOM"].ToString();
+        
+                            txthsncode.Text = rdr["CHAPTER_HEADING"].ToString();
 
-                            SqlCommand cmd = new SqlCommand(bomQuery, con, transaction);
-                            cmd.Parameters.AddWithValue("@FGINPART_NO", partNumber);
-
-                            SqlDataAdapter da = new SqlDataAdapter(cmd);
-                            DataTable bomParts = new DataTable();
-                            da.Fill(bomParts);
-
-                            if (bomParts.Rows.Count > 0)
-                            {
-                                // Loop through all INPART_NO and insert into grid
-                                foreach (DataRow bomRow in bomParts.Rows)
-                                {
-                                    DataRow dr2 = dtgridview.NewRow();
-                                    dr2["PART_ID"] = bomRow["INPART_NO"].ToString();
-                                    dr2["PART_NAME"] = bomRow["INPART_NAME"].ToString();
-                                    dr2["HSN_CODE"] = txthsncode.Text;
-                                    dr2["UOM"] = txtuom.Text;
-                                    dr2["PRICE"] = txtprice.Text;
-                                    dr2["QTY"] = txtquantity.Text;
-                                    dr2["USAGE"] = bomRow["USAGE"].ToString(); // ✅ Add usage
-
-                                    // Calculations
-                                    decimal uomValue, priceValue, totalValue = 0;
-                                    bool _quantity = decimal.TryParse(txtquantity.Text, out uomValue);
-                                    bool _price = decimal.TryParse(txtprice.Text, out priceValue);
-
-                                    if (_quantity && _price)
-                                    {
-                                        totalValue = uomValue * priceValue;
-                                        dr2["ASS_VALUE"] = totalValue.ToString("0.00");
-                                    }
-
-                                    decimal sgstamnt = Convert.ToDecimal(((totalValue * Convert.ToDecimal(txtsgst.Text)) / 100).ToString("0.00"));
-                                    decimal cgstamnt = Convert.ToDecimal(((totalValue * Convert.ToDecimal(txtcgst.Text)) / 100).ToString("0.00"));
-                                    decimal igstamnt = Convert.ToDecimal(((totalValue * Convert.ToDecimal(txtigst.Text)) / 100).ToString("0.00"));
-
-                                    dr2["SGST_RATE"] = sgstamnt;
-                                    dr2["CGST_RATE"] = cgstamnt;
-                                    dr2["IGST_RATE"] = igstamnt;
-                                    dr2["ISSUE WEIGHT"] = 0;
-                                    dr2["SCRAP"] = 0;
-                                    dr2["PO_NO"] = po;
-                                    dr2["FG_NO"] = partNumber;
-                                    dr2["FG_PART_NAME"] = partName;
-                                    dr2["FG_USAGE"] = bomRow["FG_USAGE"].ToString();
-                                    dtgridview.Rows.Add(dr2);
-
-                                    // Update ViewState
-                                    ViewState["Data"] = dtgridview;
-
-                                    // Clear input fields
-
-                                }
-                            }
-                            lblDongeePartNo.SelectedIndex = 0;
-                            txthsncode.Text = "";
+                            hsnCode = rdr["CHAPTER_HEADING"].ToString();
+                        }
+                        else
+                        {
                             txtuom.Text = "";
-                            txtprice.Text = "";
-                            txtquantity.Text = "";
+ 
+                            txthsncode.Text = "";
+                        }
 
-                            // Rebind GridView
-                            BindGridView();
+                        // CLOSE READER BEFORE CALLING ANY OTHER QUERY
+                        rdr.Close();
 
-                            // Show Save button if GridView has rows
-                            if (Grid_View.Rows.Count > 0)
-                            {
-                                Save.Visible = true;
-                            }
-                            else
-                            {
-                                Save.Visible = false;
-                            }
+                        // 🔥 Now safely load TAX TYPE
+                        if (!string.IsNullOrEmpty(hsnCode))
+                        {
+                            //LoadTaxTypeByHSN(hsnCode);
                         }
                     }
                     catch (Exception ex)
                     {
-                        lbl_dcerror.Text = "Error: " + ex.Message;
-                        Utilities.LogErrors(ex);
-                        return;
+                        Console.WriteLine(ex.Message);
+                    }
+                    finally
+                    {
+                        con.Close();
                     }
                 }
             }
             else
             {
-                if (_return.Checked == false && nonreturn.Checked == false)
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Choose DC Type!";
-                    return;
-                }
-                if (dd_Customer.SelectedItem.Text.Trim() == "Select Customer")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Select Customer!";
-                    dd_Customer.Focus();
-                    return;
-                }
-                if (txttrans.Text == "")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Enter Transport!";
-                    txttrans.Focus();
-                    return;
-                }
-                if (txtveh.Text.Trim() == "")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Enter Vehicle Number!";
-                    txtveh.Focus();
-                    return;
-                }
-                if (dd_Department.SelectedItem.Text.Trim() == "Select Department")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Select Department!";
-                    dd_Department.Focus();
-                    return;
-                }
-                if (dd_Taxtype.SelectedItem.Text.Trim() == "Select Tax Type")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Select Tax Type!";
-                    dd_Taxtype.Focus();
-                    return;
-                }
-                if (ddlpartno.SelectedItem.Text.Trim() == "Select Part No/Name")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Select Part No/Name";
-                    ddlpartno.Focus();
-                    return;
-                }
-                if (txtquantity.Text == "")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Enter the Quantity!";
-                    txtquantity.Focus();
-                    return;
-                }
-                if (txtprice.Text == "")
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Enter the Price!";
-                    txtprice.Focus();
-                    return;
-                }
-
-                // Parse the requested quantity
-                double issueQty;
-                if (!double.TryParse(txtquantity.Text, out issueQty) || issueQty <= 0)
-                {
-                    lbl_dcerror.Visible = true;
-                    lbl_dcerror.Text = "Invalid Quantity!";
-                    txtquantity.Focus();
-                    return;
-                }
-
-                // Get part number from dropdown
-                string selectedValue = ddlpartno.SelectedItem.Text;
-                string[] parts = selectedValue.Split('|');
-                string partNumber = parts[0].Trim(); // Part No
-                string partName = parts.Length > 1 ? parts[1].Trim() : ""; // Part Name
-
-                DataTable dtgridview = ViewState["Data"] as DataTable;
-                if (dtgridview != null && dtgridview.Rows.Count > 0)
-                {
-                    foreach (DataRow row in dtgridview.Rows)
-                    {
-                        if (row["PART_ID"].ToString().Trim() == partNumber)
-                        {
-                            lbl_dcerror.Visible = true;
-                            lbl_dcerror.Text = "Part No '" + partNumber + "' is already added!";
-                            ddlpartno.Focus();
-                            return;
-                        }
-                    }
-                }
-
-
-
-                // Stock validation and deduction
-                using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
-                {
-                    try
-                    {
-                        con.Open();
-                        SqlTransaction transaction = con.BeginTransaction();
-
-                        // Fetch stock quantity from STOCK table
-                        string stockQuery = "SELECT ISNULL(QTY, 0) FROM STOCK WHERE PART_ID = @PartNo";
-                        SqlCommand stockCmd = new SqlCommand(stockQuery, con, transaction);
-                        stockCmd.Parameters.AddWithValue("@PartNo", partNumber);
-                        double stockQty = Convert.ToDouble(stockCmd.ExecuteScalar());
-
-                        // Fetch store transactions ordered by GR_DATE ASC (FIFO)
-                        string storeQuery = @"
-                SELECT GRN.GR_NO, GRN.GR_DATE, GRN.PART_NO, ST.QTY, ST.ID
-                FROM GOODS_RECEIPT_DETAILS GRN
-                JOIN STORE_TRANSACTION ST ON GRN.GR_NO = ST.GR_NO AND GRN.PART_NO = ST.PART_NO
-                WHERE GRN.PART_NO = @PartNo AND ST.QTY > 0
-                ORDER BY GRN.GR_DATE ASC";
-                        SqlCommand storeCmd = new SqlCommand(storeQuery, con, transaction);
-                        storeCmd.Parameters.AddWithValue("@PartNo", partNumber);
-                        DataTable dt = new DataTable();
-                        using (SqlDataAdapter da = new SqlDataAdapter(storeCmd))
-                        {
-                            da.Fill(dt);
-                        }
-
-                        // Calculate total quantity in STORE_TRANSACTION
-                        double storeQty = 0;
-                        foreach (DataRow row in dt.Rows)
-                        {
-                            storeQty += Convert.ToDouble(row["QTY"]);
-                        }
-
-                        // Determine available quantity: min(stockQty, storeQty)
-                        double availableQty = Math.Min(stockQty, storeQty);
-
-                        // Check if requested quantity is available
-                        if (issueQty > availableQty)
-                        {
-                            lbl_dcerror.Visible = true;
-                            lbl_dcerror.Text = "Invalid Quantity, Stock Not Available!";
-                            txtquantity.Focus();
-                            transaction.Rollback();
-                            return;
-                        }
-
-                        // Deduct from STORE_TRANSACTION in FIFO order
-
-
-                        // Proceed to add the row to the DataTable
-                  
-                        if (dtgridview != null)
-                        {
-                            DataRow dr2 = dtgridview.NewRow();
-                            dr2["PART_ID"] = partNumber;
-                            dr2["PART_NAME"] = partName;
-                            dr2["HSN_CODE"] = txthsncode.Text;
-                            dr2["UOM"] = txtuom.Text;
-                            dr2["PRICE"] = txtprice.Text;
-                            dr2["QTY"] = txtquantity.Text;
-
-                            decimal uomValue;
-                            decimal priceValue;
-                            bool _quantity = decimal.TryParse(txtquantity.Text, out uomValue);
-                            bool _price = decimal.TryParse(txtprice.Text, out priceValue);
-                            decimal totalValue = 0;
-                            if (_quantity && _price)
-                            {
-                                totalValue = uomValue * priceValue;
-                                dr2["ASS_VALUE"] = totalValue.ToString("0.00");
-                            }
-
-                            decimal sgstamnt = Convert.ToDecimal(((totalValue * Convert.ToDecimal(txtsgst.Text)) / 100).ToString("0.00"));
-                            decimal cgstamnt = Convert.ToDecimal(((totalValue * Convert.ToDecimal(txtcgst.Text)) / 100).ToString("0.00"));
-                            decimal igstamnt = Convert.ToDecimal(((totalValue * Convert.ToDecimal(txtigst.Text)) / 100).ToString("0.00"));
-                            dr2["SGST_RATE"] = sgstamnt;
-                            dr2["CGST_RATE"] = cgstamnt;
-                            dr2["IGST_RATE"] = igstamnt;
-                            dr2["ISSUE WEIGHT"] = 0;
-                            dr2["SCRAP"] = 0;
-
-                            // Add the new row to the DataTable
-                            dtgridview.Rows.Add(dr2);
-
-                            // Update ViewState
-                            ViewState["Data"] = dtgridview;
-
-                            // Clear input fields
-                            ddlpartno.SelectedIndex = 0;
-                            txthsncode.Text = "";
-                            txtuom.Text = "";
-                            txtprice.Text = "";
-                            txtquantity.Text = "";
-
-                            // Rebind GridView
-                            BindGridView();
-
-                            // Show Save button if GridView has rows
-                            if (Grid_View.Rows.Count > 0)
-                            {
-                                Save.Visible = true;
-                            }
-                            else
-                            {
-                                Save.Visible = false;
-                            }
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        lbl_dcerror.Text = "Error: " + ex.Message;
-                        Utilities.LogErrors(ex);
-                        return;
-                    }
-                }
+                txtuom.Text = "";
+                txthsncode.Text = "";
+                dd_Taxtype.Items.Clear();
+                dd_Taxtype.Items.Insert(0, new System.Web.UI.WebControls.ListItem("--Select--", ""));
             }
         }
+
+        //public void LoadTaxTypeByHSN(string hsnCode)
+        //{
+        //    try
+        //    {
+        //        SqlCommand cmd = new SqlCommand("SELECT ID, HSN_CODE,TAX_TYPE, sgst, cgst, igst FROM TAX_MASTER WHERE HSN_CODE = @HSN", con);
+
+
+        //        cmd.Parameters.AddWithValue("@HSN", hsnCode);
+
+        //        SqlDataAdapter da = new SqlDataAdapter(cmd);
+        //        DataTable dt = new DataTable();
+        //        da.Fill(dt);
+
+        //        // Clear old items
+        //        dd_Taxtype.Items.Clear();
+        //        dd_Taxtype.Items.Add(new System.Web.UI.WebControls.ListItem("Tax Type", "0"));
+
+        //        dd_Taxtype.DataSource = dt;
+        //        dd_Taxtype.DataTextField = "TAX_TYPE";
+        //        dd_Taxtype.DataValueField = "TAX_TYPE";
+        //        dd_Taxtype.DataBind();
+
+        //        if (dt.Rows.Count > 0)
+        //        {
+        //            // Auto-select first tax type
+        //            dd_Taxtype.SelectedValue = dt.Rows[0]["TAX_TYPE"].ToString();
+
+        //            // 🔥 DIRECTLY STORE SGST/CGST/IGST HERE itself
+        //            ViewState["sgst"] = dt.Rows[0]["sgst"].ToString();
+        //            ViewState["cgst"] = dt.Rows[0]["cgst"].ToString();
+        //            ViewState["igst"] = dt.Rows[0]["igst"].ToString();
+        //        }
+        //        //dd_Taxtype.Enabled = true;
+        //        // Read-only
+        //        if (dt.Rows.Count > 1)
+        //        {
+        //            // More than one tax type → user should select
+        //            //dd_Taxtype.Enabled = true;
+        //            string taxtype = dd_Taxtype.SelectedValue;
+        //            if (taxtype != "0")
+        //            {
+        //                string query = " SELECT [sgst],[cgst],[igst] FROM [TAX_MASTER] WHERE [TAX_TYPE] ='" + taxtype + "' ";
+        //                SqlDataReader rdr = Utilities.executeQuery(query);
+        //                if (rdr.Read())
+        //                {
+        //                    txtsgst.Text = rdr["sgst"].ToString();
+        //                    txtcgst.Text = rdr["cgst"].ToString();
+        //                    txtigst.Text = rdr["igst"].ToString();
+        //                }
+        //            }
+        //        }
+        //        else
+        //        {
+        //            // Only one tax type → lock dropdown
+        //            //dd_Taxtype.Enabled = false;
+        //            string taxtype = dd_Taxtype.SelectedValue;
+        //            if (taxtype != "0")
+        //            {
+        //                string query = " SELECT [sgst],[cgst],[igst] FROM [TAX_MASTER] WHERE [TAX_TYPE] ='" + taxtype + "' ";
+        //                SqlDataReader rdr = Utilities.executeQuery(query);
+        //                if (rdr.Read())
+        //                {
+        //                    txtsgst.Text = rdr["sgst"].ToString();
+        //                    txtcgst.Text = rdr["cgst"].ToString();
+        //                    txtigst.Text = rdr["igst"].ToString();
+        //                }
+        //            }
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Console.WriteLine(ex.Message);
+        //    }
+        //}
         private void BindGridView()
         {
             Grid_View.DataSource = ViewState["Data"] as DataTable;
@@ -1171,252 +639,227 @@ namespace IERP
         public decimal t_cgst;
         public decimal t_igst;
         public decimal totaltaxamount;
-
+        private string GetCurrentFinancialYear()
+        {
+            DateTime today = DateTime.Today;
+            int startYear = today.Month >= 4 ? today.Year : today.Year - 1;
+            int endYear = startYear + 1;
+            return (startYear % 100).ToString("D2") + (endYear % 100).ToString("D2");
+        }
         protected void Save_Click(object sender, EventArgs e)
         {
-            if (Grid_View.Rows.Count == 0)
+            if ((Grid_View.Rows.Count == 0))
             {
                 lbl_dcerror.Text = "No Data Available to Save!";
                 return;
             }
-            string selectedCustomer = dd_Customer.SelectedItem.Text;
-            string[] parts77 = selectedCustomer.Split(new string[] { "||" }, StringSplitOptions.None);
-            string compName77 = parts77.Length > 1 ? parts77[1].Trim() : string.Empty;
 
-            if (compName77.ToLower().Contains("dong-a india automotive private limited"))
+            string DC_No = "";
+            string DC_Type = string.Empty;
+            decimal cgstValue = 0;
+            decimal sgstValue = 0;
+            decimal igstValue = 0;
+            decimal totalamount = 0;
+            decimal totalnetamount = 0;
+
+            if (_return.Checked)
             {
-                string row_count = "";
-                string DC_No = "";
-                string DC_Type = string.Empty;
-                decimal cgstValue = 0;
-                decimal sgstValue = 0;
-                decimal igstValue = 0;
-                decimal totalamount = 0;
-                decimal totalnetamount = 0;
+                DC_Type = "RETURNABLE";
+            }
+            else if (nonreturn.Checked)
+            {
+                DC_Type = "NON-RETURNABLE";
+            }
 
-                // Determine DC Type
-                if (_return.Checked)
-                {
-                    DC_Type = "RETURNABLE";
-                }
-                else if (nonreturn.Checked)
-                {
-                    DC_Type = "NON-RETURNABLE";
-                }
+            string financialYear = GetCurrentFinancialYear(); // e.g., "2526"
+            DC_No = "DC" + financialYear + "00000001"; // Fallback
 
-                // Generate DC_NO
-                string qry = "SELECT COUNT(*) AS count FROM [DC_DETAILS]";
-                SqlDataReader rdrc = Utilities.executeQuery(qry);
-                if (rdrc.Read())
+            using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
+            {
+                con.Open();
+                SqlTransaction transaction = null;
+                try
                 {
-                    row_count = rdrc["count"].ToString();
-                }
-                rdrc.Close();
-                if (row_count == "0")
-                {
-                    DC_No = "2500000001"; // Starting number without "DC"
-                }
-                else
-                {
-                    string qry1 = "SELECT TOP 1 * FROM [DC_DETAILS] ORDER BY [DC_NO] DESC";
-                    SqlDataReader rdr1 = Utilities.executeQuery(qry1);
-                    if (rdr1.Read())
+                    transaction = con.BeginTransaction();
+
+                    // Generate DC_No
+                    string countQry = "SELECT COUNT(*) AS count FROM [DC_DETAILS]";
+                    using (SqlCommand countCmd = new SqlCommand(countQry, con, transaction))
                     {
-                        decimal DocNo = Convert.ToDecimal(rdr1["DC_NO"].ToString());
-                        DC_No = (DocNo + 1).ToString();
-                    }
-                    rdr1.Close();
-                }
-
-                // Use a single SQL connection with a transaction for all database operations
-                using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
-                {
-                    con.Open();
-                    SqlTransaction transaction = null;
-                    try
-                    {
-                        transaction = con.BeginTransaction();
-
-                        // Dictionary to track FG_NO and PO_NO combination with QTY and FG_USAGE
-                        Dictionary<string, (double Qty, double FgUsage)> fgNoPoNoData = new Dictionary<string, (double, double)>();
-
-                        // ******************* Manual - DC_Details Insertion ********************//
-                        foreach (GridViewRow row in Grid_View.Rows)
+                        string row_count_final = countCmd.ExecuteScalar().ToString();
+                        if (row_count_final == "0")
                         {
-                            string partID = row.Cells[1].Text;
-                            string partName = row.Cells[2].Text;
-                            string hsnCode = row.Cells[3].Text;
-                            string uom = row.Cells[4].Text;
-                            string price = row.Cells[5].Text;
-                            string quantity = row.Cells[6].Text;
-                            string usage = row.Cells[7].Text;
-                            decimal sgst = decimal.Parse(row.Cells[8].Text);
-                            decimal cgst = decimal.Parse(row.Cells[9].Text);
-                            decimal igst = decimal.Parse(row.Cells[10].Text);
-                            decimal assValue = decimal.Parse(row.Cells[11].Text);
-                            decimal issueWeight = decimal.Parse(row.Cells[12].Text);
-                            decimal scrap = decimal.Parse(row.Cells[13].Text);
-                            string poNo = row.Cells[14].Text;
-                            string fgNo = row.Cells[15].Text;
-                            string fgPartName = row.Cells[16].Text;
-                            string fgUsage = row.Cells[17].Text; // SUB-ASSEMBLY PART Usage
-                            decimal _netamount = sgst + cgst + igst + assValue;
-
-                            double issueQty;
-                            double usageValue;
-                            if (!double.TryParse(quantity, out issueQty) || issueQty <= 0 || !double.TryParse(usage, out usageValue) || usageValue <= 0)
+                            DC_No = "DC" + financialYear + "00000001";
+                        }
+                        else
+                        {
+                            string qry1 = "SELECT TOP 1 DC_NO FROM [DC_DETAILS] WHERE DC_NO LIKE @prefix + '%' ORDER BY DC_NO DESC";
+                            using (SqlCommand cmd = new SqlCommand(qry1, con, transaction))
                             {
-                                lbl_dcerror.Text = "Invalid Quantity or Usage for PART_NO: " + partID;
-                                transaction.Rollback();
-                                DataTable dataTable1 = ViewState["Data"] as DataTable;
-                                if (dataTable1 != null)
+                                string prefix = "DC" + financialYear;
+                                cmd.Parameters.AddWithValue("@prefix", prefix);
+                                using (SqlDataReader rdr1 = cmd.ExecuteReader())
                                 {
-                                    dataTable1.Rows.Clear();
-                                    ViewState["Data"] = dataTable1;
-                                }
-                                Grid_View.DataSource = dataTable1;
-                                Grid_View.DataBind();
-                                return;
-                            }
-
-                            // Calculate effective quantity for PART_NO (USAGE * QUANTITY)
-                            double effectiveQty = issueQty * usageValue;
-
-                            // Accumulate FG_NO and PO_NO data (use first row's QTY and FG_USAGE)
-                            if (!string.IsNullOrEmpty(fgNo) && !string.IsNullOrEmpty(poNo))
-                            {
-                                string fgPoKey = $"{fgNo}||{poNo}";
-                                double fgUsageValue;
-                                if (!double.TryParse(fgUsage, out fgUsageValue) || fgUsageValue <= 0)
-                                {
-                                    lbl_dcerror.Text = "Invalid FG_USAGE for FG_NO: " + fgNo;
-                                    transaction.Rollback();
-                                    DataTable dataTable1 = ViewState["Data"] as DataTable;
-                                    if (dataTable1 != null)
+                                    if (rdr1.Read())
                                     {
-                                        dataTable1.Rows.Clear();
-                                        ViewState["Data"] = dataTable1;
+                                        string lastDCNo = rdr1["DC_NO"].ToString();
+                                        string numberPart = lastDCNo.Substring(lastDCNo.Length - 8);
+                                        if (long.TryParse(numberPart, out long lastSeq))
+                                        {
+                                            long nextSeq = lastSeq + 1;
+                                            DC_No = prefix + nextSeq.ToString("D8");
+                                        }
+                                        else
+                                        {
+                                            DC_No = prefix + "00000001";
+                                        }
                                     }
-                                    Grid_View.DataSource = dataTable1;
-                                    Grid_View.DataBind();
-                                    return;
-                                }
-                                if (!fgNoPoNoData.ContainsKey(fgPoKey))
-                                {
-                                    fgNoPoNoData.Add(fgPoKey, (issueQty, fgUsageValue));
+                                    else
+                                    {
+                                        DC_No = prefix + "00000001";
+                                    }
                                 }
                             }
+                        }
+                    }
 
-                            // Fetch stock quantity from STOCK table for PART_NO
-                            string stockQuery = "SELECT ISNULL(QTY, 0) FROM STOCK WHERE PART_ID = @PartNo";
-                            SqlCommand stockCmd = new SqlCommand(stockQuery, con, transaction);
+                    // Process each row in GridView
+                    foreach (GridViewRow row in Grid_View.Rows)
+                    {
+                        string partID = row.Cells[1].Text;
+                        string partName = HttpUtility.HtmlDecode(row.Cells[2].Text);
+                        string hsnCode = row.Cells[3].Text;
+                        string uom = row.Cells[4].Text;
+                        string price = row.Cells[5].Text;
+                        string quantity = row.Cells[6].Text;
+                        decimal sgst = GetDecimal(row.Cells[7].Text);
+                        decimal cgst = GetDecimal(row.Cells[8].Text);
+                        decimal igst = GetDecimal(row.Cells[9].Text);
+                        decimal assValue = GetDecimal(row.Cells[10].Text);
+                        decimal issueWeight = GetDecimal(row.Cells[11].Text);
+                        decimal scrap = GetDecimal(row.Cells[12].Text);
+                        decimal _netamount = sgst + cgst + igst + assValue;
+
+                        if (!double.TryParse(quantity, out double issueQty) || issueQty <= 0)
+                        {
+                            lbl_dcerror.Visible = true;
+                            lbl_dcerror.Text = "Invalid Quantity for PART_NO: " + partID;
+                            transaction.Rollback();
+                            Grid_View.DataSource = null;
+                            Grid_View.DataBind();
+                            return;
+                        }
+
+                        // === FIXED: Pass transaction here ===
+                        string partType = "";
+                        string partQuery = "SELECT type FROM PART_MASTER WHERE PART_NO = @PART_NO";
+                        using (SqlCommand cmdPart = new SqlCommand(partQuery, con, transaction))
+                        {
+                            cmdPart.Parameters.AddWithValue("@PART_NO", partID);
+                            object result = cmdPart.ExecuteScalar();
+                            partType = result != null ? result.ToString().Trim() : string.Empty;
+                        }
+
+                        // Get current stock
+                        string stockQuery = "SELECT ISNULL(QTY, 0) FROM STOCK WHERE PART_ID = @PartNo";
+                        using (SqlCommand stockCmd = new SqlCommand(stockQuery, con, transaction))
+                        {
                             stockCmd.Parameters.AddWithValue("@PartNo", partID);
                             double stockQty = Convert.ToDouble(stockCmd.ExecuteScalar());
 
-                            // Fetch store transactions ordered by GR_DATE ASC (FIFO) for PART_NO
-                            string storeQuery = @"
-                        SELECT GRN.GR_NO, GRN.GR_DATE, GRN.PART_NO, ST.QTY, ST.ID
-                        FROM GOODS_RECEIPT_DETAILS GRN
-                        JOIN STORE_TRANSACTION ST ON GRN.GR_NO = ST.GR_NO AND GRN.PART_NO = ST.PART_NO
-                        WHERE GRN.PART_NO = @PartNo AND ST.QTY > 0
-                        ORDER BY GRN.GR_DATE ASC";
-                            SqlCommand storeCmd = new SqlCommand(storeQuery, con, transaction);
-                            storeCmd.Parameters.AddWithValue("@PartNo", partID);
+                            double availableQty = 0;
                             DataTable dt = new DataTable();
-                            using (SqlDataAdapter da = new SqlDataAdapter(storeCmd))
-                            {
-                                da.Fill(dt);
-                            }
-
-                            if (dt.Rows.Count == 0)
-                            {
-                                lbl_dcerror.Visible = true;
-                                lbl_dcerror.Text = "Subpart " + partID + " not found in store or insufficient stock.";
-                                transaction.Rollback();
-                                DataTable dataTable1 = ViewState["Data"] as DataTable;
-                                if (dataTable1 != null)
-                                {
-                                    dataTable1.Rows.Clear();
-                                    ViewState["Data"] = dataTable1;
-                                }
-                                Grid_View.DataSource = dataTable1;
-                                Grid_View.DataBind();
-                                return;
-                            }
-
-                            // Calculate total quantity in STORE_TRANSACTION
-                            double storeQty = 0;
-                            foreach (DataRow dr in dt.Rows)
-                            {
-                                storeQty += Convert.ToDouble(dr["QTY"]);
-                            }
-
-                            // Determine available quantity: min(stockQty, storeQty)
-                            double availableQty = Math.Min(stockQty, storeQty);
-
-                            // Check if effective quantity (USAGE * QUANTITY) is available
-                            if (effectiveQty > availableQty)
-                            {
-                                lbl_dcerror.Visible = true;
-                                lbl_dcerror.Text = "Insufficient Stock for PART_NO: " + partID + ". Required: " + effectiveQty + ", Available: " + availableQty;
-                                transaction.Rollback();
-                                DataTable dataTable1 = ViewState["Data"] as DataTable;
-                                if (dataTable1 != null)
-                                {
-                                    dataTable1.Rows.Clear();
-                                    ViewState["Data"] = dataTable1;
-                                }
-                                Grid_View.DataSource = dataTable1;
-                                Grid_View.DataBind();
-                                return;
-                            }
-
-                            // Track GR_NO and deducted quantities for PART_NO
                             List<string> grNos = new List<string>();
-                            List<double> deductedQuantities = new List<double>();
-                            double remaining = effectiveQty;
                             double totalDeducted = 0;
 
-                            // Deduct from STORE_TRANSACTION in FIFO order for PART_NO
-                            foreach (DataRow dr in dt.Rows)
+                            bool isFGorSubFG = (partType == "FINISHED GOODS" || partType == "SUB-FG");
+
+                            if (isFGorSubFG)
                             {
-                                if (remaining <= 0) break;
-                                double thisQty = Convert.ToDouble(dr["QTY"]);
-                                double deductThis = Math.Min(thisQty, remaining);
+                                // Only STOCK table for FG & Sub-FG
+                                availableQty = stockQty;
+                                totalDeducted = issueQty;
+                            }
+                            else
+                            {
+                                // Full FIFO logic for other parts
+                                string storeQuery = @"
+                            SELECT GRN.GR_NO, GRN.GR_DATE, GRN.PART_NO, ST.QTY, ST.ID
+                            FROM GOODS_RECEIPT_DETAILS GRN
+                            JOIN STORE_TRANSACTION ST ON GRN.GR_NO = ST.GR_NO AND GRN.PART_NO = ST.PART_NO
+                            WHERE GRN.PART_NO = @PartNo AND ST.QTY > 0
+                            ORDER BY GRN.GR_DATE ASC";
 
-                                // Update STORE_TRANSACTION
-                                string updateStoreQuery = "UPDATE STORE_TRANSACTION SET QTY = QTY - @Deduct WHERE ID = @ID";
-                                SqlCommand updateStoreCmd = new SqlCommand(updateStoreQuery, con, transaction);
-                                updateStoreCmd.Parameters.AddWithValue("@Deduct", deductThis);
-                                updateStoreCmd.Parameters.AddWithValue("@ID", dr["ID"]);
-                                updateStoreCmd.ExecuteNonQuery();
+                                using (SqlCommand storeCmd = new SqlCommand(storeQuery, con, transaction))
+                                {
+                                    storeCmd.Parameters.AddWithValue("@PartNo", partID);
+                                    using (SqlDataAdapter da = new SqlDataAdapter(storeCmd))
+                                    {
+                                        da.Fill(dt);
+                                    }
+                                }
 
-                                // Store GR_NO and deducted quantity
-                                grNos.Add(dr["GR_NO"].ToString());
-                                deductedQuantities.Add(deductThis);
-                                remaining -= deductThis;
-                                totalDeducted += deductThis;
+                                double storeQty = 0;
+                                foreach (DataRow dr in dt.Rows)
+                                {
+                                    storeQty += Convert.ToDouble(dr["QTY"]);
+                                }
+
+                                availableQty = Math.Min(stockQty, storeQty);
+
+                                double remaining = issueQty;
+                                foreach (DataRow dr in dt.Rows)
+                                {
+                                    if (remaining <= 0) break;
+
+                                    double thisQty = Convert.ToDouble(dr["QTY"]);
+                                    double deductThis = Math.Min(thisQty, remaining);
+
+                                    string updateStoreQuery = "UPDATE STORE_TRANSACTION SET QTY = QTY - @Deduct WHERE ID = @ID";
+                                    using (SqlCommand updateStoreCmd = new SqlCommand(updateStoreQuery, con, transaction))
+                                    {
+                                        updateStoreCmd.Parameters.AddWithValue("@Deduct", deductThis);
+                                        updateStoreCmd.Parameters.AddWithValue("@ID", dr["ID"]);
+                                        updateStoreCmd.ExecuteNonQuery();
+                                    }
+
+                                    grNos.Add(dr["GR_NO"].ToString());
+                                    remaining -= deductThis;
+                                    totalDeducted += deductThis;
+                                }
                             }
 
-                            // Update STOCK table for PART_NO
+                            // Availability check
+                            if (issueQty > availableQty)
+                            {
+                                lbl_dcerror.Text = "Insufficient Stock for PART_NO: " + partID;
+                                transaction.Rollback();
+                                //Grid_View.DataSource = null;
+                                //Grid_View.DataBind();
+                                return;
+                            }
+
+                            // Deduct from STOCK table
                             if (totalDeducted > 0)
                             {
                                 string updateStockQuery = "UPDATE STOCK SET QTY = QTY - @Deduct WHERE PART_ID = @PartNo";
-                                SqlCommand updateStockCmd = new SqlCommand(updateStockQuery, con, transaction);
-                                updateStockCmd.Parameters.AddWithValue("@Deduct", totalDeducted);
-                                updateStockCmd.Parameters.AddWithValue("@PartNo", partID);
-                                updateStockCmd.ExecuteNonQuery();
+                                using (SqlCommand updateStockCmd = new SqlCommand(updateStockQuery, con, transaction))
+                                {
+                                    updateStockCmd.Parameters.AddWithValue("@Deduct", totalDeducted);
+                                    updateStockCmd.Parameters.AddWithValue("@PartNo", partID);
+                                    updateStockCmd.ExecuteNonQuery();
+                                }
 
-
+                                // STOCK_LEDGER update (unchanged)
                                 if (!string.IsNullOrEmpty(partID))
                                 {
                                     DateTime currentDate = DateTime.Today;
 
-                                    // Check if STOCK_LEDGER record exists for the child part on the current date
                                     string checkLedgerQuery = @"
-                                        SELECT COUNT(*)
-                                        FROM STOCK_LEDGER
-                                        WHERE PART_NO = @PartNo AND CAST([TIMESTAMP] AS DATE) = @CurrentDate";
+                                SELECT COUNT(*)
+                                FROM STOCK_LEDGER
+                                WHERE PART_NO = @PartNo AND CAST([TIMESTAMP] AS DATE) = @CurrentDate";
+
                                     bool ledgerRecordExists = false;
                                     using (SqlCommand checkLedgerCmd = new SqlCommand(checkLedgerQuery, con, transaction))
                                     {
@@ -1425,17 +868,19 @@ namespace IERP
                                         ledgerRecordExists = (int)checkLedgerCmd.ExecuteScalar() > 0;
                                     }
 
-                                    // Get previous day's SUM(CLOSING_QTY) and SUM(CLOSING_VALUE) as OPENING_STOCK_QTY and OPENING_STOCK_VALUE
                                     decimal openingStockQty = 0;
                                     decimal openingStockValue = 0;
                                     string previousDayQuery = @"
-                                        SELECT ISNULL(SUM(CLOSING_QTY), 0), ISNULL(SUM(CLOSING_VALUE), 0)
-                                        FROM STOCK_LEDGER
-                                        WHERE PART_NO = @PartNo AND CAST([TIMESTAMP] AS DATE) = @PreviousDay";
+                                SELECT TOP 1 ISNULL(SUM(CLOSING_QTY), 0), ISNULL(SUM(CLOSING_VALUE), 0)
+                                FROM STOCK_LEDGER
+                                WHERE PART_NO = @PartNo AND CAST([TIMESTAMP] AS DATE) < @CurrentDate
+                                GROUP BY CAST([TIMESTAMP] AS DATE)
+                                ORDER BY CAST([TIMESTAMP] AS DATE) DESC";
+
                                     using (SqlCommand previousDayCmd = new SqlCommand(previousDayQuery, con, transaction))
                                     {
                                         previousDayCmd.Parameters.AddWithValue("@PartNo", partID);
-                                        previousDayCmd.Parameters.AddWithValue("@PreviousDay", currentDate.AddDays(-1));
+                                        previousDayCmd.Parameters.AddWithValue("@CurrentDate", currentDate);
                                         using (SqlDataReader reader = previousDayCmd.ExecuteReader())
                                         {
                                             if (reader.Read())
@@ -1448,13 +893,13 @@ namespace IERP
 
                                     if (ledgerRecordExists)
                                     {
-                                        // Update existing STOCK_LEDGER record
                                         string updateLedgerQuery = @"
-                                            UPDATE STOCK_LEDGER
-                                            SET ISSUED_QTY = ISNULL(ISSUED_QTY, 0) + @IssuedQty,
-                                                [TIMESTAMP] = @Now,
-                                                USER_STAMP = @User
-                                            WHERE PART_NO = @PartNo AND CAST([TIMESTAMP] AS DATE) = @CurrentDate";
+                                    UPDATE STOCK_LEDGER
+                                    SET ISSUED_QTY = ISNULL(ISSUED_QTY, 0) + @IssuedQty,
+                                        [TIMESTAMP] = @Now,
+                                        USER_STAMP = @User
+                                    WHERE PART_NO = @PartNo AND CAST([TIMESTAMP] AS DATE) = @CurrentDate";
+
                                         using (SqlCommand updateLedgerCmd = new SqlCommand(updateLedgerQuery, con, transaction))
                                         {
                                             updateLedgerCmd.Parameters.AddWithValue("@IssuedQty", (decimal)totalDeducted);
@@ -1467,14 +912,14 @@ namespace IERP
                                     }
                                     else
                                     {
-                                        // Insert new STOCK_LEDGER record
                                         string insertLedgerQuery = @"
-                                            INSERT INTO STOCK_LEDGER
-                                            (PART_NO, OPENING_STOCK_QTY, OPENING_STOCK_VALUE, RECEIPT_QTY, RECEIPT_VALUE,
-                                             ISSUED_QTY, RETURN_QTY, RETURN_VALUE, [TIMESTAMP], USER_STAMP)
-                                            VALUES
-                                            (@PartNo, @OpeningStockQty, @OpeningStockValue, 0, 0,
-                                             @IssuedQty, 0, 0, @Now, @User)";
+                                    INSERT INTO STOCK_LEDGER
+                                    (PART_NO, OPENING_STOCK_QTY, OPENING_STOCK_VALUE, RECEIPT_QTY, RECEIPT_VALUE,
+                                     ISSUED_QTY, RETURN_QTY, RETURN_VALUE, [TIMESTAMP], USER_STAMP)
+                                    VALUES
+                                    (@PartNo, @OpeningStockQty, @OpeningStockValue, 0, 0,
+                                     @IssuedQty, 0, 0, @Now, @User)";
+
                                         using (SqlCommand insertLedgerCmd = new SqlCommand(insertLedgerQuery, con, transaction))
                                         {
                                             insertLedgerCmd.Parameters.AddWithValue("@PartNo", partID);
@@ -1487,15 +932,7 @@ namespace IERP
                                         }
                                     }
                                 }
-
                             }
-
-                           
-
-
-
-
-
 
                             // Insert into DC_DETAILS
                             string selectedDate1 = txtdate.Text;
@@ -1503,201 +940,77 @@ namespace IERP
                             string formattedDate1 = parsedDate1.ToString("yyyy-MM-dd");
 
                             string grNo = string.Join(",", grNos);
-                            string dcdetails = @"INSERT INTO [DC_DETAILS]
-                        ([DC_NO], [DC_DATE], [CHALLAN_DATE], [PART_NO], [PART_NAME], [UOM], [RATE], [QTY], [HSN_CODE],
-                         [ASS_VALUE], [SGST_RATE], [CGST_RATE], [IGST_RATE], [TOTAL_AMT], [NET_AMT], [DELIVERED_QTY],
-                         [BAL_QTY], [STATUS], [USERSTAMP], [TIMESTAMP], [CREATEDBY], [ISSUE_WT], [SCRAP], 
-                         [USAGE], [FG_NO], [PONO], [FG_PART_NAME], [USAGE_BAL_QTY],SUB_ASSEMBLY_USAGE)
-                        VALUES
-                        (@DC_NO, @DC_DATE, @CHALLAN_DATE, @PART_NO, @PART_NAME, @UOM, @RATE, @QTY, @HSN_CODE,
-                         @ASS_VALUE, @SGST_RATE, @CGST_RATE, @IGST_RATE, @TOTAL_AMT, @NET_AMT, @DELIVERED_QTY,
-                         @BAL_QTY, @STATUS, @USERSTAMP, @TIMESTAMP, @CREATEDBY, @ISSUE_WT, @SCRAP, 
-                         @USAGE, @FG_NO, @PONO, @FG_PART_NAME, @USAGE_BAL_QTY,@SUB_ASSEMBLY_USAGE)";
-                            SqlCommand dcDetailsCmd = new SqlCommand(dcdetails, con, transaction);
-                            dcDetailsCmd.Parameters.AddWithValue("@DC_NO", DC_No);
-                            dcDetailsCmd.Parameters.AddWithValue("@DC_DATE", DateTime.Now);
-                            dcDetailsCmd.Parameters.AddWithValue("@CHALLAN_DATE", formattedDate1);
-                            dcDetailsCmd.Parameters.AddWithValue("@PART_NO", partID);
-                            dcDetailsCmd.Parameters.AddWithValue("@PART_NAME", partName);
-                            dcDetailsCmd.Parameters.AddWithValue("@UOM", uom);
-                            dcDetailsCmd.Parameters.AddWithValue("@RATE", price);
-                            dcDetailsCmd.Parameters.AddWithValue("@QTY", quantity);
-                            dcDetailsCmd.Parameters.AddWithValue("@HSN_CODE", hsnCode);
-                            dcDetailsCmd.Parameters.AddWithValue("@ASS_VALUE", assValue);
-                            dcDetailsCmd.Parameters.AddWithValue("@SGST_RATE", sgst);
-                            dcDetailsCmd.Parameters.AddWithValue("@CGST_RATE", cgst);
-                            dcDetailsCmd.Parameters.AddWithValue("@IGST_RATE", igst);
-                            dcDetailsCmd.Parameters.AddWithValue("@TOTAL_AMT", assValue);
-                            dcDetailsCmd.Parameters.AddWithValue("@NET_AMT", _netamount);
-                            dcDetailsCmd.Parameters.AddWithValue("@DELIVERED_QTY", effectiveQty);
-                            dcDetailsCmd.Parameters.AddWithValue("@BAL_QTY", quantity);
-                            dcDetailsCmd.Parameters.AddWithValue("@USAGE_BAL_QTY", effectiveQty);
-                            dcDetailsCmd.Parameters.AddWithValue("@STATUS", "MDC");
-                            dcDetailsCmd.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
-                            dcDetailsCmd.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
-                            dcDetailsCmd.Parameters.AddWithValue("@CREATEDBY", lbusername.Text);
-                            dcDetailsCmd.Parameters.AddWithValue("@ISSUE_WT", issueWeight);
-                            dcDetailsCmd.Parameters.AddWithValue("@SCRAP", scrap);
-                            //dcDetailsCmd.Parameters.AddWithValue("@GR_NO", grNo);
-                            dcDetailsCmd.Parameters.AddWithValue("@USAGE", usageValue);
-                            dcDetailsCmd.Parameters.AddWithValue("@FG_NO", fgNo);
-                            dcDetailsCmd.Parameters.AddWithValue("@PONO", poNo);
-                            dcDetailsCmd.Parameters.AddWithValue("@FG_PART_NAME", fgPartName);
-                            dcDetailsCmd.Parameters.AddWithValue("@SUB_ASSEMBLY_USAGE", fgUsage);
-                            dcDetailsCmd.ExecuteNonQuery();
+
+                            string dcdetails = "INSERT INTO [DC_DETAILS] ([DC_NO],[DC_DATE],[CHALLAN_DATE],[PART_NO],[PART_NAME],[UOM],[RATE],[QTY],[HSN_CODE],[ASS_VALUE],[SGST_RATE],[CGST_RATE],[IGST_RATE],[TOTAL_AMT],[NET_AMT],[DELIVERED_QTY],[BAL_QTY],[STATUS],[USERSTAMP],[TIMESTAMP],[CREATEDBY],[ISSUE_WT],[SCRAP],[GR_NO]) " +
+                                "VALUES (@DC_NO, @DC_DATE, @CHALLAN_DATE, @PART_NO, @PART_NAME, @UOM, @RATE, @QTY, @HSN_CODE, @ASS_VALUE, @SGST_RATE, @CGST_RATE, @IGST_RATE, @TOTAL_AMT, @NET_AMT, @DELIVERED_QTY, @BAL_QTY, @STATUS, @USERSTAMP, @TIMESTAMP, @CREATEDBY, @ISSUE_WT, @SCRAP, @GR_NO)";
+
+                            using (SqlCommand dcDetailsCmd = new SqlCommand(dcdetails, con, transaction))
+                            {
+                                dcDetailsCmd.Parameters.AddWithValue("@DC_NO", DC_No);
+                                dcDetailsCmd.Parameters.AddWithValue("@DC_DATE", DateTime.Now);
+                                dcDetailsCmd.Parameters.AddWithValue("@CHALLAN_DATE", formattedDate1);
+                                dcDetailsCmd.Parameters.AddWithValue("@PART_NO", partID);
+                                dcDetailsCmd.Parameters.AddWithValue("@PART_NAME", partName);
+                                dcDetailsCmd.Parameters.AddWithValue("@UOM", uom);
+                                dcDetailsCmd.Parameters.AddWithValue("@RATE", price);
+                                dcDetailsCmd.Parameters.AddWithValue("@QTY", quantity);
+                                dcDetailsCmd.Parameters.AddWithValue("@HSN_CODE", hsnCode);
+                                dcDetailsCmd.Parameters.AddWithValue("@ASS_VALUE", assValue);
+                                dcDetailsCmd.Parameters.AddWithValue("@SGST_RATE", sgst);
+                                dcDetailsCmd.Parameters.AddWithValue("@CGST_RATE", cgst);
+                                dcDetailsCmd.Parameters.AddWithValue("@IGST_RATE", igst);
+                                dcDetailsCmd.Parameters.AddWithValue("@TOTAL_AMT", assValue);
+                                dcDetailsCmd.Parameters.AddWithValue("@NET_AMT", _netamount);
+                                dcDetailsCmd.Parameters.AddWithValue("@DELIVERED_QTY", quantity);
+                                dcDetailsCmd.Parameters.AddWithValue("@BAL_QTY", quantity);
+                                dcDetailsCmd.Parameters.AddWithValue("@STATUS", "DC");
+                                dcDetailsCmd.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
+                                dcDetailsCmd.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
+                                dcDetailsCmd.Parameters.AddWithValue("@CREATEDBY", lbusername.Text);
+                                dcDetailsCmd.Parameters.AddWithValue("@ISSUE_WT", issueWeight);
+                                dcDetailsCmd.Parameters.AddWithValue("@SCRAP", scrap);
+                                dcDetailsCmd.Parameters.AddWithValue("@GR_NO", grNo);
+                                dcDetailsCmd.ExecuteNonQuery();
+                            }
                         }
+                    }
 
-                        // Deduct stock for each unique FG_NO and PO_NO combination
-                        //foreach (var fgPoEntry in fgNoPoNoData)
-                        //{
-                        //    string[] keys = fgPoEntry.Key.Split(new string[] { "||" }, StringSplitOptions.None);
-                        //    string fgNo = keys[0];
-                        //    string poNo = keys[1];
-                        //    double qty = fgPoEntry.Value.Qty;
-                        //    double fgUsageValue = fgPoEntry.Value.FgUsage;
-                        //    double fgEffectiveQty = qty * fgUsageValue; // Use QTY * FG_USAGE
+                    // Insert DC Header (unchanged)
+                    string selectedValue = dd_Customer.SelectedItem.Text;
+                    string[] parts = selectedValue.Split(new string[] { "||" }, StringSplitOptions.None);
+                    string compid = parts[0].Trim();
 
-                        //    // Fetch stock quantity from STOCK table for FG_NO
-                        //    string fgStockQuery = "SELECT ISNULL(QTY, 0) FROM STOCK WHERE PART_ID = @FgNo";
-                        //    SqlCommand fgStockCmd = new SqlCommand(fgStockQuery, con, transaction);
-                        //    fgStockCmd.Parameters.AddWithValue("@FgNo", fgNo);
-                        //    double fgStockQty = Convert.ToDouble(fgStockCmd.ExecuteScalar());
+                    string selecteddepartment = dd_Department.SelectedItem.Text;
+                    string[] department = selecteddepartment.Split(new string[] { "||" }, StringSplitOptions.None);
+                    string departmentname = department[0].Trim();
+                    string divisionname = department.Length > 1 ? department[1].Trim() : string.Empty;
 
-                        //    // Fetch store transactions for FG_NO
-                        //    string fgStoreQuery = @"
-                        //SELECT GRN.GR_NO, GRN.GR_DATE, GRN.PART_NO, ST.QTY, ST.ID
-                        //FROM GOODS_RECEIPT_DETAILS GRN
-                        //JOIN STORE_TRANSACTION ST ON GRN.GR_NO = ST.GR_NO AND GRN.PART_NO = ST.PART_NO
-                        //WHERE GRN.PART_NO = @FgNo AND ST.QTY > 0
-                        //ORDER BY GRN.GR_DATE ASC";
-                        //    SqlCommand fgStoreCmd = new SqlCommand(fgStoreQuery, con, transaction);
-                        //    fgStoreCmd.Parameters.AddWithValue("@FgNo", fgNo);
-                        //    DataTable fgDt = new DataTable();
-                        //    using (SqlDataAdapter da = new SqlDataAdapter(fgStoreCmd))
-                        //    {
-                        //        da.Fill(fgDt);
-                        //    }
-
-                        //    if (fgDt.Rows.Count == 0)
-                        //    {
-                        //        lbl_dcerror.Visible = true;
-                        //        lbl_dcerror.Text = "Subassembly part " + fgNo + " not found in store or insufficient stock.";
-                        //        transaction.Rollback();
-                        //        DataTable dataTable1 = ViewState["Data"] as DataTable;
-                        //        if (dataTable1 != null)
-                        //        {
-                        //            dataTable1.Rows.Clear();
-                        //            ViewState["Data"] = dataTable1;
-                        //        }
-                        //        Grid_View.DataSource = dataTable1;
-                        //        Grid_View.DataBind();
-                        //        return;
-                        //    }
-
-                        //    // Calculate total quantity in STORE_TRANSACTION for FG_NO
-                        //    double fgStoreQty = 0;
-                        //    foreach (DataRow dr in fgDt.Rows)
-                        //    {
-                        //        fgStoreQty += Convert.ToDouble(dr["QTY"]);
-                        //    }
-
-                        //    // Determine available quantity: min(fgStockQty, fgStoreQty)
-                        //    double fgAvailableQty = Math.Min(fgStockQty, fgStoreQty);
-
-                        //    // Check if effective quantity for FG_NO is available
-                        //    if (fgEffectiveQty > fgAvailableQty)
-                        //    {
-                        //        lbl_dcerror.Visible = true;
-                        //        lbl_dcerror.Text = "Insufficient Stock for Sub-Assembly_NO: " + fgNo + ". Required: " + fgEffectiveQty + ", Available: " + fgAvailableQty;
-                        //        transaction.Rollback();
-                        //        DataTable dataTable1 = ViewState["Data"] as DataTable;
-                        //        if (dataTable1 != null)
-                        //        {
-                        //            dataTable1.Rows.Clear();
-                        //            ViewState["Data"] = dataTable1;
-                        //        }
-                        //        Grid_View.DataSource = dataTable1;
-                        //        Grid_View.DataBind();
-                        //        return;
-                        //    }
-
-                        //    // Deduct from STORE_TRANSACTION in FIFO order for FG_NO
-                        //    List<string> fgGrNos = new List<string>();
-                        //    List<double> fgDeductedQuantities = new List<double>();
-                        //    double fgRemaining = fgEffectiveQty;
-                        //    double fgTotalDeducted = 0;
-
-                        //    foreach (DataRow dr in fgDt.Rows)
-                        //    {
-                        //        if (fgRemaining <= 0) break;
-                        //        double thisQty = Convert.ToDouble(dr["QTY"]);
-                        //        double deductThis = Math.Min(thisQty, fgRemaining);
-
-                        //        // Update STORE_TRANSACTION
-                        //        string updateStoreQuery = "UPDATE STORE_TRANSACTION SET QTY = QTY - @Deduct WHERE ID = @ID";
-                        //        SqlCommand updateStoreCmd = new SqlCommand(updateStoreQuery, con, transaction);
-                        //        updateStoreCmd.Parameters.AddWithValue("@Deduct", deductThis);
-                        //        updateStoreCmd.Parameters.AddWithValue("@ID", dr["ID"]);
-                        //        updateStoreCmd.ExecuteNonQuery();
-
-                        //        // Store GR_NO and deducted quantity
-                        //        fgGrNos.Add(dr["GR_NO"].ToString());
-                        //        fgDeductedQuantities.Add(deductThis);
-                        //        fgRemaining -= deductThis;
-                        //        fgTotalDeducted += deductThis;
-                        //    }
-
-                        //    // Update STOCK table for FG_NO
-                        //    if (fgTotalDeducted > 0)
-                        //    {
-                        //        string updateStockQuery = "UPDATE STOCK SET QTY = QTY - @Deduct WHERE PART_ID = @FgNo";
-                        //        SqlCommand updateStockCmd = new SqlCommand(updateStockQuery, con, transaction);
-                        //        updateStockCmd.Parameters.AddWithValue("@Deduct", fgTotalDeducted);
-                        //        updateStockCmd.Parameters.AddWithValue("@FgNo", fgNo);
-                        //        updateStockCmd.ExecuteNonQuery();
-                        //    }
-                        //}
-
-                        // Rest of the code (DC insertion, tax calculation, etc.) remains unchanged
-                        string selectedValue = dd_Customer.SelectedItem.Text;
-                        string[] parts = selectedValue.Split(new string[] { "||" }, StringSplitOptions.None);
-                        string compid = parts[0].Trim();
-                        string compname = parts.Length > 1 ? parts[1].Trim() : string.Empty;
-
-                        string selecteddepartment = dd_Department.SelectedItem.Text;
-                        string[] department = selecteddepartment.Split(new string[] { "||" }, StringSplitOptions.None);
-                        string departmentname = department[0].Trim();
-                        string divisionname = department.Length > 1 ? department[1].Trim() : string.Empty;
-
-                        string assvalue = "SELECT SUM([CGST_RATE]) AS Cgstvalue, SUM([SGST_RATE]) AS Sgstvalue, SUM([IGST_RATE]) AS Igstvalue, SUM([TOTAL_AMT]) AS TotalAmount, SUM([NET_AMT]) AS netamt FROM [DC_DETAILS] WHERE [DC_NO] = @DC_NO";
-                        SqlCommand assValueCmd = new SqlCommand(assvalue, con, transaction);
+                    string assvalue = "SELECT SUM([CGST_RATE]) AS Cgstvalue, SUM([SGST_RATE]) AS Sgstvalue, SUM([IGST_RATE]) AS Igstvalue, SUM([TOTAL_AMT]) AS TotalAmount, SUM([NET_AMT]) AS netamt FROM [DC_DETAILS] WHERE [DC_NO] = @DC_NO";
+                    using (SqlCommand assValueCmd = new SqlCommand(assvalue, con, transaction))
+                    {
                         assValueCmd.Parameters.AddWithValue("@DC_NO", DC_No);
-                        SqlDataReader rdr = assValueCmd.ExecuteReader();
-                        if (rdr.Read())
+                        using (SqlDataReader rdr = assValueCmd.ExecuteReader())
                         {
-                            cgstValue = rdr["Cgstvalue"] != DBNull.Value ? Convert.ToDecimal(rdr["Cgstvalue"]) : 0;
-                            sgstValue = rdr["Sgstvalue"] != DBNull.Value ? Convert.ToDecimal(rdr["Sgstvalue"]) : 0;
-                            igstValue = rdr["Igstvalue"] != DBNull.Value ? Convert.ToDecimal(rdr["Igstvalue"]) : 0;
-                            totalamount = rdr["TotalAmount"] != DBNull.Value ? Convert.ToDecimal(rdr["TotalAmount"]) : 0;
-                            totalnetamount = rdr["netamt"] != DBNull.Value ? Convert.ToDecimal(rdr["netamt"]) : 0;
+                            if (rdr.Read())
+                            {
+                                cgstValue = rdr["Cgstvalue"] != DBNull.Value ? Convert.ToDecimal(rdr["Cgstvalue"]) : 0;
+                                sgstValue = rdr["Sgstvalue"] != DBNull.Value ? Convert.ToDecimal(rdr["Sgstvalue"]) : 0;
+                                igstValue = rdr["Igstvalue"] != DBNull.Value ? Convert.ToDecimal(rdr["Igstvalue"]) : 0;
+                                totalamount = rdr["TotalAmount"] != DBNull.Value ? Convert.ToDecimal(rdr["TotalAmount"]) : 0;
+                                totalnetamount = rdr["netamt"] != DBNull.Value ? Convert.ToDecimal(rdr["netamt"]) : 0;
+                            }
                         }
-                        rdr.Close();
+                    }
 
-                        string selectedDate = txtdate.Text;
-                        DateTime parsedDate = DateTime.Parse(selectedDate);
-                        string formattedDate = parsedDate.ToString("yyyy-MM-dd");
+                    string selectedDate = txtdate.Text;
+                    DateTime parsedDate = DateTime.Parse(selectedDate);
+                    string formattedDate = parsedDate.ToString("yyyy-MM-dd");
 
-                        string dcheader = @"INSERT INTO [DC]
-                    ([DC_TYPE], [DC_NO], [DC_DATE], [CHALLAN_DATE], [COMPANY_ID], [TAX_TYPE], [VEHICLE_NO],
-                     [DEPARTMENT], [DIVISION], [DRIVER_NAME], [CGST_PER], [SGST_PER], [IGST_PER],
-                     [CGST_AMT], [SGST_AMT], [IGST_AMT], [TOTAL_AMT], [NET_AMT], [STATUS],
-                     [USERSTAMP], [TIMESTAMP], [CREATEDBY], [ATTR1], [REQUEST_PER], [RESPONSE_PER], [REQ_INVNO])
-                    VALUES
-                    (@DC_TYPE, @DC_NO, @DC_DATE, @CHALLAN_DATE, @COMPANY_ID, @TAX_TYPE, @VEHICLE_NO,
-                     @DEPARTMENT, @DIVISION, @DRIVER_NAME, @CGST_PER, @SGST_PER, @IGST_PER,
-                     @CGST_AMT, @SGST_AMT, @IGST_AMT, @TOTAL_AMT, @NET_AMT, @STATUS,
-                     @USERSTAMP, @TIMESTAMP, @CREATEDBY, @ATTR1, @REQUEST_PER, @RESPONSE_PER, @REQ_INVNO)";
-                        SqlCommand dcHeaderCmd = new SqlCommand(dcheader, con, transaction);
+                    string dcheader = "INSERT INTO [DC] ([DC_TYPE],[DC_NO],[DC_DATE],[CHALLAN_DATE],[COMPANY_ID],[TAX_TYPE],[VEHICLE_NO],[DEPARTMENT],[DIVISION],[DRIVER_NAME],[CGST_PER],[SGST_PER],[IGST_PER],[CGST_AMT],[SGST_AMT],[IGST_AMT],[TOTAL_AMT],[NET_AMT],[STATUS],[USERSTAMP],[TIMESTAMP],[CREATEDBY],ATTR1,REQUEST_PER,RESPONSE_PER,REQ_INVNO) " +
+                        "VALUES (@DC_TYPE, @DC_NO, @DC_DATE, @CHALLAN_DATE, @COMPANY_ID, @TAX_TYPE, @VEHICLE_NO, @DEPARTMENT, @DIVISION, @DRIVER_NAME, @CGST_PER, @SGST_PER, @IGST_PER, @CGST_AMT, @SGST_AMT, @IGST_AMT, @TOTAL_AMT, @NET_AMT, @STATUS, @USERSTAMP, @TIMESTAMP, @CREATEDBY, @ATTR1, @REQUEST_PER, @RESPONSE_PER, @REQ_INVNO)";
+
+                    using (SqlCommand dcHeaderCmd = new SqlCommand(dcheader, con, transaction))
+                    {
                         dcHeaderCmd.Parameters.AddWithValue("@DC_TYPE", DC_Type);
                         dcHeaderCmd.Parameters.AddWithValue("@DC_NO", DC_No);
                         dcHeaderCmd.Parameters.AddWithValue("@DC_DATE", DateTime.Now);
@@ -1716,7 +1029,7 @@ namespace IERP
                         dcHeaderCmd.Parameters.AddWithValue("@IGST_AMT", igstValue);
                         dcHeaderCmd.Parameters.AddWithValue("@TOTAL_AMT", totalamount);
                         dcHeaderCmd.Parameters.AddWithValue("@NET_AMT", totalnetamount);
-                        dcHeaderCmd.Parameters.AddWithValue("@STATUS", "MDC");
+                        dcHeaderCmd.Parameters.AddWithValue("@STATUS", "DC");
                         dcHeaderCmd.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
                         dcHeaderCmd.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
                         dcHeaderCmd.Parameters.AddWithValue("@CREATEDBY", lbusername.Text);
@@ -1725,454 +1038,63 @@ namespace IERP
                         dcHeaderCmd.Parameters.AddWithValue("@RESPONSE_PER", txtresponse.Text);
                         dcHeaderCmd.Parameters.AddWithValue("@REQ_INVNO", txtreqno.Text);
                         dcHeaderCmd.ExecuteNonQuery();
-
-                        // Commit transaction
-                        transaction.Commit();
-
-                        // Call Template method
-                        //Template(DC_No.ToString().Trim(), compid.ToString().Trim());
-
-                        // Clear DataTable and GridView
-                        DataTable dataTable = ViewState["Data"] as DataTable;
-                        if (dataTable != null)
-                        {
-                            dataTable.Rows.Clear();
-                            ViewState["Data"] = dataTable;
-                        }
-                        Grid_View.DataSource = dataTable;
-                        Grid_View.DataBind();
-                        GridRefresh();
-                        Response.Redirect("MANUAL_DC.aspx");
-                        // Show success modal
-                        ScriptManager.RegisterStartupScript(this, GetType(), "showModal", "showModal1();", true);
-
                     }
-                    catch (Exception ex)
+
+                    transaction.Commit();
+
+                    DataTable dataTable = ViewState["Data"] as DataTable;
+                    if (dataTable != null)
                     {
-                        if (transaction != null)
-                            transaction.Rollback();
-                        Utilities.LogErrors(ex);
-                        lbl_dcerror.Text = "Error saving data: " + ex.Message;
+                        dataTable.Rows.Clear();
+                        ViewState["Data"] = dataTable;
                     }
+                    Grid_View.DataSource = dataTable;
+                    Grid_View.DataBind();
+                    GridRefresh();
+                    Response.Redirect("MANUAL_DC.aspx");
+                    ScriptManager.RegisterStartupScript(this, GetType(), "showModal", "showModal1();", true);
                 }
-            }
-            else
-            {
-                string row_count = "";
-                string DC_No = "";
-                string DC_Type = string.Empty;
-                decimal cgstValue = 0;
-                decimal sgstValue = 0;
-                decimal igstValue = 0;
-                decimal totalamount = 0;
-                decimal totalnetamount = 0;
-
-                // Determine DC Type
-                if (_return.Checked)
+                catch (Exception ex)
                 {
-                    DC_Type = "RETURNABLE";
-                }
-                else if (nonreturn.Checked)
-                {
-                    DC_Type = "NON-RETURNABLE";
-                }
-
-                // Generate DC_NO
-                string qry = "SELECT COUNT(*) AS count FROM [DC_DETAILS]";
-                SqlDataReader rdrc = Utilities.executeQuery(qry);
-                if (rdrc.Read())
-                {
-                    row_count = rdrc["count"].ToString();
-                }
-                rdrc.Close();
-
-                if (row_count == "0")
-                {
-                    DC_No = "2500000001"; // Starting number without "DC"
-                }
-                else
-                {
-                    string qry1 = "SELECT TOP 1 * FROM [DC_DETAILS] ORDER BY [DC_NO] DESC";
-                    SqlDataReader rdr1 = Utilities.executeQuery(qry1);
-                    if (rdr1.Read())
-                    {
-                        decimal DocNo = Convert.ToDecimal(rdr1["DC_NO"].ToString());
-                        DC_No = (DocNo + 1).ToString();
-                    }
-                    rdr1.Close();
-                }
-
-                // Use a single SQL connection with a transaction for all database operations
-                using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
-                {
-                    con.Open();
-                    SqlTransaction transaction = null;
-                    try
-                    {
-                        transaction = con.BeginTransaction();
-
-                        // ******************* Manual - DC_Details Insertion ********************//
-                        foreach (GridViewRow row in Grid_View.Rows)
-                        {
-                            string partID = row.Cells[1].Text;
-                            string partName = row.Cells[2].Text;
-                            string hsnCode = row.Cells[3].Text;
-                            string uom = row.Cells[4].Text;
-                            string price = row.Cells[5].Text;
-                            string quantity = row.Cells[6].Text;
-                            decimal sgst = decimal.TryParse(row.Cells[8].Text.Trim(), out decimal d4) ? d4 : 0; // PO_SGST_PER
-                            decimal cgst = decimal.TryParse(row.Cells[9].Text.Trim(), out decimal d5) ? d5 : 0; // PO_CGST_PER
-                            decimal igst = decimal.TryParse(row.Cells[10].Text.Trim(), out decimal d6) ? d6 : 0; // PO_IGST_PER
-                                                                                                                // Extract data from TextBox controls
-                            decimal assValue = decimal.Parse(row.Cells[11].Text);
-                            decimal issueWeight = decimal.Parse(row.Cells[12].Text);
-                            decimal scrap = decimal.Parse(row.Cells[13].Text);
-                            decimal _netamount = sgst + cgst + igst + assValue;
-
-                            double issueQty;
-                            if (!double.TryParse(quantity, out issueQty) || issueQty <= 0)
-                            {
-                                lbl_dcerror.Visible = true;
-                                lbl_dcerror.Text = "Invalid Quantity for PART_NO: " + partID;
-                                transaction.Rollback();
-                                Grid_View.DataSource = null;
-                                Grid_View.DataBind();
-                                return;
-                            }
-
-                            // Fetch stock quantity from STOCK table
-                            string stockQuery = "SELECT ISNULL(QTY, 0) FROM STOCK WHERE PART_ID = @PartNo";
-                            SqlCommand stockCmd = new SqlCommand(stockQuery, con, transaction);
-                            stockCmd.Parameters.AddWithValue("@PartNo", partID);
-                            double stockQty = Convert.ToDouble(stockCmd.ExecuteScalar());
-
-                            // Fetch store transactions ordered by GR_DATE ASC (FIFO)
-                            string storeQuery = @"
-                    SELECT GRN.GR_NO, GRN.GR_DATE, GRN.PART_NO, ST.QTY, ST.ID
-                    FROM GOODS_RECEIPT_DETAILS GRN
-                    JOIN STORE_TRANSACTION ST ON GRN.GR_NO = ST.GR_NO AND GRN.PART_NO = ST.PART_NO
-                    WHERE GRN.PART_NO = @PartNo AND ST.QTY > 0
-                    ORDER BY GRN.GR_DATE ASC";
-                            SqlCommand storeCmd = new SqlCommand(storeQuery, con, transaction);
-                            storeCmd.Parameters.AddWithValue("@PartNo", partID);
-                            DataTable dt = new DataTable();
-                            using (SqlDataAdapter da = new SqlDataAdapter(storeCmd))
-                            {
-                                da.Fill(dt);
-                            }
-
-                            // Calculate total quantity in STORE_TRANSACTION
-                            double storeQty = 0;
-                            foreach (DataRow dr in dt.Rows)
-                            {
-                                storeQty += Convert.ToDouble(dr["QTY"]);
-                            }
-
-                            // Determine available quantity: min(stockQty, storeQty)
-                            double availableQty = Math.Min(stockQty, storeQty);
-
-                            // Check if requested quantity is available
-                            if (issueQty > availableQty)
-                            {
-                                lbl_dcerror.Text = "Insufficient Stock for PART_NO: " + partID;
-                                transaction.Rollback();
-                                Grid_View.DataSource = null;
-                                Grid_View.DataBind();
-                                return;
-                            }
-
-                            // Track GR_NO and deducted quantities for insertion
-                            List<string> grNos = new List<string>();
-                            List<double> deductedQuantities = new List<double>();
-                            double remaining = issueQty;
-                            double totalDeducted = 0;
-
-                            // Deduct from STORE_TRANSACTION in FIFO order
-                            foreach (DataRow dr in dt.Rows)
-                            {
-                                if (remaining <= 0) break;
-                                double thisQty = Convert.ToDouble(dr["QTY"]);
-                                double deductThis = Math.Min(thisQty, remaining);
-
-                                // Update STORE_TRANSACTION
-                                string updateStoreQuery = "UPDATE STORE_TRANSACTION SET QTY = QTY - @Deduct WHERE ID = @ID";
-                                SqlCommand updateStoreCmd = new SqlCommand(updateStoreQuery, con, transaction);
-                                updateStoreCmd.Parameters.AddWithValue("@Deduct", deductThis);
-                                updateStoreCmd.Parameters.AddWithValue("@ID", dr["ID"]);
-                                updateStoreCmd.ExecuteNonQuery();
-
-                                // Store GR_NO and deducted quantity
-                                grNos.Add(dr["GR_NO"].ToString());
-                                deductedQuantities.Add(deductThis);
-
-                                remaining -= deductThis;
-                                totalDeducted += deductThis;
-                            }
-
-                            // Update STOCK table
-                            if (totalDeducted > 0)
-                            {
-                                string updateStockQuery = "UPDATE STOCK SET QTY = QTY - @Deduct WHERE PART_ID = @PartNo";
-                                SqlCommand updateStockCmd = new SqlCommand(updateStockQuery, con, transaction);
-                                updateStockCmd.Parameters.AddWithValue("@Deduct", totalDeducted);
-                                updateStockCmd.Parameters.AddWithValue("@PartNo", partID);
-                                updateStockCmd.ExecuteNonQuery();
-
-
-                                // STOCK_LEDGER for Child Parts
-                                if (!string.IsNullOrEmpty(partID))
-                                {
-                                    DateTime currentDate = DateTime.Today;
-
-                                    // Check if STOCK_LEDGER record exists for the child part on the current date
-                                    string checkLedgerQuery = @"
-                                        SELECT COUNT(*)
-                                        FROM STOCK_LEDGER
-                                        WHERE PART_NO = @PartNo AND CAST([TIMESTAMP] AS DATE) = @CurrentDate";
-                                    bool ledgerRecordExists = false;
-                                    using (SqlCommand checkLedgerCmd = new SqlCommand(checkLedgerQuery, con, transaction))
-                                    {
-                                        checkLedgerCmd.Parameters.AddWithValue("@PartNo", partID);
-                                        checkLedgerCmd.Parameters.AddWithValue("@CurrentDate", currentDate);
-                                        ledgerRecordExists = (int)checkLedgerCmd.ExecuteScalar() > 0;
-                                    }
-
-                                    // Get previous day's SUM(CLOSING_QTY) and SUM(CLOSING_VALUE) as OPENING_STOCK_QTY and OPENING_STOCK_VALUE
-                                    decimal openingStockQty = 0;
-                                    decimal openingStockValue = 0;
-                                    string previousDayQuery = @"
-                                        SELECT ISNULL(SUM(CLOSING_QTY), 0), ISNULL(SUM(CLOSING_VALUE), 0)
-                                        FROM STOCK_LEDGER
-                                        WHERE PART_NO = @PartNo AND CAST([TIMESTAMP] AS DATE) = @PreviousDay";
-                                    using (SqlCommand previousDayCmd = new SqlCommand(previousDayQuery, con, transaction))
-                                    {
-                                        previousDayCmd.Parameters.AddWithValue("@PartNo", partID);
-                                        previousDayCmd.Parameters.AddWithValue("@PreviousDay", currentDate.AddDays(-1));
-                                        using (SqlDataReader reader = previousDayCmd.ExecuteReader())
-                                        {
-                                            if (reader.Read())
-                                            {
-                                                openingStockQty = reader.GetDecimal(0);
-                                                openingStockValue = reader.GetDecimal(1);
-                                            }
-                                        }
-                                    }
-
-                                    if (ledgerRecordExists)
-                                    {
-                                        // Update existing STOCK_LEDGER record
-                                        string updateLedgerQuery = @"
-                                            UPDATE STOCK_LEDGER
-                                            SET ISSUED_QTY = ISNULL(ISSUED_QTY, 0) + @IssuedQty,
-                                                [TIMESTAMP] = @Now,
-                                                USER_STAMP = @User
-                                            WHERE PART_NO = @PartNo AND CAST([TIMESTAMP] AS DATE) = @CurrentDate";
-                                        using (SqlCommand updateLedgerCmd = new SqlCommand(updateLedgerQuery, con, transaction))
-                                        {
-                                            updateLedgerCmd.Parameters.AddWithValue("@IssuedQty", (decimal)totalDeducted);
-                                            updateLedgerCmd.Parameters.AddWithValue("@PartNo", partID);
-                                            updateLedgerCmd.Parameters.AddWithValue("@CurrentDate", currentDate);
-                                            updateLedgerCmd.Parameters.AddWithValue("@User", lbusername.Text);
-                                            updateLedgerCmd.Parameters.AddWithValue("@Now", DateTime.Now);
-                                            updateLedgerCmd.ExecuteNonQuery();
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // Insert new STOCK_LEDGER record
-                                        string insertLedgerQuery = @"
-                                            INSERT INTO STOCK_LEDGER
-                                            (PART_NO, OPENING_STOCK_QTY, OPENING_STOCK_VALUE, RECEIPT_QTY, RECEIPT_VALUE,
-                                             ISSUED_QTY, RETURN_QTY, RETURN_VALUE, [TIMESTAMP], USER_STAMP)
-                                            VALUES
-                                            (@PartNo, @OpeningStockQty, @OpeningStockValue, 0, 0,
-                                             @IssuedQty, 0, 0, @Now, @User)";
-                                        using (SqlCommand insertLedgerCmd = new SqlCommand(insertLedgerQuery, con, transaction))
-                                        {
-                                            insertLedgerCmd.Parameters.AddWithValue("@PartNo", partID);
-                                            insertLedgerCmd.Parameters.AddWithValue("@OpeningStockQty", openingStockQty);
-                                            insertLedgerCmd.Parameters.AddWithValue("@OpeningStockValue", openingStockValue);
-                                            insertLedgerCmd.Parameters.AddWithValue("@IssuedQty", (decimal)totalDeducted);
-                                            insertLedgerCmd.Parameters.AddWithValue("@User", lbusername.Text);
-                                            insertLedgerCmd.Parameters.AddWithValue("@Now", DateTime.Now);
-                                            insertLedgerCmd.ExecuteNonQuery();
-                                        }
-                                    }
-                                }
-                    }
-
-                            string selectedDate1 = txtdate.Text;
-                            DateTime parsedDate1 = DateTime.Parse(selectedDate1);
-                            string formattedDate1 = parsedDate1.ToString("yyyy-MM-dd");
-
-                            // Insert into DC_DETAILS with GR_NO (comma-separated if multiple)
-                            string grNo = string.Join(",", grNos);
-                            string dcdetails = "INSERT INTO [DC_DETAILS] ([DC_NO],[DC_DATE],[CHALLAN_DATE],[PART_NO],[PART_NAME],[UOM],[RATE],[QTY],[HSN_CODE],[ASS_VALUE],[SGST_RATE],[CGST_RATE],[IGST_RATE],[TOTAL_AMT],[NET_AMT],[DELIVERED_QTY],[BAL_QTY],[STATUS],[USERSTAMP],[TIMESTAMP],[CREATEDBY],[ISSUE_WT],[SCRAP],[GR_NO]) " +
-                                "VALUES (@DC_NO, @DC_DATE, @CHALLAN_DATE, @PART_NO, @PART_NAME, @UOM, @RATE, @QTY, @HSN_CODE, @ASS_VALUE, @SGST_RATE, @CGST_RATE, @IGST_RATE, @TOTAL_AMT, @NET_AMT, @DELIVERED_QTY, @BAL_QTY, @STATUS, @USERSTAMP, @TIMESTAMP, @CREATEDBY, @ISSUE_WT, @SCRAP, @GR_NO)";
-
-                            SqlCommand dcDetailsCmd = new SqlCommand(dcdetails, con, transaction);
-                            dcDetailsCmd.Parameters.AddWithValue("@DC_NO", DC_No);
-                            dcDetailsCmd.Parameters.AddWithValue("@DC_DATE", DateTime.Now);
-                            dcDetailsCmd.Parameters.AddWithValue("@CHALLAN_DATE", formattedDate1);
-                            dcDetailsCmd.Parameters.AddWithValue("@PART_NO", partID);
-                            dcDetailsCmd.Parameters.AddWithValue("@PART_NAME", partName);
-                            dcDetailsCmd.Parameters.AddWithValue("@UOM", uom);
-                            dcDetailsCmd.Parameters.AddWithValue("@RATE", price);
-                            dcDetailsCmd.Parameters.AddWithValue("@QTY", quantity);
-                            dcDetailsCmd.Parameters.AddWithValue("@HSN_CODE", hsnCode);
-                            dcDetailsCmd.Parameters.AddWithValue("@ASS_VALUE", assValue);
-                            dcDetailsCmd.Parameters.AddWithValue("@SGST_RATE", sgst);
-                            dcDetailsCmd.Parameters.AddWithValue("@CGST_RATE", cgst);
-                            dcDetailsCmd.Parameters.AddWithValue("@IGST_RATE", igst);
-                            dcDetailsCmd.Parameters.AddWithValue("@TOTAL_AMT", assValue);
-                            dcDetailsCmd.Parameters.AddWithValue("@NET_AMT", _netamount);
-                            dcDetailsCmd.Parameters.AddWithValue("@DELIVERED_QTY", quantity);
-                            dcDetailsCmd.Parameters.AddWithValue("@BAL_QTY", quantity);
-                            dcDetailsCmd.Parameters.AddWithValue("@STATUS", "MDC");
-                            dcDetailsCmd.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
-                            dcDetailsCmd.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
-                            dcDetailsCmd.Parameters.AddWithValue("@CREATEDBY", lbusername.Text);
-                            dcDetailsCmd.Parameters.AddWithValue("@ISSUE_WT", issueWeight);
-                            dcDetailsCmd.Parameters.AddWithValue("@SCRAP", scrap);
-                            dcDetailsCmd.Parameters.AddWithValue("@GR_NO", grNo);
-
-                            dcDetailsCmd.ExecuteNonQuery();
-                        }
-
-                        // ************** Manual - DC Insertion *************************//
-                        // Company name and ID
-                        string selectedValue = dd_Customer.SelectedItem.Text;
-                        string[] parts = selectedValue.Split(new string[] { "||" }, StringSplitOptions.None);
-                        string compid = parts[0].Trim();
-                        string compname = parts.Length > 1 ? parts[1].Trim() : string.Empty;
-
-                        // Department ID and division name
-                        string selecteddepartment = dd_Department.SelectedItem.Text;
-                        string[] department = selecteddepartment.Split(new string[] { "||" }, StringSplitOptions.None);
-                        string departmentname = department[0].Trim();
-                        string divisionname = department.Length > 1 ? department[1].Trim() : string.Empty;
-
-                        // Tax calculation
-                        string assvalue = "SELECT SUM([CGST_RATE]) AS Cgstvalue, SUM([SGST_RATE]) AS Sgstvalue, SUM([IGST_RATE]) AS Igstvalue, SUM([TOTAL_AMT]) AS TotalAmount, SUM([NET_AMT]) AS netamt FROM [DC_DETAILS] WHERE [DC_NO] = @DC_NO";
-                        SqlCommand assValueCmd = new SqlCommand(assvalue, con, transaction);
-                        assValueCmd.Parameters.AddWithValue("@DC_NO", DC_No);
-                        SqlDataReader rdr = assValueCmd.ExecuteReader();
-                        if (rdr.Read())
-                        {
-                            cgstValue = rdr["Cgstvalue"] != DBNull.Value ? Convert.ToDecimal(rdr["Cgstvalue"]) : 0;
-                            sgstValue = rdr["Sgstvalue"] != DBNull.Value ? Convert.ToDecimal(rdr["Sgstvalue"]) : 0;
-                            igstValue = rdr["Igstvalue"] != DBNull.Value ? Convert.ToDecimal(rdr["Igstvalue"]) : 0;
-                            totalamount = rdr["TotalAmount"] != DBNull.Value ? Convert.ToDecimal(rdr["TotalAmount"]) : 0;
-                            totalnetamount = rdr["netamt"] != DBNull.Value ? Convert.ToDecimal(rdr["netamt"]) : 0;
-                        }
-                        rdr.Close();
-
-                        string selectedDate = txtdate.Text;
-                        DateTime parsedDate = DateTime.Parse(selectedDate);
-                        string formattedDate = parsedDate.ToString("yyyy-MM-dd");
-
-                        // Insert into DC table
-                        string dcheader = "INSERT INTO [DC] ([DC_TYPE],[DC_NO],[DC_DATE],[CHALLAN_DATE],[COMPANY_ID],[TAX_TYPE],[VEHICLE_NO],[DEPARTMENT],[DIVISION],[DRIVER_NAME],[CGST_PER],[SGST_PER],[IGST_PER],[CGST_AMT],[SGST_AMT],[IGST_AMT],[TOTAL_AMT],[NET_AMT],[STATUS],[USERSTAMP],[TIMESTAMP],[CREATEDBY],ATTR1,REQUEST_PER,RESPONSE_PER,REQ_INVNO) " +
-                            "VALUES (@DC_TYPE, @DC_NO, @DC_DATE, @CHALLAN_DATE, @COMPANY_ID, @TAX_TYPE, @VEHICLE_NO, @DEPARTMENT, @DIVISION, @DRIVER_NAME, @CGST_PER, @SGST_PER, @IGST_PER, @CGST_AMT, @SGST_AMT, @IGST_AMT, @TOTAL_AMT, @NET_AMT, @STATUS, @USERSTAMP, @TIMESTAMP, @CREATEDBY, @ATTR1, @REQUEST_PER, @RESPONSE_PER, @REQ_INVNO)";
-
-                        SqlCommand dcHeaderCmd = new SqlCommand(dcheader, con, transaction);
-                        dcHeaderCmd.Parameters.AddWithValue("@DC_TYPE", DC_Type);
-                        dcHeaderCmd.Parameters.AddWithValue("@DC_NO", DC_No);
-                        dcHeaderCmd.Parameters.AddWithValue("@DC_DATE", DateTime.Now);
-                        dcHeaderCmd.Parameters.AddWithValue("@CHALLAN_DATE", formattedDate);
-                        dcHeaderCmd.Parameters.AddWithValue("@COMPANY_ID", compid);
-                        dcHeaderCmd.Parameters.AddWithValue("@TAX_TYPE", dd_Taxtype.SelectedValue);
-                        dcHeaderCmd.Parameters.AddWithValue("@VEHICLE_NO", txtveh.Text.Trim());
-                        dcHeaderCmd.Parameters.AddWithValue("@DEPARTMENT", departmentname);
-                        dcHeaderCmd.Parameters.AddWithValue("@DIVISION", divisionname);
-                        dcHeaderCmd.Parameters.AddWithValue("@DRIVER_NAME", driverName ?? ""); // Replace with appropriate control if needed
-                        dcHeaderCmd.Parameters.AddWithValue("@CGST_PER", txtcgst.Text);
-                        dcHeaderCmd.Parameters.AddWithValue("@SGST_PER", txtsgst.Text);
-                        dcHeaderCmd.Parameters.AddWithValue("@IGST_PER", txtigst.Text);
-                        dcHeaderCmd.Parameters.AddWithValue("@CGST_AMT", cgstValue);
-                        dcHeaderCmd.Parameters.AddWithValue("@SGST_AMT", sgstValue);
-                        dcHeaderCmd.Parameters.AddWithValue("@IGST_AMT", igstValue);
-                        dcHeaderCmd.Parameters.AddWithValue("@TOTAL_AMT", totalamount);
-                        dcHeaderCmd.Parameters.AddWithValue("@NET_AMT", totalnetamount);
-                        dcHeaderCmd.Parameters.AddWithValue("@STATUS", "MDC");
-                        dcHeaderCmd.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
-                        dcHeaderCmd.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
-                        dcHeaderCmd.Parameters.AddWithValue("@CREATEDBY", lbusername.Text);
-                        dcHeaderCmd.Parameters.AddWithValue("@ATTR1", txtremark.Text);
-                        dcHeaderCmd.Parameters.AddWithValue("@REQUEST_PER", txtrequest.Text);
-                        dcHeaderCmd.Parameters.AddWithValue("@RESPONSE_PER", txtresponse.Text);
-                        dcHeaderCmd.Parameters.AddWithValue("@REQ_INVNO", txtreqno.Text);
-
-                        dcHeaderCmd.ExecuteNonQuery();
-
-                        // Commit transaction
-                        transaction.Commit();
-
-                        // Call Template method
-                        Template(DC_No.ToString().Trim(), compid.ToString().Trim());
-
-                        // Clear DataTable and GridView
-                        DataTable dataTable = ViewState["Data"] as DataTable;
-                        if (dataTable != null)
-                        {
-                            dataTable.Rows.Clear();
-                            ViewState["Data"] = dataTable;
-                        }
-
-                        Grid_View.DataSource = dataTable;
-                        Grid_View.DataBind();
-                        GridRefresh();
-
-                        // Show success modal
-                        ScriptManager.RegisterStartupScript(this, GetType(), "showModal", "showModal1();", true);
-                        Response.Redirect("MANUAL_DC.aspx");
-                    }
-                    catch (Exception ex)
-                    {
-                        if (transaction != null)
-                            transaction.Rollback();
-                        Save.Visible = true;
-                        Utilities.LogErrors(ex);
-                        lbl_dcerror.Text = "Error saving data: " + ex.Message;
-                    }
+                    if (transaction != null)
+                        transaction.Rollback();
+                    Save.Visible = true;
+                    Utilities.LogErrors(ex);
+                    lbl_dcerror.Text = "Error saving data: " + ex.Message;
                 }
             }
         }
+        decimal GetDecimal(string value)
+        {
+            value = HttpUtility.HtmlDecode(value)
+                    .Replace("&nbsp;", "")
+                    .Trim();
 
-  
+            return decimal.TryParse(value, out decimal result) ? result : 0;
+        }
 
-
-
-
-
-
-
-
+        // ***************** Dynamic Template - Multiparts ********************* //
 
         public void Template(string docno, string compid)
         {
             try
             {
                 string[] pc = new string[5];
-                //// create a new data set.
+                // Create a new data set
                 this.DsReport = new System.Data.DataSet();
-                //// create a new table with two columns and add the table to the dataset
+                // Create a new table and add columns
                 DataTable InvoiceTable = new DataTable("MUL_INV_HMI");
-
                 InvoiceTable.Columns.Add(new DataColumn("INV_NO_1", typeof(string)));
-
                 InvoiceTable.Columns.Add(new DataColumn("RANGE_OFF", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("DIVISION_OFF", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("CST_NO", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("TNGST_NO", typeof(string)));
-
                 InvoiceTable.Columns.Add(new DataColumn("COMP_NAME", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX11", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX12", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX14", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX15", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX16", typeof(string)));
-
                 InvoiceTable.Columns.Add(new DataColumn("EX17", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX18", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX19", typeof(string)));
@@ -2181,7 +1103,6 @@ namespace IERP
                 InvoiceTable.Columns.Add(new DataColumn("EX22", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX23", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX24", typeof(string)));
-
                 InvoiceTable.Columns.Add(new DataColumn("SNO", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("ProductNO", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("Description", typeof(string)));
@@ -2190,11 +1111,8 @@ namespace IERP
                 InvoiceTable.Columns.Add(new DataColumn("HSNCode", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("GrossWgt", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("Specification", typeof(string)));
-
                 InvoiceTable.Columns.Add(new DataColumn("NetWgt", typeof(string)));
-
                 InvoiceTable.Columns.Add(new DataColumn("RATE", typeof(string)));
-
                 InvoiceTable.Columns.Add(new DataColumn("TotalTaxableValue", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("CGST_Rate", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("SGST_Rate", typeof(string)));
@@ -2205,10 +1123,15 @@ namespace IERP
                 InvoiceTable.Columns.Add(new DataColumn("TotalInvoiceAmount", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("CONTAINER", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("CONTAINER1", typeof(string)));
-
                 InvoiceTable.Columns.Add(new DataColumn("CONTAINER2", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("CONTAINER3", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("CONTAINER4", typeof(string)));
+
+                InvoiceTable.Columns.Add(new DataColumn("EX", typeof(string)));
+                InvoiceTable.Columns.Add(new DataColumn("EX1", typeof(string)));
+                InvoiceTable.Columns.Add(new DataColumn("EX2", typeof(string)));
+                InvoiceTable.Columns.Add(new DataColumn("EX3", typeof(string)));
+                InvoiceTable.Columns.Add(new DataColumn("EX4", typeof(string)));
 
                 string fromcompanyname = "";
                 string range = "";
@@ -2217,14 +1140,12 @@ namespace IERP
                 string fromgstin = "";
                 string CONTAINER = "";
                 string CONTAINER1 = "";
-
                 string compname = "";
                 string ex11 = "";
                 string ex12 = "";
                 string ex14 = "";
                 string ex15 = "";
                 string ex16 = "";
-
                 string ex17 = "";
                 string ex18 = "";
                 string ex19 = "";
@@ -2233,7 +1154,6 @@ namespace IERP
                 string ex22 = "";
                 string ex23 = "";
                 string ex24 = "";
-
                 int serialno = 0;
                 string ProductNo = "";
                 string Description = "";
@@ -2244,7 +1164,6 @@ namespace IERP
                 string Specification = "";
                 string netweight = "";
                 string GrossWgt = "";
-
                 string TotalAmount = "";
                 string CGST_Rate = "";
                 string TotalCGSTAmout = "";
@@ -2253,15 +1172,12 @@ namespace IERP
                 string IGST_Rate = "";
                 string TotalIGSTAmount = "";
                 string TotalNetAmount = "";
-
                 string CONTAINER2 = "";
                 string CONTAINER3 = "";
                 string CONTAINER4 = "";
-
-
                 this.DsReport.Tables.Add(InvoiceTable);
-
-                string from_qry = "Select [COMP_NAME],[RANGE],[DIVISION],[COMMISSIONARATE],[TNGST_NO],[Del_COMP_NAME],[del_add1],[del_add2],[del_add3],[del_add4],[Del_Pincode],[D_GST]  From [CUSTOMER_MASTER] where [COMP_ID] = '" + compid + "' ";
+                // Fetch company details
+                string from_qry = "Select [COMP_NAME],[RANGE],[DIVISION],[COMMISSIONARATE],[TNGST_NO],[Del_COMP_NAME],[del_add1],[del_add2],[del_add3],[del_add4],[Del_Pincode],[D_GST] From [CUSTOMER_MASTER] where [COMP_ID] = '" + compid + "' ";
                 SqlDataReader from_rdr = Utilities.executeQuery(from_qry);
                 if (from_rdr.Read())
                 {
@@ -2270,29 +1186,20 @@ namespace IERP
                     division = from_rdr["DIVISION"].ToString();
                     commisionerate = from_rdr["COMMISSIONARATE"].ToString();
                     fromgstin = from_rdr["TNGST_NO"].ToString();
-
                     compname = from_rdr["Del_COMP_NAME"].ToString();
                     ex11 = from_rdr["del_add1"].ToString() + " " + from_rdr["del_add2"].ToString();
                     ex12 = from_rdr["del_add3"].ToString() + " " + from_rdr["del_add4"].ToString();
                     ex14 = from_rdr["Del_Pincode"].ToString();
                     ex15 = from_rdr["D_GST"].ToString();
                 }
-
-
-                //// Tax Calculation 
-                //string taxCal_qry = "Select [TOTAL_AMT],[CGST_PER],[SGST_PER],[IGST_PER],[CGST_AMT],[SGST_AMT],[IGST_AMT],[NET_AMT]  From [DC] where [DC_NO] = '" + docno + "' ";
-                string taxCal_qry = "Select [DC_NO],[CHALLAN_DATE],[TIMESTAMP],[VEHICLE_NO],[TOTAL_AMT],[CGST_PER],[SGST_PER],[IGST_PER],[CGST_AMT],[SGST_AMT],[IGST_AMT],[NET_AMT],DC_TYPE,ATTR1,REQUEST_PER,RESPONSE_PER,REQ_INVNO  From [DC] where [DC_NO] = '" + docno + "' ";
+                from_rdr.Close(); // Close the reader to free resources
+                                  // Fetch tax and other details
+                string taxCal_qry = "Select [DC_NO],[CHALLAN_DATE],[TIMESTAMP],[VEHICLE_NO],[TOTAL_AMT],[CGST_PER],[SGST_PER],[IGST_PER],[CGST_AMT],[SGST_AMT],[IGST_AMT],[NET_AMT],DC_TYPE,ATTR1,REQUEST_PER,RESPONSE_PER,REQ_INVNO From [DC] where [DC_NO] = '" + docno + "' ";
                 SqlDataReader dc_rdr = Utilities.executeQuery(taxCal_qry);
                 while (dc_rdr.Read())
                 {
-                    //ex16 = Convert.ToDateTime(dc_rdr["TIMESTAMP"]).ToString("yyyy-MM-dd HH:mm:ss");
                     ex16 = Convert.ToDateTime(dc_rdr["TIMESTAMP"]).ToString("dd-MM-yyyy HH:mm:ss");
-
                     ex17 = dc_rdr["DC_NO"].ToString();
-                    //ex18 = dc_rdr["CHALLAN_DATE"].ToString();
-                    //ex18 = Convert.ToDateTime(dc_rdr["CHALLAN_DATE"]).ToString("yyyy-MM-dd");
-                    //ex20 = Convert.ToDateTime(dc_rdr["TIMESTAMP"]).ToString("yyyy-MM-dd");
-                    //ex22 = Convert.ToDateTime(dc_rdr["TIMESTAMP"]).ToString("yyyy-MM-dd");
                     ex18 = Convert.ToDateTime(dc_rdr["CHALLAN_DATE"]).ToString("dd-MM-yyyy");
                     ex20 = Convert.ToDateTime(dc_rdr["TIMESTAMP"]).ToString("dd-MM-yyyy");
                     ex21 = dc_rdr["DC_NO"].ToString();
@@ -2300,28 +1207,21 @@ namespace IERP
                     ex24 = dc_rdr["VEHICLE_NO"].ToString();
                     CONTAINER = dc_rdr["DC_TYPE"].ToString();
                     CONTAINER1 = dc_rdr["ATTR1"].ToString();
-
                     TotalAmount = dc_rdr["TOTAL_AMT"].ToString();
-
                     CGST_Rate = dc_rdr["CGST_PER"].ToString() + "%";
                     TotalCGSTAmout = dc_rdr["CGST_AMT"].ToString();
-
                     SGST_Rate = dc_rdr["SGST_PER"].ToString() + "%";
                     TotalSGSTAmount = dc_rdr["SGST_AMT"].ToString();
-
                     IGST_Rate = dc_rdr["IGST_PER"].ToString() + "%";
                     TotalIGSTAmount = dc_rdr["IGST_AMT"].ToString();
-
                     TotalNetAmount = dc_rdr["NET_AMT"].ToString();
                     CONTAINER2 = dc_rdr["REQUEST_PER"].ToString();
-
                     CONTAINER3 = dc_rdr["RESPONSE_PER"].ToString();
                     CONTAINER4 = dc_rdr["REQ_INVNO"].ToString();
                 }
                 dc_rdr.Close();
-
-
-                string calculation = "Select [PART_NO], [PART_NAME], [QTY], [UOM], [HSN_CODE], [RATE], [ASS_VALUE]  From [DC_Details] where [DC_NO] = '" + docno + "' ";
+                // Fetch item details
+                string calculation = "Select [PART_NO], [PART_NAME], [QTY], [UOM], [HSN_CODE], [RATE], [ASS_VALUE] From [DC_Details] where [DC_NO] = '" + docno + "' ";
                 SqlDataReader rdr2 = Utilities.executeQuery(calculation);
                 int serialNumber = 1;
                 while (rdr2.Read())
@@ -2335,41 +1235,82 @@ namespace IERP
                     Rate = rdr2["RATE"].ToString().Trim();
                     GrossWgt = rdr2["ASS_VALUE"].ToString().Trim();
 
-                    InvoiceTable.Rows.Add(fromcompanyname.ToString().Trim(), range.ToString().Trim(), division.ToString().Trim(), commisionerate.ToString().Trim(), fromgstin.ToString().Trim(), compname.ToString().Trim(), ex11.ToString().Trim(), ex12.ToString().Trim(), ex14.ToString().Trim(), ex15.ToString().Trim(), ex16.ToString().Trim(), ex17.ToString().Trim(), ex18.ToString().Trim(), ex19.ToString().Trim(), ex20.ToString().Trim(), ex21.ToString().Trim(), ex22.ToString().Trim(), ex23.ToString().Trim(), ex24.ToString().Trim(), serialno.ToString().Trim(), ProductNo.ToString().Trim(), Description.ToString().Trim(), Qty.ToString().Trim(), Size.ToString().Trim(), HSNCode.ToString().Trim(), Rate.ToString().Trim(), Specification.ToString().Trim(), netweight.ToString().Trim(), GrossWgt.ToString().Trim(), TotalAmount.ToString().Trim(), CGST_Rate.ToString().Trim(), SGST_Rate.ToString().Trim(), IGST_Rate.ToString().Trim(), TotalCGSTAmout.ToString().Trim(), TotalSGSTAmount.ToString().Trim(), TotalIGSTAmount.ToString().Trim(), TotalNetAmount.ToString().Trim(), CONTAINER.ToString().Trim(), CONTAINER1.ToString().Trim(), CONTAINER2.ToString().Trim(), CONTAINER3.ToString().Trim(), CONTAINER4.ToString().Trim());
+
+                    string fullAddress = "";
+                    string rng = "";
+                    string div = "";
+                    string commissionerate = "";
+                    string gstNo = "";
+
+                    string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                    SqlDataReader rdr3 = Utilities.executeQuery(qry3);
+                    while (rdr3.Read())
+                    {
+                        fullAddress = rdr3["ADDRESS"].ToString().Trim();
+                        rng = rdr3["RANGE"].ToString().Trim();
+                        div = rdr3["DIVISION"].ToString().Trim();
+                        commissionerate = rdr3["COMMISSIONERATE"].ToString().Trim();
+                        gstNo = rdr3["GST_NO"].ToString().Trim();
+                    }
+                    rdr3.Close();
+
+
+                    InvoiceTable.Rows.Add(fromcompanyname.ToString().Trim(), range.ToString().Trim(), division.ToString().Trim(), commisionerate.ToString().Trim(), fromgstin.ToString().Trim(), compname.ToString().Trim(), ex11.ToString().Trim(), ex12.ToString().Trim(), ex14.ToString().Trim(), ex15.ToString().Trim(), ex16.ToString().Trim(), ex17.ToString().Trim(), ex18.ToString().Trim(), ex19.ToString().Trim(), ex20.ToString().Trim(), ex21.ToString().Trim(), ex22.ToString().Trim(), ex23.ToString().Trim(), ex24.ToString().Trim(), serialno.ToString().Trim(), ProductNo.ToString().Trim(), Description.ToString().Trim(), Qty.ToString().Trim(), Size.ToString().Trim(), HSNCode.ToString().Trim(), Rate.ToString().Trim(), Specification.ToString().Trim(), netweight.ToString().Trim(), GrossWgt.ToString().Trim(), TotalAmount.ToString().Trim(), CGST_Rate.ToString().Trim(), SGST_Rate.ToString().Trim(), IGST_Rate.ToString().Trim(), TotalCGSTAmout.ToString().Trim(), TotalSGSTAmount.ToString().Trim(), TotalIGSTAmount.ToString().Trim(), TotalNetAmount.ToString().Trim(), CONTAINER.ToString().Trim(), CONTAINER1.ToString().Trim(), CONTAINER2.ToString().Trim(), CONTAINER3.ToString().Trim(), CONTAINER4.ToString().Trim(),
+                        fullAddress, rng, div, commissionerate, gstNo);
                 }
                 rdr2.Close();
-
-                ReportDataSource datasource1 = new ReportDataSource("MUL_INV_HMI", this.DsReport.Tables[0].Copy());
-                ReportViewer1.LocalReport.ReportPath = Server.MapPath("~/Account/ManualDC.rdlc");
-                ReportViewer1.LocalReport.DataSources.Clear();
-                ReportViewer1.LocalReport.DataSources.Add(datasource1);
-                ReportViewer1.LocalReport.Refresh();
-                string mimeType, encoding, extension;
-                string[] streamids;
-                Microsoft.Reporting.WebForms.Warning[] warnings;
-
-                byte[] singlePdf = ReportViewer1.LocalReport.Render(
-                    "PDF", null, out mimeType, out encoding, out extension, out streamids, out warnings);
-
-                // Merge into 4 pages
+                // Split data into chunks of 8
+                List<DataTable> tables = new List<DataTable>();
+                for (int i = 0; i < InvoiceTable.Rows.Count; i += 8) // Changed from 5 to 8
+                {
+                    DataTable chunkTable = InvoiceTable.Clone();
+                    int upperBound = Math.Min(i + 8, InvoiceTable.Rows.Count); // Changed from 5 to 8
+                    for (int j = i; j < upperBound; j++)
+                    {
+                        chunkTable.ImportRow(InvoiceTable.Rows[j]);
+                    }
+                    tables.Add(chunkTable);
+                }
+                // Generate PDF for each chunk
+                List<byte[]> pdfPages = new List<byte[]>();
+                foreach (DataTable table in tables)
+                {
+                    ReportDataSource datasource1 = new ReportDataSource("MUL_INV_HMI", table.Copy());
+                    ReportViewer1.LocalReport.ReportPath = Server.MapPath("~/Account/ManualDC.rdlc");
+                    ReportViewer1.LocalReport.DataSources.Clear();
+                    ReportViewer1.LocalReport.DataSources.Add(datasource1);
+                    // Set the parameter here
+                    bool isLastPage = (tables.IndexOf(table) == tables.Count - 1); // true if last page
+                    ReportParameter param = new ReportParameter("IsLastPage", isLastPage.ToString());
+                    ReportViewer1.LocalReport.SetParameters(param);
+                    ReportViewer1.LocalReport.Refresh();
+                    string mimeType, encoding, extension;
+                    string[] streamids;
+                    Microsoft.Reporting.WebForms.Warning[] warnings;
+                    byte[] singlePdf = ReportViewer1.LocalReport.Render("PDF", null, out mimeType, out encoding, out extension, out streamids, out warnings);
+                    pdfPages.Add(singlePdf);
+                }
+                // Merge all PDFs into a single file
                 using (MemoryStream ms = new MemoryStream())
                 {
                     Document document = new Document();
                     PdfCopy copy = new PdfCopy(document, ms);
                     document.Open();
 
-                    for (int i = 0; i < 4; i++) // repeat 4 times
+                    for (int copyCount = 0; copyCount < 1; copyCount++) // Add pages 4 times
                     {
-                        PdfReader reader = new PdfReader(singlePdf);
-                        for (int j = 1; j <= reader.NumberOfPages; j++)
+                        foreach (byte[] pdf in pdfPages)
                         {
-                            copy.AddPage(copy.GetImportedPage(reader, j));
+                            PdfReader reader = new PdfReader(pdf);
+                            for (int j = 1; j <= reader.NumberOfPages; j++)
+                            {
+                                copy.AddPage(copy.GetImportedPage(reader, j));
+                            }
+                            reader.Close();
                         }
-                        reader.Close();
                     }
 
                     document.Close();
-
                     byte[] finalPdf = ms.ToArray();
 
                     Response.Clear();
@@ -2407,7 +1348,7 @@ namespace IERP
 
             Template(docno.ToString().Trim(), companyid.ToString().Trim());
 
-            ScriptManager.RegisterStartupScript(this, GetType(), "showModal", "showModal1();", true);
+
         }
 
         public string compid = "";
@@ -2700,7 +1641,6 @@ namespace IERP
             lbl_dcerror.Visible = false;
 
             ClearData();
-            Response.Redirect("MANUAL_DC.aspx");
         }
 
         private void SaveVisible()
@@ -2734,7 +1674,7 @@ namespace IERP
 
 
             //ddl_productname.SelectedIndex = 0;
-
+            ddlpartno.SelectedIndex = 0;
             txthsncode.Text = "";
             txtuom.Text = "";
             txtprice.Text = "";

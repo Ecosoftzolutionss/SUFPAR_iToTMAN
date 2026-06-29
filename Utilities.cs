@@ -95,6 +95,48 @@ namespace IERP
             sb.Clear();
         }
 
+        public static void LogJobWorkInwardDCQuery(string ex)
+        {
+            StringBuilder sb = new StringBuilder();
+            string path = AppDomain.CurrentDomain.BaseDirectory + "LogJobWorkInwardDCQuery.txt";
+            sb.AppendLine();
+            sb.Append("Log Time: " + DateTime.Now);
+            sb.AppendLine();
+            sb.Append("--------------------------------------------------");
+            sb.AppendLine();
+            if (ex != null)
+            {
+                sb.Append("Exception: " + ex.ToString());
+            }
+            sb.AppendLine();
+            sb.Append("--------------------------------------------------");
+            sb.AppendLine();
+
+            File.AppendAllText(path, sb.ToString());
+            sb.Clear();
+        }
+
+        public static void LogQualityCheckQuery(string ex)
+        {
+            StringBuilder sb = new StringBuilder();
+            string path = AppDomain.CurrentDomain.BaseDirectory + "LogQualityCheckQuery.txt";
+            sb.AppendLine();
+            sb.Append("Log Time: " + DateTime.Now);
+            sb.AppendLine();
+            sb.Append("--------------------------------------------------");
+            sb.AppendLine();
+            if (ex != null)
+            {
+                sb.Append("Exception: " + ex.ToString());
+            }
+            sb.AppendLine();
+            sb.Append("--------------------------------------------------");
+            sb.AppendLine();
+
+            File.AppendAllText(path, sb.ToString());
+            sb.Clear();
+        }
+
 
         public static bool executeNonQuery(string _sCommandText)
         {

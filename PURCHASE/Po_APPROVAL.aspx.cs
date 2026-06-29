@@ -57,7 +57,7 @@ namespace IERP.PURCHASE
 
         private void SetVisibility(string[] arr)
         {
-            if (arr.Length < 65)
+            if (arr.Length < 100)
             {
                 return;
             }
@@ -74,15 +74,12 @@ namespace IERP.PURCHASE
             }
         }
 
-
-
-
         private void LoadPOApprovalData()
         {
             string connStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = @"SELECT ROW_NUMBER() OVER (ORDER BY PO_NO) AS SNo,
+                string query = @"SELECT ROW_NUMBER() OVER (ORDER BY PO_NO DESC) AS SNo,
                                     PO_NO AS PONumber,
                                     PO_COMPANYID AS CompanyID,
                                     PO_DIVISION,
@@ -91,8 +88,7 @@ namespace IERP.PURCHASE
                                     PO_TYPE AS POType,
                                     PO_TOTAL_AMT AS TotalAmount,
                                     PO_USERSTAMP AS UserName
-                             FROM PURCHASE_ORDER WHERE PO_STATUS='WFA' ORDER BY PO_NO DESC";  // Replace with actual table name
-
+                             FROM PURCHASE_ORDER WHERE PO_STATUS='WFA' ORDER BY PO_NO DESC"; // Replace with actual table name
                 using (SqlDataAdapter da = new SqlDataAdapter(query, con))
                 {
                     DataTable dt = new DataTable();
@@ -120,11 +116,10 @@ namespace IERP.PURCHASE
             string connStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
             using (SqlConnection con = new SqlConnection(connStr))
             {
-                string query = @"SELECT ROW_NUMBER() OVER (ORDER BY PO_PART_NO) AS SNO,
-                                PO_PART_NO, PO_PART_NAME, PO_QTY
-                         FROM PURCHASE_ORDERDETAILS
-                         WHERE PO_NO = @PONumber AND ATTR1 IS NULL";
-
+                string query = @"SELECT ROW_NUMBER() OVER (ORDER BY POD.PO_PART_NO) AS SNO,
+                                POD.PO_PART_NO, POD.PO_PART_NAME, POD.PO_QTY,PM.BASIC
+                         FROM PURCHASE_ORDERDETAILS POD JOIN PART_MASTER PM ON POD.PO_PART_NO = PM.PART_NO
+                         WHERE POD.PO_NO = @PONumber AND POD.ATTR1 IS NULL";
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@PONumber", poNumber);
@@ -145,36 +140,30 @@ namespace IERP.PURCHASE
             {
                 string poNumber = ViewState["SelectedPONumber"].ToString();
                 string connStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
-
                 using (SqlConnection con = new SqlConnection(connStr))
                 {
                     con.Open();
                     SqlTransaction transaction = con.BeginTransaction();
-
                     try
                     {
                         // 1. Update PO_Master
-                        string updatePOMaster = @"UPDATE PURCHASE_ORDERDETAILS 
+                        string updatePOMaster = @"UPDATE PURCHASE_ORDERDETAILS
                                           SET ATTR1 = 'Approved', PO_STATUS = 'Open'
                                           WHERE PO_NO = @PONumber";
-
                         using (SqlCommand cmd1 = new SqlCommand(updatePOMaster, con, transaction))
                         {
                             cmd1.Parameters.AddWithValue("@PONumber", poNumber);
                             int rowsAffected = cmd1.ExecuteNonQuery();
-
                             if (rowsAffected > 0)
                             {
                                 // 2. If successful, update second table (e.g., PO_Log)
-                                string updatePOLog = @"UPDATE PURCHASE_ORDER  SET ATTR1 = 'Approved', PO_STATUS = 'Open'
+                                string updatePOLog = @"UPDATE PURCHASE_ORDER SET ATTR1 = 'Approved', PO_STATUS = 'Open'
                                                WHERE PO_NO = @PONumber";
-
                                 using (SqlCommand cmd2 = new SqlCommand(updatePOLog, con, transaction))
                                 {
                                     cmd2.Parameters.AddWithValue("@PONumber", poNumber);
                                     cmd2.ExecuteNonQuery();
                                 }
-
                                 transaction.Commit();
                             }
                             else
@@ -184,7 +173,6 @@ namespace IERP.PURCHASE
                                 return;
                             }
                         }
-
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "HideModal", "$('#poDetailsModal').modal('hide');", true);
                         LoadPOApprovalData(); // Reload Grid
                     }
@@ -208,36 +196,30 @@ namespace IERP.PURCHASE
             {
                 string poNumber = ViewState["SelectedPONumber"].ToString();
                 string connStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
-
                 using (SqlConnection con = new SqlConnection(connStr))
                 {
                     con.Open();
                     SqlTransaction transaction = con.BeginTransaction();
-
                     try
                     {
                         // 1. Update PO_Master
-                        string updatePOMaster = @"UPDATE PURCHASE_ORDERDETAILS 
+                        string updatePOMaster = @"UPDATE PURCHASE_ORDERDETAILS
                                           SET ATTR1 = 'Rejected', PO_STATUS = 'Deactivated'
                                           WHERE PO_NO = @PONumber";
-
                         using (SqlCommand cmd1 = new SqlCommand(updatePOMaster, con, transaction))
                         {
                             cmd1.Parameters.AddWithValue("@PONumber", poNumber);
                             int rowsAffected = cmd1.ExecuteNonQuery();
-
                             if (rowsAffected > 0)
                             {
                                 // 2. If successful, update second table (e.g., PO_Log)
-                                string updatePOLog = @"UPDATE PURCHASE_ORDER  SET ATTR1 = 'Rejected', PO_STATUS = 'Deactivated'
+                                string updatePOLog = @"UPDATE PURCHASE_ORDER SET ATTR1 = 'Rejected', PO_STATUS = 'Deactivated'
                                                WHERE PO_NO = @PONumber";
-
                                 using (SqlCommand cmd2 = new SqlCommand(updatePOLog, con, transaction))
                                 {
                                     cmd2.Parameters.AddWithValue("@PONumber", poNumber);
                                     cmd2.ExecuteNonQuery();
                                 }
-
                                 transaction.Commit();
                             }
                             else
@@ -247,7 +229,6 @@ namespace IERP.PURCHASE
                                 return;
                             }
                         }
-
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "HideModal", "$('#poDetailsModal').modal('hide');", true);
                         LoadPOApprovalData(); // Reload Grid
                     }
@@ -269,11 +250,10 @@ namespace IERP.PURCHASE
         {
             string searchText = txtSearch.Value.Trim(); // use .Value if it's HTML input with runat="server"
             string connStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
-
             using (SqlConnection con = new SqlConnection(connStr))
             {
                 string query = @"
-           SELECT ROW_NUMBER() OVER (ORDER BY PO_NO) AS SNo,
+           SELECT ROW_NUMBER() OVER (ORDER BY PO_NO DESC) AS SNo,
                                     PO_NO AS PONumber,
                                     PO_COMPANYID AS CompanyID,
                                     PO_DIVISION,
@@ -283,15 +263,13 @@ namespace IERP.PURCHASE
                                     PO_TOTAL_AMT AS TotalAmount,
                                     PO_USERSTAMP AS UserName
                              FROM PURCHASE_ORDER
-            WHERE PO_NO LIKE @Search ";
-
+            WHERE PO_COMPANYNAME LIKE @Search AND PO_STATUS = 'WFA' 
+            ORDER BY PO_NO DESC";
                 SqlCommand cmd = new SqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@Search", "%" + searchText + "%");
-
                 SqlDataAdapter da = new SqlDataAdapter(cmd);
                 DataTable dt = new DataTable();
                 da.Fill(dt);
-
                 if (dt.Rows.Count > 0)
                 {
                     gvPOApproval.DataSource = dt;
@@ -306,21 +284,16 @@ namespace IERP.PURCHASE
             }
         }
 
-
         public static string ConvertAmountToWords(decimal number)
         {
             if (number < 0)
                 return "minus " + ConvertAmountToWords(Math.Abs(number));
-
             if (number == 0)
                 return "zero";
-
             string words = "";
-
             // Convert whole number part
             long wholeNumber = (long)number;
             words += ConvertWholeNumberToWords(wholeNumber);
-
             // Convert decimal part if it exists
             decimal fractionalPart = number - wholeNumber;
             if (fractionalPart > 0)
@@ -331,44 +304,35 @@ namespace IERP.PURCHASE
                     words += ConvertDigitToWord(digit) + " ";
                 }
             }
-
             return words.Trim();
-
             //return words.Trim() + " Rupees only";
         }
 
         private static string ConvertWholeNumberToWords(long number)
         {
             if (number == 0) return "zero";
-
             if (number < 0) return "minus " + ConvertWholeNumberToWords(Math.Abs(number));
-
             string words = "";
-
             if ((number / 10000000) > 0)
             {
                 words += ConvertWholeNumberToWords(number / 10000000) + " Crore ";
                 number %= 10000000;
             }
-
             if ((number / 100000) > 0)
             {
                 words += ConvertWholeNumberToWords(number / 100000) + " Lakh ";
                 number %= 100000;
             }
-
             if ((number / 1000) > 0)
             {
                 words += ConvertWholeNumberToWords(number / 1000) + " Thousand ";
                 number %= 1000;
             }
-
             if ((number / 100) > 0)
             {
                 words += ConvertWholeNumberToWords(number / 100) + " Hundred ";
                 number %= 100;
             }
-
             if (number > 0)
             {
                 if (words != "") words += "and ";
@@ -376,7 +340,6 @@ namespace IERP.PURCHASE
                               "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
                               "Seventeen", "Eighteen", "Nineteen" };
                 string[] tensMap = { "Zero", "Ten", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety" };
-
                 if (number < 20)
                     words += unitsMap[number];
                 else
@@ -386,7 +349,6 @@ namespace IERP.PURCHASE
                         words += " " + unitsMap[number % 10];
                 }
             }
-
             return words;
         }
 
@@ -395,6 +357,5 @@ namespace IERP.PURCHASE
             string[] digitsMap = { "zero", "One", "two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" };
             return digitsMap[int.Parse(digit.ToString())];
         }
-
     }
 }

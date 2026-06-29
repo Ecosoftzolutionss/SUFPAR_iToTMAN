@@ -36,9 +36,10 @@ namespace IERP
                 }
                 txtScan.Text = string.Empty;
                 txtScan.Focus();
+                BindDepartment1();
             }
             DetailGrid();
-
+          
             //lbalert.Visible = false;
         }
         private string[] GetPrivileges(string userId)
@@ -64,7 +65,7 @@ namespace IERP
 
         private void SetVisibility(string[] arr)
         {
-            if (arr.Length < 65)
+            if (arr.Length < 100)
             {
                 return;
             }
@@ -78,52 +79,111 @@ namespace IERP
                 btnSave.Visible = false;
             }
         }
-        private void DetailGrid()
+
+        protected void GridDetail_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType == DataControlRowType.DataRow)
+            {
+                string userId = Session["id"]?.ToString();
+                string[] privileges = GetPrivileges(userId);
+
+                if (privileges == null)  // safer check
+                {
+                    return;
+                }
+
+                string permission = privileges[53];  // ← you use it twice anyway, so one variable is enough
+
+                // Fix: index 4 = the "Option" column that contains the LinkButton
+                TableCell actionCell = e.Row.Cells[4];
+
+                var linkButtons = actionCell.Controls.OfType<LinkButton>().ToList();
+                LinkButton issueButton = linkButtons.FirstOrDefault(lb => lb.CommandName == "Issue");
+
+                if (issueButton != null)
+                {
+                    issueButton.Visible = permission == "2";
+                }
+            }
+        }
+        private void BindDepartment1()
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = @"
+SELECT DISTINCT WO_Department AS DEPT_NAME
+FROM tbl_WorkOrder
+ORDER BY DEPT_NAME;";
+
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    DropDownList1.DataSource = dt;
+                    DropDownList1.DataBind();
+                }
+            }
+
+            // Default option
+            DropDownList1.Items.Insert(0,
+                new ListItem("-- Select --", ""));
+        }
+        protected void ddlWODepartment_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string dept = DropDownList1.SelectedValue;
+
+            DetailGrid(dept);   // dept empty ayithe → all data
+        }
+
+        private void DetailGrid(string dept = "")
         {
             string connectionString = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
+
             string query = @"
- SELECT DISTINCT * 
-FROM [tbl_WorkOrder] 
-WHERE STATUS = 'Pending'";
+        SELECT DISTINCT *
+        FROM tbl_WorkOrder
+        WHERE STATUS = 'Pending'";
+
+            // department select ayithe matrame filter apply avvali
+            if (!string.IsNullOrEmpty(dept))
+            {
+                query += " AND WO_Department = @WO_Department";
+            }
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
+                    if (!string.IsNullOrEmpty(dept))
+                    {
+                        cmd.Parameters.AddWithValue("@WO_Department", dept);
+                    }
+
                     using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                     {
                         DataSet ds = new DataSet();
-                        try
-                        {
-                            con.Open();
-                            da.Fill(ds);
-                            con.Close();
+                        con.Open();
+                        da.Fill(ds);
+                        con.Close();
 
-                            if (ds.Tables[0].Rows.Count > 0)
-                            {
-                                GridDetail.DataSource = ds;
-                                GridDetail.DataBind();
-                                GridDetail.Visible = true;
-                            }
-                            else
-                            {
-                                ds.Tables[0].Rows.Add(ds.Tables[0].NewRow());
-                                GridDetail.DataSource = ds;
-                                GridDetail.DataBind();
-                                int columncount = GridDetail.Rows[0].Cells.Count;
-                                GridDetail.Rows[0].Cells.Clear();
-                                GridDetail.Rows[0].Cells.Add(new TableCell());
-                                GridDetail.Rows[0].Cells[0].ColumnSpan = columncount;
-                                GridDetail.Rows[0].Cells[0].Text = "No Records Found";
-                            }
-                        }
-                        catch (Exception ex)
+                        if (ds.Tables[0].Rows.Count > 0)
                         {
-                            if (con.State == ConnectionState.Open)
-                                con.Close();
-                            // Optionally log the error or display it
-                            GridDetail.Visible = false;
-                            // Example: Label1.Text = "Error: " + ex.Message;
+                            GridDetail.DataSource = ds;
+                            GridDetail.DataBind();
+                            GridDetail.Visible = true;
+                        }
+                        else
+                        {
+                            ds.Tables[0].Rows.Add(ds.Tables[0].NewRow());
+                            GridDetail.DataSource = ds;
+                            GridDetail.DataBind();
+                            int columncount = GridDetail.Rows[0].Cells.Count;
+                            GridDetail.Rows[0].Cells.Clear();
+                            GridDetail.Rows[0].Cells.Add(new TableCell());
+                            GridDetail.Rows[0].Cells[0].ColumnSpan = columncount;
+                            GridDetail.Rows[0].Cells[0].Text = "No Records Found";
                         }
                     }
                 }
@@ -133,6 +193,8 @@ WHERE STATUS = 'Pending'";
             if (GridDetail.Rows.Count > 0)
                 GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
         }
+
+
 
         protected void txtScan_TextChanged(object sender, EventArgs e)
         {
@@ -252,6 +314,182 @@ WHERE STATUS = 'Pending'";
             }
             return newMSNo;
         }
+        //protected void btnSave_Click(object sender, EventArgs e)
+        //{
+        //    try
+        //    {
+        //        string woid = txtwoid.Text.Trim();
+        //        string itemno = txtitemno.Text.Trim();
+        //        string itemname = txtitemname.Text.Trim();
+        //        string date = txtdate.Text.Trim();
+        //        string reqty = txtreqty.Text.Trim();
+        //        string mtno = txtmatreqno.Text.Trim();
+        //        //string issueDate = txtissuedate.Text.Trim();
+        //        //string line = txtline.Text.Trim();
+
+        //        decimal requestedQty = 0;
+        //        string msNo = GenerateNextMSNo();
+        //        decimal.TryParse(txtreqty.Text.Trim(), out requestedQty);
+
+        //        bool hasValidEntry = false;  // <-- flag to check at least one entry
+        //        foreach (GridViewRow gvrow1 in gvStock.Rows)
+        //        {
+        //            TextBox txtQty1 = (TextBox)gvrow1.FindControl("txtqty");
+
+        //            if (txtQty1 != null && !string.IsNullOrWhiteSpace(txtQty1.Text))
+        //            {
+        //                hasValidEntry = true; // found at least one
+        //                decimal issueQty1 = 0;
+        //                if (!decimal.TryParse(txtQty1.Text.Trim(), out issueQty1))
+        //                {
+        //                    lbalert.Visible = true;
+        //                    lbalert.Text = "Invalid quantity entered in row " + (gvrow1.RowIndex + 1) + ". Please enter a numeric value.";
+        //                    txtScan.Text = string.Empty;
+        //                    txtScan.Focus();
+        //                    return;
+        //                }
+
+        //                if (issueQty1 > requestedQty)
+        //                {
+        //                    lbalert.Visible = true;
+        //                    lbalert.Text = $"Error: Total issued quantity ({issueQty1}) exceeds requested quantity ({requestedQty})!";
+        //                    txtScan.Text = string.Empty;
+        //                    txtScan.Focus();
+        //                    return;
+        //                }
+        //            }
+        //        }
+
+        //        if (!hasValidEntry)  // 🚨 No quantity entered in any row
+        //        {
+        //            lbalert.Visible = true;
+        //            lbalert.Text = "Please enter at least one issue quantity before saving.";
+        //            txtScan.Text = string.Empty;
+        //            txtScan.Focus();
+        //            return;
+        //        }
+
+
+        //        // Validate total issued quantity against requested quantity
+
+        //        foreach (GridViewRow gvrow in gvStock.Rows)
+        //        {
+        //            TextBox txtQty = (TextBox)gvrow.FindControl("txtqty");
+        //            TextBox txtComment = (TextBox)gvrow.FindControl("txtcomment");
+        //            TextBox txtBatch = (TextBox)gvrow.FindControl("txtbat");
+        //            TextBox txtGrNo = (TextBox)gvrow.FindControl("txtgr");
+        //            TextBox txtStockQty = (TextBox)gvrow.FindControl("txtstockqty");
+
+        //            if (txtQty != null && !string.IsNullOrWhiteSpace(txtQty.Text))
+        //            {
+        //                decimal issueQty = Convert.ToDecimal(txtQty.Text);
+        //                decimal currentStock = Convert.ToDecimal(txtStockQty.Text);
+        //                string batchNo = txtBatch.Text;
+        //                string grNo = txtGrNo.Text;
+        //                string comment = txtComment.Text;
+
+        //                // 1. Insert into MATERIAL_ISSUE
+        //                string insertQry = @"INSERT INTO MATERIAL_ISSUE 
+        //        (MATREQ_NO,PART_NO,PART_NAME,ISSUED_QTY,STATUS,USER_STAMP,TIME_STAMP,BATCH_NO,MS_NO,GR_NO,COMMENT) 
+        //        VALUES (@MATREQ_NO, @PART_NO, @PART_NAME, @ISSUED_QTY, @STATUS, @Userstamp, @Timestamp,@BATCH_NO,@MS_NO,@GR_NO,@COMMENT)";
+
+        //                using (SqlConnection conn = new SqlConnection(connectionString))
+        //                {
+        //                    using (SqlCommand cmd = new SqlCommand(insertQry, conn))
+        //                    {
+        //                        cmd.Parameters.AddWithValue("@MATREQ_NO", mtno);
+        //                        cmd.Parameters.AddWithValue("@PART_NO", itemno);
+        //                        cmd.Parameters.AddWithValue("@PART_NAME", itemname);
+        //                        cmd.Parameters.AddWithValue("@ISSUED_QTY", issueQty);
+        //                        cmd.Parameters.AddWithValue("@STATUS", "ISSUED");
+        //                        cmd.Parameters.AddWithValue("@Userstamp", lbusername.Text);
+        //                        cmd.Parameters.AddWithValue("@Timestamp", DateTime.Now);
+        //                        cmd.Parameters.AddWithValue("@BATCH_NO", batchNo);
+        //                        cmd.Parameters.AddWithValue("@MS_NO", msNo);
+        //                        cmd.Parameters.AddWithValue("@GR_NO", grNo);
+        //                        cmd.Parameters.AddWithValue("@COMMENT", comment);
+        //                        conn.Open();
+        //                        cmd.ExecuteNonQuery();
+        //                        conn.Close();
+        //                    }
+        //                }
+
+        //                // 2. Update STORE_TRANSACTION (minus qty)
+        //                string updateStoreQry = "UPDATE STORE_TRANSACTION SET QTY = QTY - @Qty,UserStamp = @UserStamp,TimeStamp = @TimeStamp WHERE GR_NO = @GrNo AND PART_NO = @PartNo";
+        //                using (SqlConnection conn = new SqlConnection(connectionString))
+        //                {
+        //                    using (SqlCommand cmd = new SqlCommand(updateStoreQry, conn))
+        //                    {
+        //                        cmd.Parameters.AddWithValue("@Qty", issueQty);
+        //                        cmd.Parameters.AddWithValue("@GrNo", grNo);
+        //                        cmd.Parameters.AddWithValue("@PartNo", itemno);
+        //                        cmd.Parameters.AddWithValue("@Userstamp", lbusername.Text);
+        //                        cmd.Parameters.AddWithValue("@Timestamp", DateTime.Now);
+        //                        conn.Open();
+        //                        cmd.ExecuteNonQuery();
+        //                        conn.Close();
+        //                    }
+        //                }
+
+        //                // 3. Update STOCK (minus qty)
+        //                string updateStockQry = "UPDATE STOCK SET QTY = QTY - @Qty,F_USER_STAMP = @F_USER_STAMP,F_TIME_STAMP = @F_TIME_STAMP WHERE PART_ID = @PartNo";
+        //                using (SqlConnection conn = new SqlConnection(connectionString))
+        //                {
+        //                    using (SqlCommand cmd = new SqlCommand(updateStockQry, conn))
+        //                    {
+        //                        cmd.Parameters.AddWithValue("@Qty", issueQty);
+        //                        cmd.Parameters.AddWithValue("@PartNo", itemno);
+        //                        cmd.Parameters.AddWithValue("@F_USER_STAMP", lbusername.Text);
+        //                        cmd.Parameters.AddWithValue("@F_TIME_STAMP", DateTime.Now);
+        //                        conn.Open();
+        //                        cmd.ExecuteNonQuery();
+        //                        conn.Close();
+        //                    }
+        //                }
+
+        //                // 4. If required qty completed, close MATERIAL_REQUEST
+
+        //                string closeReqQry = "UPDATE MATERIAL_REQUEST SET STATUS = 'Closed' WHERE MATREQ_NO = @MATREQ_NO AND PART_NO = @PartNo";
+        //                using (SqlConnection conn = new SqlConnection(connectionString))
+        //                {
+        //                    using (SqlCommand cmd = new SqlCommand(closeReqQry, conn))
+        //                    {
+        //                        cmd.Parameters.AddWithValue("@MATREQ_NO", mtno);
+        //                        cmd.Parameters.AddWithValue("@PartNo", itemno);
+        //                        conn.Open();
+        //                        cmd.ExecuteNonQuery();
+        //                        conn.Close();
+        //                    }
+        //                }
+        //                string updqry2 = "UPDATE tbl_WorkOrder SET STATUS = 'Closed' WHERE WO_NO = @woid";
+        //                using (SqlConnection _con2 = new SqlConnection(connectionString))
+        //                {
+        //                    using (SqlCommand _cmd2 = new SqlCommand(updqry2, _con2))
+        //                    {
+        //                        _cmd2.Parameters.AddWithValue("@woid", woid);
+        //                        _con2.Open();
+        //                        _cmd2.ExecuteNonQuery();
+        //                        _con2.Close();
+        //                    }
+        //                }
+
+        //            }
+        //        }
+        //        DetailGrid();
+        //        lbalert.Visible = true;
+        //        lbalert.Text = "Data saved successfully!";
+        //        txtScan.Text = string.Empty;
+        //        txtScan.Focus();
+        //        return;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        lbalert.Visible = true;
+        //        lbalert.Text = "Error: " + ex.Message;
+        //        return;
+        //    }
+        //}
+
         protected void btnSave_Click(object sender, EventArgs e)
         {
             try
@@ -262,173 +500,156 @@ WHERE STATUS = 'Pending'";
                 string date = txtdate.Text.Trim();
                 string reqty = txtreqty.Text.Trim();
                 string mtno = txtmatreqno.Text.Trim();
-                //string issueDate = txtissuedate.Text.Trim();
-                //string line = txtline.Text.Trim();
 
                 decimal requestedQty = 0;
                 string msNo = GenerateNextMSNo();
                 decimal.TryParse(txtreqty.Text.Trim(), out requestedQty);
 
-                bool hasValidEntry = false;  // <-- flag to check at least one entry
+                bool hasValidEntry = false;
                 foreach (GridViewRow gvrow1 in gvStock.Rows)
                 {
                     TextBox txtQty1 = (TextBox)gvrow1.FindControl("txtqty");
-
                     if (txtQty1 != null && !string.IsNullOrWhiteSpace(txtQty1.Text))
                     {
-                        hasValidEntry = true; // found at least one
+                        hasValidEntry = true;
                         decimal issueQty1 = 0;
                         if (!decimal.TryParse(txtQty1.Text.Trim(), out issueQty1))
                         {
                             lbalert.Visible = true;
-                            lbalert.Text = "Invalid quantity entered in row " + (gvrow1.RowIndex + 1) + ". Please enter a numeric value.";
-                            txtScan.Text = string.Empty;
-                            txtScan.Focus();
+                            lbalert.Text = "Invalid quantity in row " + (gvrow1.RowIndex + 1);
                             return;
                         }
-
                         if (issueQty1 > requestedQty)
                         {
                             lbalert.Visible = true;
-                            lbalert.Text = $"Error: Total issued quantity ({issueQty1}) exceeds requested quantity ({requestedQty})!";
-                            txtScan.Text = string.Empty;
-                            txtScan.Focus();
+                            lbalert.Text = $"Issued quantity ({issueQty1}) exceeds requested ({requestedQty})!";
                             return;
                         }
                     }
                 }
 
-                if (!hasValidEntry)  // 🚨 No quantity entered in any row
+                if (!hasValidEntry)
                 {
                     lbalert.Visible = true;
-                    lbalert.Text = "Please enter at least one issue quantity before saving.";
-                    txtScan.Text = string.Empty;
-                    txtScan.Focus();
+                    lbalert.Text = "Please enter at least one issue quantity.";
                     return;
                 }
 
-
-                // Validate total issued quantity against requested quantity
-
-                foreach (GridViewRow gvrow in gvStock.Rows)
+                // ✅ TRANSACTION START - EK CONNECTION, EK TRANSACTION
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
-                    TextBox txtQty = (TextBox)gvrow.FindControl("txtqty");
-                    TextBox txtComment = (TextBox)gvrow.FindControl("txtcomment");
-                    TextBox txtBatch = (TextBox)gvrow.FindControl("txtbat");
-                    TextBox txtGrNo = (TextBox)gvrow.FindControl("txtgr");
-                    TextBox txtStockQty = (TextBox)gvrow.FindControl("txtstockqty");
+                    conn.Open();
+                    SqlTransaction transaction = conn.BeginTransaction();
 
-                    if (txtQty != null && !string.IsNullOrWhiteSpace(txtQty.Text))
+                    try
                     {
-                        decimal issueQty = Convert.ToDecimal(txtQty.Text);
-                        decimal currentStock = Convert.ToDecimal(txtStockQty.Text);
-                        string batchNo = txtBatch.Text;
-                        string grNo = txtGrNo.Text;
-                        string comment = txtComment.Text;
-
-                        // 1. Insert into MATERIAL_ISSUE
-                        string insertQry = @"INSERT INTO MATERIAL_ISSUE 
-                (MATREQ_NO,PART_NO,PART_NAME,ISSUED_QTY,STATUS,USER_STAMP,TIME_STAMP,BATCH_NO,MS_NO,GR_NO,COMMENT) 
-                VALUES (@MATREQ_NO, @PART_NO, @PART_NAME, @ISSUED_QTY, @STATUS, @Userstamp, @Timestamp,@BATCH_NO,@MS_NO,@GR_NO,@COMMENT)";
-
-                        using (SqlConnection conn = new SqlConnection(connectionString))
+                        foreach (GridViewRow gvrow in gvStock.Rows)
                         {
-                            using (SqlCommand cmd = new SqlCommand(insertQry, conn))
+                            TextBox txtQty = (TextBox)gvrow.FindControl("txtqty");
+                            TextBox txtComment = (TextBox)gvrow.FindControl("txtcomment");
+                            TextBox txtBatch = (TextBox)gvrow.FindControl("txtbat");
+                            TextBox txtGrNo = (TextBox)gvrow.FindControl("txtgr");
+                            TextBox txtStockQty = (TextBox)gvrow.FindControl("txtstockqty");
+
+                            if (txtQty != null && !string.IsNullOrWhiteSpace(txtQty.Text))
                             {
-                                cmd.Parameters.AddWithValue("@MATREQ_NO", mtno);
-                                cmd.Parameters.AddWithValue("@PART_NO", itemno);
-                                cmd.Parameters.AddWithValue("@PART_NAME", itemname);
-                                cmd.Parameters.AddWithValue("@ISSUED_QTY", issueQty);
-                                cmd.Parameters.AddWithValue("@STATUS", "ISSUED");
-                                cmd.Parameters.AddWithValue("@Userstamp", lbusername.Text);
-                                cmd.Parameters.AddWithValue("@Timestamp", DateTime.Now);
-                                cmd.Parameters.AddWithValue("@BATCH_NO", batchNo);
-                                cmd.Parameters.AddWithValue("@MS_NO", msNo);
-                                cmd.Parameters.AddWithValue("@GR_NO", grNo);
-                                cmd.Parameters.AddWithValue("@COMMENT", comment);
-                                conn.Open();
-                                cmd.ExecuteNonQuery();
-                                conn.Close();
+                                decimal issueQty = Convert.ToDecimal(txtQty.Text);
+                                string batchNo = txtBatch.Text;
+                                string grNo = txtGrNo.Text;
+                                string comment = txtComment.Text;
+
+                                // 1. INSERT into MATERIAL_ISSUE
+                                string insertQry = @"INSERT INTO MATERIAL_ISSUE 
+                        (MATREQ_NO,PART_NO,PART_NAME,ISSUED_QTY,STATUS,USER_STAMP,TIME_STAMP,BATCH_NO,MS_NO,GR_NO,COMMENT) 
+                        VALUES (@MATREQ_NO, @PART_NO, @PART_NAME, @ISSUED_QTY, @STATUS, @Userstamp, @Timestamp,@BATCH_NO,@MS_NO,@GR_NO,@COMMENT)";
+
+                                using (SqlCommand cmd = new SqlCommand(insertQry, conn, transaction))
+                                {
+                                    cmd.Parameters.AddWithValue("@MATREQ_NO", mtno);
+                                    cmd.Parameters.AddWithValue("@PART_NO", itemno);
+                                    cmd.Parameters.AddWithValue("@PART_NAME", itemname);
+                                    cmd.Parameters.AddWithValue("@ISSUED_QTY", issueQty);
+                                    cmd.Parameters.AddWithValue("@STATUS", "ISSUED");
+                                    cmd.Parameters.AddWithValue("@Userstamp", lbusername.Text);
+                                    cmd.Parameters.AddWithValue("@Timestamp", DateTime.Now);
+                                    cmd.Parameters.AddWithValue("@BATCH_NO", batchNo);
+                                    cmd.Parameters.AddWithValue("@MS_NO", msNo);
+                                    cmd.Parameters.AddWithValue("@GR_NO", grNo);
+                                    cmd.Parameters.AddWithValue("@COMMENT", comment);
+                                    cmd.ExecuteNonQuery();
+                                }
+
+                                // 2. UPDATE STORE_TRANSACTION (minus qty)
+                                string updateStoreQry = "UPDATE STORE_TRANSACTION SET QTY = QTY - @Qty,UserStamp = @UserStamp,TimeStamp = @TimeStamp WHERE GR_NO = @GrNo AND PART_NO = @PartNo";
+                                using (SqlCommand cmd = new SqlCommand(updateStoreQry, conn, transaction))
+                                {
+                                    cmd.Parameters.AddWithValue("@Qty", issueQty);
+                                    cmd.Parameters.AddWithValue("@GrNo", grNo);
+                                    cmd.Parameters.AddWithValue("@PartNo", itemno);
+                                    cmd.Parameters.AddWithValue("@UserStamp", lbusername.Text);
+                                    cmd.Parameters.AddWithValue("@Timestamp", DateTime.Now);
+                                    cmd.ExecuteNonQuery();
+                                }
+
+                                // 3. UPDATE STOCK (minus qty)
+                                string updateStockQry = "UPDATE STOCK SET QTY = QTY - @Qty,F_USER_STAMP = @F_USER_STAMP,F_TIME_STAMP = @F_TIME_STAMP WHERE PART_ID = @PartNo";
+                                using (SqlCommand cmd = new SqlCommand(updateStockQry, conn, transaction))
+                                {
+                                    cmd.Parameters.AddWithValue("@Qty", issueQty);
+                                    cmd.Parameters.AddWithValue("@PartNo", itemno);
+                                    cmd.Parameters.AddWithValue("@F_USER_STAMP", lbusername.Text);
+                                    cmd.Parameters.AddWithValue("@F_TIME_STAMP", DateTime.Now);
+                                    cmd.ExecuteNonQuery();
+                                }
+
+                                // 4. UPDATE MATERIAL_REQUEST
+                                string closeReqQry = "UPDATE MATERIAL_REQUEST SET STATUS = 'Closed' WHERE MATREQ_NO = @MATREQ_NO AND PART_NO = @PartNo";
+                                using (SqlCommand cmd = new SqlCommand(closeReqQry, conn, transaction))
+                                {
+                                    cmd.Parameters.AddWithValue("@MATREQ_NO", mtno);
+                                    cmd.Parameters.AddWithValue("@PartNo", itemno);
+                                    cmd.ExecuteNonQuery();
+                                }
+
+                                // 5. UPDATE tbl_WorkOrder
+                                string updqry2 = "UPDATE tbl_WorkOrder SET STATUS = 'Closed' WHERE WO_NO = @woid";
+                                using (SqlCommand cmd = new SqlCommand(updqry2, conn, transaction))
+                                {
+                                    cmd.Parameters.AddWithValue("@woid", woid);
+                                    cmd.ExecuteNonQuery();
+                                }
                             }
                         }
 
-                        // 2. Update STORE_TRANSACTION (minus qty)
-                        string updateStoreQry = "UPDATE STORE_TRANSACTION SET QTY = QTY - @Qty,UserStamp = @UserStamp,TimeStamp = @TimeStamp WHERE GR_NO = @GrNo AND PART_NO = @PartNo";
-                        using (SqlConnection conn = new SqlConnection(connectionString))
-                        {
-                            using (SqlCommand cmd = new SqlCommand(updateStoreQry, conn))
-                            {
-                                cmd.Parameters.AddWithValue("@Qty", issueQty);
-                                cmd.Parameters.AddWithValue("@GrNo", grNo);
-                                cmd.Parameters.AddWithValue("@PartNo", itemno);
-                                cmd.Parameters.AddWithValue("@Userstamp", lbusername.Text);
-                                cmd.Parameters.AddWithValue("@Timestamp", DateTime.Now);
-                                conn.Open();
-                                cmd.ExecuteNonQuery();
-                                conn.Close();
-                            }
-                        }
-
-                        // 3. Update STOCK (minus qty)
-                        string updateStockQry = "UPDATE STOCK SET QTY = QTY - @Qty,F_USER_STAMP = @F_USER_STAMP,F_TIME_STAMP = @F_TIME_STAMP WHERE PART_ID = @PartNo";
-                        using (SqlConnection conn = new SqlConnection(connectionString))
-                        {
-                            using (SqlCommand cmd = new SqlCommand(updateStockQry, conn))
-                            {
-                                cmd.Parameters.AddWithValue("@Qty", issueQty);
-                                cmd.Parameters.AddWithValue("@PartNo", itemno);
-                                cmd.Parameters.AddWithValue("@F_USER_STAMP", lbusername.Text);
-                                cmd.Parameters.AddWithValue("@F_TIME_STAMP", DateTime.Now);
-                                conn.Open();
-                                cmd.ExecuteNonQuery();
-                                conn.Close();
-                            }
-                        }
-
-                        // 4. If required qty completed, close MATERIAL_REQUEST
-
-                        string closeReqQry = "UPDATE MATERIAL_REQUEST SET STATUS = 'Closed' WHERE MATREQ_NO = @MATREQ_NO AND PART_NO = @PartNo";
-                        using (SqlConnection conn = new SqlConnection(connectionString))
-                        {
-                            using (SqlCommand cmd = new SqlCommand(closeReqQry, conn))
-                            {
-                                cmd.Parameters.AddWithValue("@MATREQ_NO", mtno);
-                                cmd.Parameters.AddWithValue("@PartNo", itemno);
-                                conn.Open();
-                                cmd.ExecuteNonQuery();
-                                conn.Close();
-                            }
-                        }
-                        string updqry2 = "UPDATE tbl_WorkOrder SET STATUS = 'Closed' WHERE WO_NO = @woid";
-                        using (SqlConnection _con2 = new SqlConnection(connectionString))
-                        {
-                            using (SqlCommand _cmd2 = new SqlCommand(updqry2, _con2))
-                            {
-                                _cmd2.Parameters.AddWithValue("@woid", woid);
-                                _con2.Open();
-                                _cmd2.ExecuteNonQuery();
-                                _con2.Close();
-                            }
-                        }
-
+                        // ✅ SABB SUCCESS - COMMIT TRANSACTION
+                        transaction.Commit();
+                        DetailGrid();
+                        lbalert.Visible = true;
+                        lbalert.Text = "Data saved successfully!";
+                        txtScan.Text = string.Empty;
+                        txtScan.Focus();
+                    }
+                    catch (Exception ex)
+                    {
+                        // ❌ ERROR - ROLLBACK TRANSACTION (sabb undo ho jayega)
+                        transaction.Rollback();
+                        lbalert.Visible = true;
+                        lbalert.Text = "Error: " + ex.Message + " - All changes have been rolled back.";
+                        Utilities.LogErrors(ex);
+                    }
+                    finally
+                    {
+                        conn.Close();
                     }
                 }
-                DetailGrid();
-                lbalert.Visible = true;
-                lbalert.Text = "Data saved successfully!";
-                txtScan.Text = string.Empty;
-                txtScan.Focus();
-                return;
             }
             catch (Exception ex)
             {
                 lbalert.Visible = true;
                 lbalert.Text = "Error: " + ex.Message;
-                return;
+                Utilities.LogErrors(ex);
             }
         }
-
-
         protected void Issue_Command(object sender, CommandEventArgs e)
         {
             string[] args = e.CommandArgument.ToString().Split('|');

@@ -2,6 +2,9 @@
 
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+
+
+
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
     <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>
     <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
@@ -10,20 +13,7 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
-    <script type="text/javascript">
-        $(document).ready(function () {
-            var textContainer = $("#<%= lbalert.ClientID %>");
-            setTimeout(function () {
-                textContainer.removeClass("blinking-text");
-                textContainer.hide();
-            }, 5000);
-        });
 
-        // Client-side validation for Issued Qty
-
-
-
-    </script>
     <style>
         @keyframes blink {
             0% { opacity: 1; color: red; }
@@ -31,7 +21,7 @@
             100% { opacity: 1; color: red; }
         }
         .blinking-text {
-            animation: blink 1s infinite;
+           color: red;
         }
         .MOT th {
             background: #005BAC;
@@ -114,7 +104,8 @@
                                         <%# Container.DataItemIndex + 1 %>
                                     </ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:BoundField DataField="MATREQ_NO" HeaderText="Material Req No" />
+                                <%--<asp:BoundField DataField="MATREQ_NO" HeaderText="Material Req No" />--%>
+                                <asp:BoundField DataField="WO_NO" HeaderText="Material Req No" />
                                 <asp:BoundField DataField="PART_NO" HeaderText="Part No" />
                                 <asp:BoundField DataField="PART_NAME" HeaderText="Part Name" />
                 <%--                <asp:BoundField DataField="REQ_OTY" HeaderText="Material Req Qty" />--%>
@@ -146,12 +137,11 @@
                 </div>
             </div>
             <div style="text-align: center; margin-top: 20px;">
-                <asp:Button ID="btnSave" runat="server" Text="Save" CssClass="btn SaveButton" OnClick="btnSave_Click" />
+                <asp:Button ID="btnSave" runat="server" Text="Save" CssClass="btn SaveButton" OnClick="btnSave_Click" OnClientClick="hideSaveButton();"/>
                 <asp:Button ID="btnClear" runat="server" Text="Clear" CssClass="btn ClearButton" OnClick="btnClear_Click" Visible="false"/>
             </div>
         </div>
 
-                            <asp:Button ID="btnToggleOutputGrid" runat="server" Text="Show Output Parts" OnClick="btnToggleOutputGrid_Click" CssClass="btn SaveButton" style="    height: 33px;"/>
 <asp:GridView ID="gvOutputParts" runat="server" AutoGenerateColumns="False" CssClass="table table-bordered">
     <Columns>
           <asp:TemplateField HeaderText="S.No" ItemStyle-HorizontalAlign="Center">
@@ -168,6 +158,12 @@
     </div>
     <asp:Label ID="lbldep" runat="server" Visible="false"></asp:Label>
     <asp:Label ID="lbldiv" runat="server" Visible="false"></asp:Label>
+
+                            <script type="text/javascript">
+                                function hideSaveButton() {
+                                    document.getElementById('<%= btnSave.ClientID %>').style.display = 'none';
+                                }
+                            </script>
   <script type="text/javascript">
       $(document).ready(function () {
           $("#<%= gvSubParts.ClientID %>").DataTable({
@@ -187,49 +183,58 @@
 
       function isNumberKey(evt) {
           var charCode = evt.which ? evt.which : evt.keyCode;
-          var inputField = evt.target;
-          if (charCode < 48 || charCode > 57) {
-              return false;
+
+          // Allow: numbers (48-57), dot (46), backspace (8), delete (46), arrows (37-40)
+          if (
+              (charCode >= 48 && charCode <= 57) ||
+              charCode === 46 ||
+              charCode === 8 ||
+              (charCode >= 37 && charCode <= 40)
+          ) {
+              return true;
           }
-          //if (inputField.value.length === 0 && !(charCode === 55 || charCode === 56 || charCode === 57)) {
-          //    return false;
-          //}
-          return true;
+
+          return false;
       }
 
+
       function validateQtyLimit(element) {
-          // Get the entered quantity
+
+          // Allow empty while typing
+          if (element.value.trim() === "") return;
+
           var enteredQty = parseFloat(element.value);
-          // Get the row containing the TextBox
           var row = element.closest('tr');
 
           var reqQty = parseFloat(row.querySelector('input[id*="txtreqqty"]').value);
-          // Get the error message span in the same row
           var errorSpan = row.querySelector('.error-message');
 
-          // Validate the entered quantity
-          if (!isNaN(enteredQty) && !isNaN(reqQty) && enteredQty > reqQty) {
-              // Show error message
+          // If invalid number, stop
+          if (isNaN(enteredQty)) return;
+
+          // Validate ONLY when user enters full number
+          if (enteredQty > reqQty) {
               errorSpan.textContent = 'Entered quantity cannot exceed Req (' + reqQty + ')';
               errorSpan.style.display = 'inline';
-              // Highlight the input with red border
-              element.style.border = '2px solid red';
-              // Clear the input
-              element.value = '';
 
-              // Reset error message and border after 1.5 seconds
+              element.style.border = '2px solid red';
+
+              // Do NOT clear immediately → allow user to fix
               setTimeout(function () {
+                  element.value = '';
                   errorSpan.textContent = '';
                   errorSpan.style.display = 'none';
                   element.style.border = '1px solid #ccc';
-              }, 1500);
+              }, 1200);
+
           } else {
-              // Clear any previous error
+              // Correct value
               errorSpan.textContent = '';
               errorSpan.style.display = 'none';
               element.style.border = '1px solid #ccc';
           }
       }
+
 
 
       function showError($error, $element, message) {

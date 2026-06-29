@@ -33,12 +33,12 @@ namespace IERP
                 Response.Redirect("~/Login.aspx");
             }
             lbusername.Text = Session["disname"].ToString();
-         
+
             if (!IsPostBack)
             {
                 fgpart();
-                inputpart();             
-                outputpart(); 
+                inputpart();
+                outputpart();
                 process();
                 DataTable dt1 = ViewState["GridData1"] as DataTable;
 
@@ -59,6 +59,14 @@ namespace IERP
 
                 }
 
+            }
+            else
+            {
+                if (Request["__EVENTTARGET"] == "DeleteBOMWithReason")
+                {
+                    string arg = Request["__EVENTARGUMENT"];
+                    HandleDeleteWithReason(arg);
+                }
             }
             lbalert.Visible = false;
             btn_SaveTransport.Visible = false;
@@ -93,7 +101,7 @@ namespace IERP
 
         private void SetVisibility(string[] arr)
         {
-            if (arr.Length < 65)
+            if (arr.Length < 100)
             {
                 //Response.Write("Invalid privilege array length: " + arr.Length);
                 return;
@@ -102,7 +110,7 @@ namespace IERP
 
             string permission = arr[13];
 
-       
+
             if (permission == "2")
             {
                 Add.Visible = true;
@@ -137,7 +145,8 @@ namespace IERP
            MAX(OUTPART_NAME) AS OUTPART_NAME,
            MAX(STATUS) AS STATUS,
            MAX(USER_STAMP) AS USER_STAMP,
-           MAX(TIME_STAMP) AS TIME_STAMP
+           MAX(TIME_STAMP) AS TIME_STAMP,
+          MAX(CAST(FGQC AS INT)) AS FGQC
     FROM BOM
     GROUP BY BOM_NO
     ORDER BY MAX(ID) DESC", con);
@@ -172,7 +181,7 @@ namespace IERP
         {
             con.Open();
             SqlCommand com2 = new SqlCommand("select  ID,(PART_NO + ' | ' + PART_NAME) as PART_ID from PART_MASTER WHERE type = 'FINISHED GOODS' OR type = 'SUB-FG'", con);
-            // table name   
+            // table named   
             SqlDataAdapter sda2 = new SqlDataAdapter(com2);
             DataTable dt2 = new DataTable();
             sda2.Fill(dt2);
@@ -245,7 +254,7 @@ namespace IERP
 
             con.Close();
         }
-        
+
         public void process()
         {
             con.Open();
@@ -312,20 +321,21 @@ namespace IERP
             {
                 return;
             }
-            
-            if (dt1.Rows.Count == 0)
+            if (dt1 == null || dt1.Rows.Count == 0)
             {
                 dt1 = CreateDataTable();
             }
-
-
+            // ★ NEW: Ensure "Bom_Value" column exists
+            if (!dt1.Columns.Contains("Bom_Value"))
+            {
+                dt1.Columns.Add("Bom_Value", typeof(string));
+            }
             string partno = ddlpartno.SelectedItem.Text;
             string usage = txtusage.Text;
-
+            string bomval = bomvalue.Text; // ★ NEW: BOM Value from TextBox
             String[] str = ddlpartno.SelectedItem.ToString().Split('|');
             string partno1 = str[0].Trim(); //company id
             string partname = str[1].Trim(); //name
-
             bool exists = dt1.AsEnumerable().Any(row => row["Input_Part"].ToString() == partno1);
             if (exists)
             {
@@ -333,23 +343,20 @@ namespace IERP
                 lbalert.Text = "This part is already added.";
                 return;
             }
-
-
             DataRow dr1 = dt1.NewRow();
             dr1["SNo"] = dt1.Rows.Count + 1;
-
             dr1["Input_Part"] = partno1;
             dr1["Input_Name"] = partname;
             dr1["Usage"] = usage;
+            dr1["Bom_Value"] = bomval; // ★ NEW: Add BOM Value to row
             dt1.Rows.Add(dr1);
-
             // Save the updated DataTables and rebind the GridViews
             ViewState["GridData1"] = dt1;
             BindGrid1(dt1);
-
             ddlfgpartno.Enabled = false;
             ddlpartno.SelectedIndex = -1;
             txtusage.Text = "";
+            bomvalue.Text = ""; // ★ NEW: Clear BOM Value TextBox
             btn_SaveTransport.Visible = true;
             btn_clear.Visible = true;
         }
@@ -359,6 +366,7 @@ namespace IERP
             public string InputName { get; set; }
             public string Usage { get; set; }
             public string InputPart { get; set; }
+            public string BomValue { get; set; } // ★ NEW: BOM Value property
         }
 
         private List<GridData> GetGridData()
@@ -372,19 +380,21 @@ namespace IERP
                     InputPart = ((TextBox)row.FindControl("txtippart")).Text,
                     InputName = ((TextBox)row.FindControl("txtipname")).Text,
                     Usage = ((TextBox)row.FindControl("txtusage")).Text,
+                    BomValue = ((TextBox)row.FindControl("txtbomvalue")).Text, // ★ NEW: BOM Value from grid TextBox (assume control ID: txtbomvalue)
                 };
                 GridDataList.Add(data);
                 // Check if the row is not being deleted
                 //if (!((TextBox)row.FindControl("txtiptype")).Text.Equals("deleted"))
                 //{
-                //    var dat = new GridData
-                //    {
-                //        //InputType = ((TextBox)row.FindControl("txtiptype")).Text,
-                //        InputPart = ((TextBox)row.FindControl("txtippart")).Text,
-                //        InputName = ((TextBox)row.FindControl("txtipname")).Text,
-                //        Usage = ((TextBox)row.FindControl("txtusage")).Text,
-                //    };
-                //    GridDataList.Add(dat);
+                // var dat = new GridData
+                // {
+                // //InputType = ((TextBox)row.FindControl("txtiptype")).Text,
+                // InputPart = ((TextBox)row.FindControl("txtippart")).Text,
+                // InputName = ((TextBox)row.FindControl("txtipname")).Text,
+                // Usage = ((TextBox)row.FindControl("txtusage")).Text,
+                // BomValue = ((TextBox)row.FindControl("txtbomvalue")).Text,
+                // };
+                // GridDataList.Add(dat);
                 //}
             }
             return GridDataList;
@@ -399,34 +409,41 @@ namespace IERP
                 btn_clear.Visible = true;
                 return;
             }
-
-
-
-
-
-
             String[] str_ = ddlfgpartno.SelectedItem.ToString().Split('|');
             string fgpart = str_[0].Trim(); //company id
             string fgname = str_[1].Trim(); //name
-
-
             string process = ddlprocess.SelectedItem.Text;
-
+            bool fgqc = chkFGQC.Checked;
             //Validationtextox();
             //if (lbalert.Visible)
             //{
-            //    return;
+            // return;
             //}
             var GridData = GetGridData();
-
             string intype = "";
             string inpart = "";
             string inname = "";
             string usage = "";
-
+            string bomval = ""; // ★ NEW: BOM Value
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
                 conn.Open();
+                string checkQuery = "SELECT COUNT(*) FROM BOM WHERE FGINPART_NO = @FGPart";
+                using (SqlCommand checkCmd = new SqlCommand(checkQuery, conn))
+                {
+                    checkCmd.Parameters.AddWithValue("@FGPart", fgpart);
+
+                    int existingCount = (int)checkCmd.ExecuteScalar();
+
+                    if (existingCount > 0)
+                    {
+                        lbalert.Visible = true;
+                        lbalert.Text = "BOM already exists for FG Part No: " + fgpart + ". Duplicate BOM not allowed!";
+                        btn_SaveTransport.Visible = true;
+                        btn_clear.Visible = true;
+                        return; // Stop execution - no insert
+                    }
+                }
                 string nextBOMNumber = GenerateNextBOMNumber(conn);
                 using (SqlTransaction transaction = conn.BeginTransaction())
                 {
@@ -438,18 +455,42 @@ namespace IERP
                             inpart = item.InputPart;
                             inname = item.InputName;
                             usage = item.Usage;
-
-                            //if (inpart  == oppart)
-                            //{
-                            //    lbalert.Visible = true;
-                            //    lbalert.Text = "Input Part And Output Part Should Not Be Same ";
-                            //    btn_SaveTransport.Visible = true;
-                            //    btn_clear.Visible = true;
-                            //    return;
-                            //}
-
-                            string query1 = "INSERT INTO BOM (BOM_NO,FGINPART_NO,FGINPART_NAME,PROCESS,INPART_NO,INPART_NAME,USAGE,USER_STAMP,TIME_STAMP) VALUES (@BOMNumber, @FGPart, @FGName, @Process, @InpartNo, @InpartName, @Usage, @Userstamp, @Timestamp)";
-                           
+                            bomval = item.BomValue; // ★ NEW: Get BOM Value per item
+                                                    //if (inpart == oppart)
+                                                    //{
+                                                    // lbalert.Visible = true;
+                                                    // lbalert.Text = "Input Part And Output Part Should Not Be Same ";
+                                                    // btn_SaveTransport.Visible = true;
+                                                    // btn_clear.Visible = true;
+                                                    // return;
+                                                    //}
+                                                    //string query1 = "INSERT INTO BOM (BOM_NO,FGINPART_NO,FGINPART_NAME,PROCESS,INPART_NO,INPART_NAME,USAGE,USER_STAMP,TIME_STAMP) VALUES (@BOMNumber, @FGPart, @FGName, @Process, @InpartNo, @InpartName, @Usage, @Userstamp, @Timestamp)";
+                            string query1 = @"INSERT INTO BOM (
+ BOM_NO,
+ FGINPART_NO,
+ FGINPART_NAME,
+ PROCESS,
+ INPART_NO,
+ INPART_NAME,
+ USAGE,
+ FGQC,
+ BOM_VALUE,
+ USER_STAMP,
+ TIME_STAMP
+)
+VALUES (
+ @BOMNumber,
+ @FGPart,
+ @FGName,
+ @Process,
+ @InpartNo,
+ @InpartName,
+ @Usage,
+ @FGQC,
+ @BomValue,
+ @Userstamp,
+ @Timestamp
+)"; // ★ UPDATED: Added BOM_VALUE to INSERT
                             using (SqlCommand cmd1 = new SqlCommand(query1, conn, transaction))
                             {
                                 //@BOMNumber, @Process, @InpartNo, @InpartName, @InputType, @Usage, @Cavity, @OutputType, @OutPartNo, @OutPartName, @HSN, @Rate, @InvoiceQty, @ActualQty, @ActualQty, @TrolleyNumber, @Deviation, @SGST, @CGST, @IGST, @SGSTAmt, @CGSTAmt, @IGSTAmt, @TotalAmt, @Userstamp, @Timestamp
@@ -462,25 +503,30 @@ namespace IERP
                                 //cmd1.Parameters.AddWithValue("@InputType", item.InputType);
                                 cmd1.Parameters.AddWithValue("@Usage", item.Usage);
                                 cmd1.Parameters.AddWithValue("@Userstamp", lbusername.Text);
-                                cmd1.Parameters.AddWithValue("@Timestamp", DateTime.Now.ToString("yyyy-MM-dd hh:mm:ss:fff"));
+                                cmd1.Parameters.AddWithValue("@Timestamp", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff")); // ★ FIXED: HH for 24-hour format
+                                cmd1.Parameters.AddWithValue("@FGQC", fgqc ? 1 : 0);
+                                cmd1.Parameters.AddWithValue("@BomValue", string.IsNullOrWhiteSpace(item.BomValue) ? (object)DBNull.Value : decimal.Parse(item.BomValue)); // ★ NEW: Add BOM_VALUE parameter
                                 cmd1.ExecuteNonQuery();
                             }
                         }
                         transaction.Commit();
                         ddlfgpartno.SelectedIndex = 0;
                         ddlprocess.SelectedIndex = 0;
-
                         ddlpartno.SelectedIndex = 0;
                         txtusage.Text = "";
-
+                        bomvalue.Text = ""; // ★ NEW: Clear BOM Value TextBox
                         ClearGrids();
                         DetailGrid();
+                        ddlfgpartno.Enabled = true;
                         lbalert.Visible = true;
                         lbalert.Text = Alerts.Saved;
                     }
                     catch (Exception ex)
                     {
                         transaction.Rollback();
+                        lbalert.Visible = true;
+                        lbalert.Text = "Error saving data: " + ex.Message; // ★ NEW: Show error message
+                        Utilities.LogErrors(ex); // Assuming you have a logging utility
                     }
                 }
             }
@@ -494,7 +540,7 @@ namespace IERP
             txtusage.Text = "";
             //ddlfgpartno.Enabled = true;
         }
-        
+
         public void Validationtextox2()
         {
             String[] str_ = ddlfgpartno.SelectedItem.ToString().Split('|');
@@ -545,7 +591,7 @@ namespace IERP
         }
 
         public void Validationtextox1()
-        {            
+        {
             //if (ddlpartno.SelectedItem.Text.Trim() == ddloppart.SelectedItem.Text.Trim())
             //{
             //    lbalert.Visible = true;
@@ -591,10 +637,8 @@ namespace IERP
                 string[] args = e.CommandArgument.ToString().Split('|');
                 string fgInPartNo = args[0]; // FGINPART_NO
                 string bomNo = args[1]; // BOM_NO
-
-                // Fetch BOM details from the database
+                                        // Fetch BOM details from the database
                 DataTable bomData = GetBomDetails(fgInPartNo, bomNo);
-
                 // Check if data exists
                 if (bomData == null || bomData.Rows.Count == 0)
                 {
@@ -602,16 +646,13 @@ namespace IERP
                     lbalert.Text = "No data found for the selected BOM.";
                     return;
                 }
-
                 // Set license context for EPPlus
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-
                 // Create Excel package
                 using (ExcelPackage package = new ExcelPackage())
                 {
                     // Create worksheet
                     var ws = package.Workbook.Worksheets.Add("BOM Details");
-
                     // Set headers to match GridView
                     ws.Cells[1, 1].Value = "S.No";
                     ws.Cells[1, 2].Value = "BOM No";
@@ -621,16 +662,17 @@ namespace IERP
                     ws.Cells[1, 6].Value = "Inpart No";
                     ws.Cells[1, 7].Value = "Inpart Name";
                     ws.Cells[1, 8].Value = "Usage";
-
-                    // Format headers
-                    using (var range = ws.Cells[1, 1, 1, 8])
+                    //abu
+                    ws.Cells[1, 9].Value = "FG QC";
+                    ws.Cells[1, 10].Value = "Bom Value"; // ★ NEW: Bom Value column
+                                                         // Format headers
+                    using (var range = ws.Cells[1, 1, 1, 10]) // Updated to 10 columns
                     {
                         range.Style.Font.Bold = true;
                         range.Style.Fill.PatternType = ExcelFillStyle.Solid;
                         range.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
                         range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     }
-
                     // Populate data
                     int rowIndex = 2;
                     for (int i = 0; i < bomData.Rows.Count; i++)
@@ -644,15 +686,27 @@ namespace IERP
                         ws.Cells[rowIndex, 6].Value = row["INPART_NO"].ToString();
                         ws.Cells[rowIndex, 7].Value = row["INPART_NAME"].ToString();
                         ws.Cells[rowIndex, 8].Value = row["USAGE"].ToString();
+                        // ★ FGQC ACTIVE / INACTIVE LOGIC abu
+                        string fgqcStatus =
+                            row.Table.Columns.Contains("FGQC") &&
+                            row["FGQC"] != DBNull.Value &&
+                            Convert.ToInt32(row["FGQC"]) == 1
+                            ? "Active"
+                            : "Inactive";
+                        ws.Cells[rowIndex, 9].Value = fgqcStatus;
+                        //
+                        // ★ NEW: Populate Bom Value
+                        string bomValue = row.Table.Columns.Contains("BOM_VALUE") && row["BOM_VALUE"] != DBNull.Value
+                            ? row["BOM_VALUE"].ToString()
+                            : "";
+                        ws.Cells[rowIndex, 10].Value = bomValue;
+                        //
                         rowIndex++;
                     }
-
                     // Auto-fit columns
                     ws.Cells[ws.Dimension.Address].AutoFitColumns();
-
                     // Generate file name
                     string fileName = $"BOM_Details_{bomNo}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
-
                     // Prepare response
                     var excelData = package.GetAsByteArray();
                     Response.Clear();
@@ -671,7 +725,7 @@ namespace IERP
             }
         }
 
-        private DataTable GetBomDetails(string fgInPartNo,string bom)
+        private DataTable GetBomDetails(string fgInPartNo, string bom)
         {
             // Example database query to fetch BOM details
             string query = "SELECT * FROM BOM WHERE FGINPART_NO = @FgInPartNo and BOM_NO =@bomno ";
@@ -691,123 +745,224 @@ namespace IERP
             }
         }
 
-        //protected void Download_Command(object sender, CommandEventArgs e)
-        //{
-        //    try
-        //    {
-        //        string fgInPartNo = e.CommandArgument.ToString();
-        //        string fileName = "PartDetails_" + DateTime.Now.ToString("yyyyMMddHHmmss") + ".xlsx";
+        protected void btnDownloadTemplate_Click(object sender, EventArgs e)
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            using (ExcelPackage package = new ExcelPackage())
+            {
+                var ws = package.Workbook.Worksheets.Add("BOM Template");
+                // ---- NEW HEADER (BOM No column removed) ----
+                ws.Cells[1, 1].Value = "S.No";
+                ws.Cells[1, 2].Value = "Process";
+                ws.Cells[1, 3].Value = "FG Part No";
+                ws.Cells[1, 4].Value = "FG Part Name";
+                ws.Cells[1, 5].Value = "Inpart No";
+                ws.Cells[1, 6].Value = "Inpart Name";
+                ws.Cells[1, 7].Value = "Usage";
+                ws.Cells[1, 8].Value = "FG QC";
+                ws.Cells[1, 9].Value = "Bom Value"; // ★ NEW: Bom Value column
+                                                    // Format headers (now 9 columns)
+                using (var range = ws.Cells[1, 1, 1, 9])
+                {
+                    range.Style.Font.Bold = true;
+                    range.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    range.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+                    range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                }
+                ws.Cells.AutoFitColumns();
+                string fileName = "BOM_Template.xlsx";
+                var excelData = package.GetAsByteArray();
+                Response.Clear();
+                Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                Response.AddHeader("content-disposition", $"attachment; filename={fileName}");
+                Response.BinaryWrite(excelData);
+                Response.End();
+            }
+        }
 
-        //        // Set license context
-        //        ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+        protected void btnUploadSaveConfirmed_Click(object sender, EventArgs e)
+        {
+            if (fuExcel.HasFile)
+            {
+                string fileName = fuExcel.PostedFile.FileName;
+                string fileExtension = System.IO.Path.GetExtension(fileName).ToLower();
+                bool fgqc = chkFGQC.Checked;
+                if (fileExtension == ".xlsx" || fileExtension == ".xls")
+                {
+                    try
+                    {
+                        Stream stream = fuExcel.PostedFile.InputStream;
+                        ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                        using (ExcelPackage package = new ExcelPackage(stream))
+                        {
+                            ExcelWorksheet ws = package.Workbook.Worksheets[0];
+                            int rowCount = ws.Dimension?.Rows ?? 0;
+                            if (rowCount < 2)
+                            {
+                                lbalert.Visible = true;
+                                lbalert.Text = "The Excel file is empty or has no data rows.";
+                                return;
+                            }
+                            List<Dictionary<string, string>> data = new List<Dictionary<string, string>>();
+                            for (int row = 2; row <= rowCount; row++) // start after header
+                            {
+                                var dict = new Dictionary<string, string>
+                                {
+                                    ["SNo"] = ws.Cells[row, 1].Value?.ToString() ?? "", // S.No
+                                    ["Process"] = ws.Cells[row, 2].Value?.ToString() ?? "", // Process
+                                    ["FGPartNo"] = ws.Cells[row, 3].Value?.ToString() ?? "", // FG Part No
+                                    ["FGPartName"] = ws.Cells[row, 4].Value?.ToString() ?? "", // FG Part Name
+                                    ["InpartNo"] = ws.Cells[row, 5].Value?.ToString() ?? "", // Inpart No
+                                    ["InpartName"] = ws.Cells[row, 6].Value?.ToString() ?? "", // Inpart Name
+                                    ["Usage"] = ws.Cells[row, 7].Value?.ToString() ?? "", // Usage
+                                    ["FGQC"] = ws.Cells[row, 8].Value?.ToString() ?? "", // FG QC (for validation if needed)
+                                    ["BomValue"] = ws.Cells[row, 9].Value?.ToString() ?? "" // ★ NEW: Bom Value
+                                };
+                                // ---- Validation (required fields) ----
+                                if (string.IsNullOrWhiteSpace(dict["Process"]) ||
+                                    string.IsNullOrWhiteSpace(dict["FGPartNo"]) ||
+                                    string.IsNullOrWhiteSpace(dict["FGPartName"]) ||
+                                    string.IsNullOrWhiteSpace(dict["InpartNo"]) ||
+                                    string.IsNullOrWhiteSpace(dict["InpartName"]) ||
+                                    string.IsNullOrWhiteSpace(dict["Usage"]))
+                                {
+                                    lbalert.Visible = true;
+                                    lbalert.Text = $"Error in row {row}: Please fill all required fields (Process, FG Part No, FG Part Name, Inpart No, Inpart Name, Usage).";
+                                    return;
+                                }
+                                // ---- FG Part No ≠ Inpart No ----
+                                if (dict["FGPartNo"].Trim() == dict["InpartNo"].Trim())
+                                {
+                                    lbalert.Visible = true;
+                                    lbalert.Text = $"Error in row {row}: FG Part No and Inpart No must be different.";
+                                    return;
+                                }
+                                // ---- Usage must be an integer ----
+                                if (!decimal.TryParse(dict["Usage"], out decimal usageValue))
+                                {
+                                    lbalert.Visible = true;
+                                    lbalert.Text = $"Error in row {row}: Usage must be a valid decimal number.";
+                                    return;
+                                }
+                                // ★ NEW: Bom Value must be a valid decimal (optional, but if provided, validate)
+                                if (!string.IsNullOrWhiteSpace(dict["BomValue"]) && !decimal.TryParse(dict["BomValue"], out decimal bomValue))
+                                {
+                                    lbalert.Visible = true;
+                                    lbalert.Text = $"Error in row {row}: Bom Value must be a valid decimal number (or leave blank).";
+                                    return;
+                                }
+                                data.Add(dict);
+                            }
+                            if (data.Count == 0)
+                            {
+                                lbalert.Visible = true;
+                                lbalert.Text = "No data rows found in the Excel file.";
+                                return;
+                            }
+                            // ---- Duplicate InpartNo check (across all rows) ----
+                            var inpartNos = data.Select(d => d["InpartNo"].Trim()).ToList();
+                            var duplicates = inpartNos
+                                                .GroupBy(x => x)
+                                                .Where(g => g.Count() > 1)
+                                                .Select(g => g.Key)
+                                                .ToList();
+                            if (duplicates.Any())
+                            {
+                                var firstDup = duplicates.First();
+                                var dupRows = string.Join(", ", data
+                                    .Select((d, i) => new { Row = i + 2, Inp = d["InpartNo"].Trim() })
+                                    .Where(x => x.Inp == firstDup)
+                                    .Select(x => x.Row));
+                                lbalert.Visible = true;
+                                lbalert.Text = $"Duplicate Inpart No '{firstDup}' found in rows {dupRows}. Each Inpart No must be unique.";
+                                return;
+                            }
+                            // ---- Take FG & Process from the **first** row (all rows must share them) ----
+                            string fgPartNo = data[0]["FGPartNo"];
+                            string fgPartName = data[0]["FGPartName"];
+                            string process = data[0]["Process"];
+                            // ---- Save to DB ----
+                            using (SqlConnection conn = new SqlConnection(connectionString))
+                            {
+                                conn.Open();
+                                string checkQuery = "SELECT COUNT(*) FROM BOM WHERE FGINPART_NO = @FGPart";
+                                using (SqlCommand checkCmd = new SqlCommand(checkQuery, conn))
+                                {
+                                    checkCmd.Parameters.AddWithValue("@FGPart", fgPartNo);
 
-        //        using (ExcelPackage package = new ExcelPackage())
-        //        {
-        //            // Add a worksheet
-        //            var ws = package.Workbook.Worksheets.Add("PartDetails");
+                                    int existingCount = (int)checkCmd.ExecuteScalar();
 
-        //            // Set headers
-        //            ws.Cells["A1"].Value = "BOM NO";
-        //            ws.Cells["B1"].Value = "PROCESS";
-        //            ws.Cells["C1"].Value = "FGINPART NO";
-        //            ws.Cells["D1"].Value = "FGINPART NAME";
-        //            ws.Cells["E1"].Value = "INPART NO";
-        //            ws.Cells["F1"].Value = "INPART NAME";
-        //            ws.Cells["G1"].Value = "INPUT TYPE";
-        //            ws.Cells["H1"].Value = "USAGE";
-        //            ws.Cells["I1"].Value = "CAVITY";
-        //            ws.Cells["J1"].Value = "OUTPUT TYPE";
-        //            ws.Cells["K1"].Value = "OUPART NO";
-        //            ws.Cells["L1"].Value = "OUPART NAME";
+                                    if (existingCount > 0)
+                                    {
+                                        lbalert.Visible = true;
+                                        lbalert.Text = $"BOM already exists for FG Part No: {fgPartNo}.<br/>Upload rejected to prevent duplicate BOM.";
+                                        return;
+                                    }
+                                }
+                                string nextBOMNumber = GenerateNextBOMNumber(conn);
+                                using (SqlTransaction transaction = conn.BeginTransaction())
+                                {
+                                    try
+                                    {
+                                        foreach (var item in data)
+                                        {
+                                            // ★ INSERT INTO BOM TABLE (with BOM_VALUE)
+                                            string bomQuery = @"
+                                INSERT INTO BOM
+                                (BOM_NO, FGINPART_NO, FGINPART_NAME, PROCESS, INPART_NO, INPART_NAME, USAGE, USER_STAMP, TIME_STAMP, FGQC, BOM_VALUE)
+                                VALUES
+                                (@BOMNumber, @FGPart, @FGName, @Process, @InpartNo, @InpartName, @Usage, @Userstamp, @Timestamp, @FGQC, @BomValue)";
+                                            using (SqlCommand bomCmd = new SqlCommand(bomQuery, conn, transaction))
+                                            {
+                                                bomCmd.Parameters.AddWithValue("@BOMNumber", nextBOMNumber);
+                                                bomCmd.Parameters.AddWithValue("@FGPart", fgPartNo);
+                                                bomCmd.Parameters.AddWithValue("@FGName", fgPartName);
+                                                bomCmd.Parameters.AddWithValue("@Process", process);
+                                                bomCmd.Parameters.AddWithValue("@InpartNo", item["InpartNo"]);
+                                                bomCmd.Parameters.AddWithValue("@InpartName", item["InpartName"]);
+                                                bomCmd.Parameters.AddWithValue("@Usage", item["Usage"]);
+                                                bomCmd.Parameters.AddWithValue("@Userstamp", lbusername.Text);
+                                                bomCmd.Parameters.AddWithValue("@Timestamp", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff"));
+                                                bomCmd.Parameters.AddWithValue("@FGQC", fgqc ? 1 : 0);
+                                                bomCmd.Parameters.AddWithValue("@BomValue", string.IsNullOrWhiteSpace(item["BomValue"]) ? (object)DBNull.Value : decimal.Parse(item["BomValue"]));
+                                                bomCmd.ExecuteNonQuery();
+                                            }
+                                        }
+                                        transaction.Commit();
+                                        lbalert.Visible = true;
+                                        lbalert.Text = "Data uploaded and saved successfully.";
+                                        DetailGrid(); // refresh the main grid
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        transaction.Rollback();
+                                        lbalert.Visible = true;
+                                        lbalert.Text = "Error saving data: " + ex.Message;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        lbalert.Visible = true;
+                        lbalert.Text = "Error reading Excel file: " + ex.Message;
+                    }
+                }
+                else
+                {
+                    lbalert.Visible = true;
+                    lbalert.Text = "Please upload an Excel file (.xlsx or .xls).";
+                }
+            }
+            else
+            {
+                lbalert.Visible = true;
+                lbalert.Text = "Please select a file to upload.";
+            }
+        }
 
-        //            // Format headers
-        //            ws.Cells["A1:L1"].Style.Font.Bold = true;
-        //            ws.Cells["A1:L1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
-        //            ws.Cells["A1:L1"].Style.Fill.BackgroundColor.SetColor(Color.LightGray);
 
-        //            // Fetch the row data (this should be based on your data source)
-        //            var rowData = GetRowData(fgInPartNo); // Custom function to fetch data for the selected row
-
-        //            // Populate data into the worksheet
-        //            if (rowData != null)
-        //            {
-        //                ws.Cells["A2"].Value = rowData.BomNo;
-        //                ws.Cells["B2"].Value = rowData.Process;
-        //                ws.Cells["C2"].Value = rowData.FgInPartNo;
-        //                ws.Cells["D2"].Value = rowData.FgInPartName;
-        //                ws.Cells["E2"].Value = rowData.InPartNo;
-        //                ws.Cells["F2"].Value = rowData.InPartName;
-        //                ws.Cells["G2"].Value = rowData.InputType;
-        //                ws.Cells["H2"].Value = rowData.Usage;
-        //                ws.Cells["I2"].Value = rowData.Cavity;
-        //                ws.Cells["J2"].Value = rowData.OutputType;
-        //                ws.Cells["K2"].Value = rowData.OuPartNo;
-        //                ws.Cells["L2"].Value = rowData.OuPartName;
-        //            }
-
-        //            // Prepare the response for download
-        //            var excelData = package.GetAsByteArray();
-        //            Response.Clear();
-        //            Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-        //            Response.AddHeader("content-disposition", "attachment; filename=" + fileName);
-        //            Response.BinaryWrite(excelData);
-        //            HttpContext.Current.ApplicationInstance.CompleteRequest();
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        // Log the exception
-        //        Utilities.LogErrors(ex);
-        //    }
-        //}
-
-        //// Sample method to fetch row data based on the primary key
-        //private PartDetails GetRowData(string fgInPartNo)
-        //{
-        //    PartDetails partDetails = null;
-
-
-        //    // Define the query
-        //    string query = "SELECT BOM_NO, PROCESS, FGINPART_NO, FGINPART_NAME, INPART_NO, INPART_NAME, " +
-        //                   "INPUT_TYPE, USAGE, CAVITY, OUTPUT_TYPE, OUPART_NO, OUPART_NAME " +
-        //                   "FROM BOM WHERE FGINPART_NO = @FGINPART_NO";
-
-        //    using (SqlConnection connection = new SqlConnection(connectionString))
-        //    {
-        //        using (SqlCommand command = new SqlCommand(query, connection))
-        //        {
-        //            command.Parameters.AddWithValue("@FGINPART_NO", fgInPartNo);
-
-        //            connection.Open();
-
-        //            using (SqlDataReader reader = command.ExecuteReader())
-        //            {
-        //                if (reader.Read())
-        //                {
-        //                    partDetails = new PartDetails
-        //                    {
-        //                        BomNo = reader["BOM_NO"].ToString(),
-        //                        Process = reader["PROCESS"].ToString(),
-        //                        FgInPartNo = reader["FGINPART_NO"].ToString(),
-        //                        FgInPartName = reader["FGINPART_NAME"].ToString(),
-        //                        InPartNo = reader["INPART_NO"].ToString(),
-        //                        InPartName = reader["INPART_NAME"].ToString(),
-        //                        InputType = reader["INPUT_TYPE"].ToString(),
-        //                        Usage = reader["USAGE"].ToString(),
-        //                        Cavity = reader["CAVITY"].ToString(),
-        //                        OutputType = reader["OUTPUT_TYPE"].ToString(),
-        //                        OuPartNo = reader["OUPART_NO"].ToString(),
-        //                        OuPartName = reader["OUPART_NAME"].ToString()
-        //                    };
-        //                }
-        //            }
-        //        }
-        //    }
-
-        //    return partDetails;
-        //}
-
-        // Define a PartDetails class to represent the row data
         public class PartDetails
         {
             public string BomNo { get; set; }
@@ -822,6 +977,7 @@ namespace IERP
             public string OutputType { get; set; }
             public string OuPartNo { get; set; }
             public string OuPartName { get; set; }
+            public decimal? BomValue { get; set; } // ★ NEW: Bom Value property (nullable decimal)
         }
 
         protected void Addinput_RowDeleting(object sender, GridViewDeleteEventArgs e)
@@ -878,5 +1034,236 @@ namespace IERP
                 }
             }
         }
+
+        private void HandleDeleteWithReason(string argument)
+        {
+            try
+            {
+                string[] parts = argument.Split('|');
+                if (parts.Length != 3) return;
+
+                string fgInPartNo = parts[0];
+                string bomNo = parts[1];
+                string remarks = Uri.UnescapeDataString(parts[2]);
+
+                // 1. Fetch current BOM data
+                DataTable currentData = GetBomDetails(fgInPartNo, bomNo);
+                if (currentData.Rows.Count == 0)
+                {
+                    ShowAlert("No data found to delete.");
+                    return;
+                }
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    using (SqlTransaction tran = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            // 2. Insert into backup table (assume table name: BOM_BACKUP)
+                            string backupQuery = @"
+                        INSERT INTO BOM_BACKUP 
+                        (BOM_NO, PROCESS, FGINPART_NO, FGINPART_NAME, INPART_NO, INPART_NAME, USAGE, FGQC, BOM_VALUE, 
+                        CREATED_ON, DELETED_ON, DELETED_BY, DELETED_REMARKS)
+                        SELECT BOM_NO, PROCESS, FGINPART_NO, FGINPART_NAME, INPART_NO, INPART_NAME, USAGE, FGQC, BOM_VALUE,
+                               TIME_STAMP,GETDATE(), @DeletedBy, @Remarks
+                        FROM BOM 
+                        WHERE FGINPART_NO = @FgInPartNo AND BOM_NO = @BomNo";
+
+                            using (SqlCommand cmd = new SqlCommand(backupQuery, conn, tran))
+                            {
+                                cmd.Parameters.AddWithValue("@FgInPartNo", fgInPartNo);
+                                cmd.Parameters.AddWithValue("@BomNo", bomNo);
+                                cmd.Parameters.AddWithValue("@Remarks", remarks);
+                                cmd.Parameters.AddWithValue("@DeletedBy", Session["UserID"]?.ToString() ?? "Unknown"); // adjust as needed
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            // 3. Delete from original table
+                            string deleteQuery = "DELETE FROM BOM WHERE FGINPART_NO = @FgInPartNo AND BOM_NO = @BomNo";
+                            using (SqlCommand cmd = new SqlCommand(deleteQuery, conn, tran))
+                            {
+                                cmd.Parameters.AddWithValue("@FgInPartNo", fgInPartNo);
+                                cmd.Parameters.AddWithValue("@BomNo", bomNo);
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            tran.Commit();
+                        }
+                        catch
+                        {
+                            tran.Rollback();
+                            throw;
+                        }
+                    }
+                }
+
+                ShowAlert("BOM deleted successfully and backed up.");
+                DetailGrid();
+            }
+            catch (Exception ex)
+            {
+                Utilities.LogErrors(ex);
+                ShowAlert("Error during deletion: " + ex.Message);
+            }
+        }
+
+        private void ShowAlert(string message)
+        {
+            ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "alert", $"alert('{message}');", true);
+        }
+        protected void ViewPrevious_Command(object sender, CommandEventArgs e)
+        {
+            string fgInPartNo = e.CommandArgument.ToString();
+
+            DataTable previousData = GetPreviousBomDetails(fgInPartNo);
+
+            if (previousData == null || previousData.Rows.Count == 0)
+            {
+                ShowAlert("No previous/deleted versions found for this FG Part.");
+                return;
+            }
+
+            // Same Excel generation logic as Download_Command, but from backup table
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            using (ExcelPackage package = new ExcelPackage())
+            {
+                var ws = package.Workbook.Worksheets.Add("Previous BOM Versions");
+
+                // Headers (same as before + extra columns if needed)
+                ws.Cells[1, 1].Value = "S.No";
+                ws.Cells[1, 2].Value = "BOM No";
+                ws.Cells[1, 3].Value = "Process";
+                ws.Cells[1, 4].Value = "FG Part No";
+                ws.Cells[1, 5].Value = "FG Part Name";
+                ws.Cells[1, 6].Value = "Inpart No";
+                ws.Cells[1, 7].Value = "Inpart Name";
+                ws.Cells[1, 8].Value = "Usage";
+                ws.Cells[1, 9].Value = "FG QC";
+                ws.Cells[1, 10].Value = "Bom Value";
+                ws.Cells[1, 11].Value = "Created On";      // ← NEW
+                ws.Cells[1, 12].Value = "Deleted On";
+                ws.Cells[1, 13].Value = "Deleted Remarks";
+
+                // Format headers...
+                using (var range = ws.Cells[1, 1, 1, 12])
+                {
+                    range.Style.Font.Bold = true;
+                    range.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    range.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+                    range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                }
+
+                int rowIndex = 2;
+                foreach (DataRow row in previousData.Rows)
+                {
+                    ws.Cells[rowIndex, 1].Value = rowIndex - 1;
+                    ws.Cells[rowIndex, 2].Value = row["BOM_NO"];
+                    ws.Cells[rowIndex, 3].Value = row["PROCESS"];
+                    ws.Cells[rowIndex, 4].Value = row["FGINPART_NO"];
+                    ws.Cells[rowIndex, 5].Value = row["FGINPART_NAME"];
+                    ws.Cells[rowIndex, 6].Value = row["INPART_NO"];
+                    ws.Cells[rowIndex, 7].Value = row["INPART_NAME"];
+                    ws.Cells[rowIndex, 8].Value = row["USAGE"];
+                    ws.Cells[rowIndex, 9].Value = Convert.ToInt32(row["FGQC"]) == 1 ? "Active" : "Inactive";
+                    ws.Cells[rowIndex, 10].Value = row["BOM_VALUE"];
+                    ws.Cells[rowIndex, 11].Value = row["CREATED_ON"];    // ← NEW
+                    ws.Cells[rowIndex, 12].Value = row["DELETED_ON"];
+                    ws.Cells[rowIndex, 13].Value = row["DELETED_REMARKS"];
+                    rowIndex++;
+                }
+
+                ws.Cells[ws.Dimension.Address].AutoFitColumns();
+
+                string fileName = $"Previous_BOM_{fgInPartNo}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+
+                var excelData = package.GetAsByteArray();
+                Response.Clear();
+                Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                Response.AddHeader("content-disposition", $"attachment; filename={fileName}");
+                Response.BinaryWrite(excelData);
+                Response.Flush();
+                Response.End();
+            }
+        }
+
+        private DataTable GetPreviousBomDetails(string fgInPartNo)
+        {
+            string query = "SELECT * FROM BOM_BACKUP WHERE FGINPART_NO = @FgInPartNo ORDER BY DELETED_ON DESC";
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@FgInPartNo", fgInPartNo);
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                    {
+                        DataTable dt = new DataTable();
+                        adapter.Fill(dt);
+                        return dt;
+                    }
+                }
+            }
+        }
+
+
+        protected void btnDownloadAllBOM_Click(object sender, EventArgs e)
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            using (ExcelPackage package = new ExcelPackage())
+            {
+                DataTable allData = GetAllBomDetails();
+
+                var ws = package.Workbook.Worksheets.Add("All BOM Details");
+
+                ws.Cells["A1"].LoadFromDataTable(allData, true);
+
+                using (var range = ws.Cells[1, 1, 1, allData.Columns.Count])
+                {
+                    range.Style.Font.Bold = true;
+                    range.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    range.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+                }
+
+                ws.Cells[ws.Dimension.Address].AutoFitColumns();
+
+                string fileName = $"ALL_BOM_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+
+                Response.Clear();
+                Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                Response.AddHeader("content-disposition", $"attachment; filename={fileName}");
+                Response.BinaryWrite(package.GetAsByteArray());
+                Response.End();
+            }
+        }
+        private DataTable GetAllBomDetails()
+        {
+            string query = @"
+        SELECT 
+            BOM_NO,
+            PROCESS,
+            FGINPART_NO,
+            FGINPART_NAME,
+            INPART_NO,
+            INPART_NAME,
+            USAGE,
+            FGQC,
+            BOM_VALUE,
+            USER_STAMP,
+            TIME_STAMP
+        FROM BOM
+        ORDER BY BOM_NO, ID";
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(query, conn))
+            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+            {
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                return dt;
+            }
+        }
+
     }
 }

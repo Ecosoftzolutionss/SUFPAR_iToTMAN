@@ -2,6 +2,13 @@
 <%@ Register Assembly="Microsoft.ReportViewer.WebForms, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845DCD8080CC91" Namespace="Microsoft.Reporting.WebForms" TagPrefix="rsweb" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
 
 
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
@@ -401,7 +408,7 @@
                         </div>
                     </div>
                     <br />
-                    <asp:Button ID="Save" runat="server" Text="Save" TabIndex="10" CssClass="btn SaveButton" OnClick="Save_Click" />
+                    <asp:Button ID="Save" runat="server" Text="Save" TabIndex="10" CssClass="btn SaveButton" OnClick="Save_Click" OnClientClick="hideSaveButton();"/>
                 </div>
 
                 <div class="col-lg-12">
@@ -580,12 +587,23 @@
                     /*allowClear: true*/
                 });
             </script>
+                        <script>
+                            $("#<%= ddldcno.ClientID %>").select2({
+                                /*placeholder: "Select a company name/id Type",*/
+                                /*allowClear: true*/
+                            });
+                        </script>
             <script>
                 $("#<%= ddlcomidname.ClientID %>").select2({
                     /*placeholder: "Select a company name/id Type",*/
                     /*allowClear: true*/
                 });
             </script>
+                                            <script type="text/javascript">
+                                                function hideSaveButton() {
+                                                    document.getElementById('<%= Save.ClientID %>').style.display = 'none';
+                                                }
+                                            </script>
                     
 
             <script>

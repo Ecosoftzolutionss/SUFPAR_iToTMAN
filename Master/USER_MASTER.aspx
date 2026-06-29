@@ -1,6 +1,16 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="USER_MASTER.aspx.cs" Inherits="IERP.USER_MASTER" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
+
+
+
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
     <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>
     <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
@@ -55,6 +65,11 @@
                 color: red;
             }
         }
+        input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+/*done*/
 
         .blinking-text {
             animation: blink 1s infinite;
@@ -78,6 +93,12 @@
 .ClearButton{
             background:#000;
     color:white;
+}
+.form-control {
+    height: auto !important;
+    min-height: 30px;
+    white-space: normal;
+    word-break: break-all;
 }
     </style>
     <div class="top_nav">
@@ -136,9 +157,14 @@
                         TextMode="Password"
                         Style="text-transform: uppercase; padding-right: 30px;" onkeypress="return isAlphanumeric(event)">
                     </asp:TextBox>
-                    <i class="fas fa-eye toggle-password" onclick="togglePassword('<%= txtpwd.ClientID %>')" 
+                   <%-- <i class="fas fa-eye toggle-password" onclick="togglePassword('<%= txtpwd.ClientID %>')" 
                        style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;"
-                       aria-label="Toggle password visibility"></i>
+                       aria-label="Toggle password visibility"></i>--%>
+                    <i class="fas fa-eye-slash toggle-password"
+   style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer;"
+   onclick="togglePassword('<%= txtpwd.ClientID %>', this)">
+</i>
+
                 </div>
             </div>
         </div>
@@ -150,14 +176,27 @@
                         TextMode="Password"
                         Style="text-transform: uppercase; padding-right: 30px;" onkeypress="return isAlphanumeric(event)">
                     </asp:TextBox>
-                    <i class="fas fa-eye toggle-password" onclick="togglePassword('<%= txtconpwd.ClientID %>')" 
+                   <%-- <i class="fas fa-eye toggle-password" onclick="togglePassword('<%= txtconpwd.ClientID %>')" 
                        style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;"
-                       aria-label="Toggle password visibility"></i>
+                       aria-label="Toggle password visibility"></i>--%>
+                                        <i class="fas fa-eye-slash toggle-password"
+   style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer;"
+   onclick="togglePassword('<%= txtconpwd.ClientID %>', this)">
+</i>
                 </div>
             </div>
         </div>
+        <div class="col-lg-4">
+    <div class="form-group row">
+        <label for="txtSystemNo" class="col-sm-4 col-form-label required">System No</label>
+        <div class="col-sm-7">
+            <asp:TextBox runat="server" class="form-control" ID="txtSystemNo" TabIndex="2">
+            </asp:TextBox>
+        </div>
+    </div>
+</div>
 
-                <div class="col-lg-4">
+                <div class="col-lg-4" style="display:none;">
             <div class="form-group row">
                 <label for="FileUpload1" class="col-sm-4 col-form-label required">Signature</label>
                 <div class="col-sm-7" style="    padding-top: 10px;">
@@ -174,7 +213,7 @@
 
 
 
-        <div class="col-lg-4">
+        <div class="col-lg-4" style="display:none">
             <div class="form-group row" id="divDivision" runat="server">
                 <label for="txtDivision" class="col-sm-5 col-form-label required" id="lblDivision" visible="false">Division</label>
                 <div class="col-sm-7">
@@ -215,7 +254,7 @@
                             <asp:BoundField DataField="USER_NAME" HeaderText="User Name" ItemStyle-HorizontalAlign="Center" />
              <%--               <asp:BoundField DataField="DISPLAY_NAME" HeaderText="Display Name" ItemStyle-HorizontalAlign="Center" />--%>
                             <asp:BoundField DataField="USER_DEPT" HeaderText="Department" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="USER_DIV" HeaderText="Division" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="USER_DIV" HeaderText="Division" ItemStyle-HorizontalAlign="Center"/>
                             <%--                        <asp:BoundField DataField="igst" HeaderText="Designation" ItemStyle-HorizontalAlign="Center" />--%>
                             <asp:TemplateField HeaderText="ACTION">
                                 <ItemTemplate>
@@ -296,7 +335,12 @@
                                     <asp:Label runat="server" ID="lbdivision" class="form-control"></asp:Label>
                                 </div>
                             </div>
-
+                            <div class="form-group row">
+    <label class="col-sm-5 col-form-label">System No</label>
+    <div class="col-sm-7">
+        <asp:Label runat="server" ID="lbSystemNo" class="form-control"></asp:Label>
+    </div>
+</div>
 
 
                         </div>
@@ -408,6 +452,22 @@
                         <asp:CheckBox ID="CheckBox107" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:CheckBox ID="dsmaster_chkb" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:CheckBox ID="CheckBox16" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:CheckBox ID="CheckBox17" runat="server" />
                     </div>
                 </div>
+                <div class="row">
+                    <div class="col-md-6" style="text-align: center">
+                        <br />
+                        LINE MASTER
+                    </div>
+                    <div class="col-md-6" style="padding-left: 30px">
+                        <br />
+                        <asp:CheckBox ID="CheckBox3" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox20" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox22" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox23" runat="server" />
+                    </div>
+                </div>
                 <!-- TRANSPORT -->
                 <div class="row">
                     <div class="col-md-6" style="text-align: center">
@@ -498,16 +558,7 @@
                 <!-- MATERIAL REQUEST (Assuming NON PO GR as closest match) -->
                 <!-- PRODUCTION ENTRY (Assuming PRODUCTION LIST as closest match) -->
                 <!-- ALL REPORTS -->
-                <div class="row">
-                    <div class="col-md-6" style="text-align: center">
-                        <br />
-                        ALL REPORTS
-                    </div>
-                    <div class="col-md-6" style="padding-left: 30px">
-                        <br />
-                        <asp:CheckBox ID="CheckBox123" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:CheckBox ID="reports_chkb" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:CheckBox ID="CheckBox3" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<asp:CheckBox ID="CheckBox42" runat="server" />
-                    </div>
-                </div>
+
 
                 <!-- STORE MOVEMENT -->
 <div class="row">
@@ -517,9 +568,9 @@
     </div>
     <div class="col-md-6" style="padding-left: 30px">
         <br />
-        <asp:CheckBox ID="CheckBox142" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-        <asp:CheckBox ID="storemovement_chkb" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-        <asp:CheckBox ID="CheckBox143" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="CheckBox142" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="storemovement_chkb" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="CheckBox143" runat="server" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <asp:CheckBox ID="CheckBox144" runat="server" />
     </div>
 </div>
@@ -532,11 +583,11 @@
     <div class="col-md-6" style="padding-left: 30px">
         <br />
         <asp:CheckBox ID="chkPacking_View" runat="server" />
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <asp:CheckBox ID="chkPacking_Add" runat="server" />
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <asp:CheckBox ID="chkPacking_Edit" runat="server" />
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <asp:CheckBox ID="chkPacking_Delete" runat="server" />
     </div>
 </div>
@@ -550,17 +601,509 @@
     <div class="col-md-6" style="padding-left: 30px">
         <br />
         <asp:CheckBox ID="chkPlanAct_View" runat="server" />
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <asp:CheckBox ID="chkPlanAct_Add" runat="server" />
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <asp:CheckBox ID="chkPlanAct_Edit" runat="server" />
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <asp:CheckBox ID="chkPlanAct_Delete" runat="server" />
     </div>
 </div>
 
 <!-- DC GR -->
+                <!-- NEW ITEMS START HERE -->
 
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        GRN QUALITY CHECK
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkGRNQC_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkGRNQC_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkGRNQC_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkGRNQC_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        PHYSICAL STOCK
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkPhysicalStock_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPhysicalStock_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPhysicalStock_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPhysicalStock_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        CREDIT AND DEBIT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkCreditDebit_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkCreditDebit_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkCreditDebit_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkCreditDebit_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        DC
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkDC_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkDC_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkDC_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkDC_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        SCRAP ISSUE
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkScrapIssue_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapIssue_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapIssue_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapIssue_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        SCRAP APPROVE
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkScrapApprove_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapApprove_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapApprove_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapApprove_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        PRODUCTION LIST
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkProdList_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkProdList_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkProdList_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkProdList_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        FG QUALITY CHECK
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkFGQC_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkFGQC_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkFGQC_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkFGQC_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        JOB WORK DC
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkJobWorkDC_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkJobWorkDC_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkJobWorkDC_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkJobWorkDC_Delete" runat="server" />
+    </div>
+</div>
+
+<!-- Reports start from here -->
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        PURCHASE REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkPurchaseReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPurchaseReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPurchaseReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPurchaseReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        MATERIAL ISSUE REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkMatIssueReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkMatIssueReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkMatIssueReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkMatIssueReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        MATERIAL REQ REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkMatReqReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkMatReqReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkMatReqReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkMatReqReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        STOCK REPORTS
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkStockReports_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkStockReports_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkStockReports_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkStockReports_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        PACKING DETAILS REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkPackingDetailsReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPackingDetailsReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPackingDetailsReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPackingDetailsReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        WORK ORDER REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkWorkOrderReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkWorkOrderReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkWorkOrderReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkWorkOrderReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        PLAN VS ACTUAL REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkPlanVsActualReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPlanVsActualReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPlanVsActualReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPlanVsActualReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        WIP REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkWIPReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkWIPReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkWIPReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkWIPReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        GOODS RECEIPTS REPORTS
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkGRReports_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkGRReports_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkGRReports_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkGRReports_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        DC REPORTS
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkDCReports_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkDCReports_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkDCReports_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkDCReports_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        RMC REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkRMCReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkRMCReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkRMCReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkRMCReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        FG QC REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkFGQCReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkFGQCReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkFGQCReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkFGQCReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        SCRAP ISSUE REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkScrapIssueReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapIssueReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapIssueReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapIssueReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        SALE INVOICE REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkScrapInvoiceReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapInvoiceReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapInvoiceReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkScrapInvoiceReport_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        CREDIT AND DEBIT REPORT
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkCreditDebitReport_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkCreditDebitReport_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkCreditDebitReport_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkCreditDebitReport_Delete" runat="server" />
+    </div>
+</div>
+                <div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        PURCHASE MATERIAL REQUEST
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkPurchaseRequest_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPurchaseRequest_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPurchaseRequest_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPurchaseRequest_Delete" runat="server" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6" style="text-align: center">
+        <br />
+        PURCHASE MATERIAL ISSUE
+    </div>
+    <div class="col-md-6" style="padding-left: 30px">
+        <br />
+        <asp:CheckBox ID="chkPurchaseIssue_View" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPurchaseIssue_Add" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPurchaseIssue_Edit" runat="server" />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <asp:CheckBox ID="chkPurchaseIssue_Delete" runat="server" />
+    </div>
+</div>
+                
+                <div class="row">
+                    <div class="col-md-6" style="text-align: center">
+                        <br />
+                        DAILY MAINTENANCE RECORD
+                    </div>
+                    <div class="col-md-6" style="padding-left: 30px">
+                        <br />
+                        <asp:CheckBox ID="CheckBox25" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox26" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox29" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox30" runat="server" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6" style="text-align: center">
+                        <br />
+                        PRODUCTION ENTRY DAYWISE
+                    </div>
+                    <div class="col-md-6" style="padding-left: 30px">
+                        <br />
+                        <asp:CheckBox ID="CheckBox32" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox33" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox35" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox38" runat="server" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6" style="text-align: center">
+                        <br />
+                        PRODUCTION ENTRY DAYWISE REPORT
+                    </div>
+                    <div class="col-md-6" style="padding-left: 30px">
+                        <br />
+                        <asp:CheckBox ID="CheckBox40" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox41" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox42" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="CheckBox44" runat="server" />
+                    </div>
+                </div>
 
             </div>
             <!-- Modal footer -->
@@ -579,8 +1122,9 @@
             /*allowClear: true*/
         });
     </script>
+    <%-- a --%>
 
-   <script type="text/javascript">
+  <%-- <script type="text/javascript">
        function togglePassword(fieldId) {
            var field = document.getElementById(fieldId);
            var icon = event.currentTarget;
@@ -596,7 +1140,26 @@
                }
            }
        }
-</script>
+</script>--%>
+    <script type="text/javascript">
+        function togglePassword(fieldId, icon) {
+            var field = document.getElementById(fieldId);
+            if (!field) return;
+
+            if (field.type === "password") {
+                // SHOW password
+                field.type = "text";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            } else {
+                // HIDE password
+                field.type = "password";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            }
+        }
+    </script>
+
     <script type="text/javascript">
         $(function () {
             $("[id*=GridDetail]").DataTable(
@@ -652,7 +1215,7 @@
                 return true;
             }
 
-            // If any other key is pressed, don't allow
+            // If any other key is pressed, don't allows
             return false;
         }
     </script>

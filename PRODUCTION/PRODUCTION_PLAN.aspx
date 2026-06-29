@@ -5,7 +5,9 @@
          <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
 <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>
 <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
-    <script type="text/javascript">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+   <%-- <script type="text/javascript">
         $(document).ready(function () {
             setTimeout(function () {
                 $("#<%= lbalert.ClientID %>").removeClass("blinking-text");
@@ -21,7 +23,7 @@
                 textContainer.hide(); // Hide the text after stopping blinking
             }, 5000); // Stop blinking after 5 seconds
         });
-    </script>
+    </script>--%>
     <style>
         @keyframes blink {
             0% {
@@ -41,7 +43,7 @@
         }
 
         .blinking-text {
-            animation: blink 1s infinite;
+           color: red;
         }
             .MOT th{
     background:#005BAC;
@@ -80,6 +82,9 @@
     </div>
     <div class="right_col" role="main">
         <div class="row">
+            <%-- sfup --%>
+             <div class="row">   <!-- ✅ ADD THIS LINE ONLY -->
+                 <%--  --%>
             <div class="col-md-12">
                 <div class="x_panel">
                     <div class="col-lg-3 ">
@@ -130,54 +135,50 @@
                             </div>
                         </div>
                     </div>
+                    <%--//sfup--%>
+                    <div class="col-lg-3">
+    <div class="form-group row">
+        <label class="col-sm-3 col-form-label required">Department</label>
+        <div class="col-sm-7">
+           
+<asp:DropDownList ID="ddlDepartment" runat="server" AutoPostBack="true"
+    OnSelectedIndexChanged="ddlDepartment_SelectedIndexChanged">
+</asp:DropDownList>
+
+        </div>
+    </div>
+</div>
+<%-- done done --%>
                         <div class="col-lg-3">
                             <div class="form-group row">
                                 <label for="Description" class="col-sm-3 col-form-label required">Machine</label>
                                 <div class="col-sm-7">
-                                    <asp:DropDownList ID="ddlmachine" runat="server" class="form-control" TabIndex="7" AppendDataBoundItems="true" DataTextField="MACHINE_NAME" DataValueField="ID" Width="220px">
-                                        <asp:ListItem Value="0">Select Machine</asp:ListItem>
-                                    </asp:DropDownList>
+<asp:DropDownList ID="ddlmachine" runat="server"
+    CssClass="form-control"
+    TabIndex="7"
+    Width="220px">
+</asp:DropDownList>
+
                                 </div>
                             </div>
                         </div>
-                    <%--<div class="x_content">
-                        <asp:GridView ID="wodetails" runat="server" AutoGenerateColumns="true" DataKeyNames="BOM_NO" CssClass="mydatagrid"
-                            HeaderStyle-CssClass="header" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                            <Columns>
-                                <asp:TemplateField HeaderText="S.No" SortExpression="" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                                    <ItemTemplate>
-                                        <asp:Label runat="server" Text="<%# Container.DataItemIndex + 1 %>" CssClass="form-label"></asp:Label>
-                                    </ItemTemplate>
-                                </asp:TemplateField>
-                                <asp:BoundField DataField="PART" HeaderText="BOM No" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="PROCESS" HeaderText="Process" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="INPART_NO" HeaderText="Inpart No" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="INPART_NAME" HeaderText="Inpart Name" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="INPUT_TYPE" HeaderText="Input Type" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="USAGE" HeaderText="Usage" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="CAVITY" HeaderText="Cavity" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="OUTPUT_TYPE" HeaderText="Output Type" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="OUPART_NO" HeaderText="Outpart No" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="OUPART_NAME" HeaderText="Outpart Name" ItemStyle-HorizontalAlign="Center" />
-                                <asp:TemplateField HeaderText="ACTION">
-                                </asp:TemplateField>
-                            </Columns>
-                        </asp:GridView>
-
-                    </div>--%>
+                 <%-- sfup --%>
+                    </div>
+                <%--  --%>
                 </div>
 
                 <div class="x_panel">
                     <div class="row">
                         <div class="col-lg-3 ">
                             <div class="form-group row">
-                                <label for="Description" class="col-sm-3 col-form-label required">From Date</label>
+                                <%-- sfup from dste to date  --%>
+                                <label for="Description" class="col-sm-3 col-form-label required"> Date</label>
                                 <div class="col-sm-7">
                                     <asp:TextBox runat="server" class="form-control" ID="txtfromdate" TabIndex="3" TextMode="Date" Width="220px"></asp:TextBox>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-lg-3 ">
+                        <div class="col-lg-3 " style="display:none">
                             <div class="form-group row">
                                 <label for="Description" class="col-sm-3 col-form-label required">To Date</label>
                                 <div class="col-sm-7">
@@ -208,9 +209,9 @@
                         </div>
 
                         </div>
-                        <div class="col-lg-3">
+                        <div class="col-lg-3" style="display:none">
                             <div class="form-group row">
-                                <label for="Description" class="col-sm-3 col-form-label required">Scrap Qty</label>
+                                <label for="Description" class="col-sm-3 col-form-label required">Reject Qty</label>
                                 <div class="col-sm-7">
                                    <asp:TextBox ID="txtscrapqty" runat="server" class="form-control" 
              Text="0.00" Width="220px"
@@ -219,7 +220,7 @@
                             </div>
                         </div>
 
-                        <div class="col-lg-3">
+                        <div class="col-lg-3" style="display:none">
                             <div class="form-group row">
                                 <label for="Description" class="col-sm-3 col-form-label ">Reason</label>
                                 <div class="col-sm-7">
@@ -310,7 +311,7 @@
                         <asp:Label runat="server" ID="lbalert" Style="font-size: 20px;padding-bottom:10PX" CssClass="blinking-text" ></asp:Label>
                         <br />
                        
-                        <asp:Button runat="server" Text="Save" ID="btn_SaveTransport" class="btn SaveButton btn1" OnClick="btn_SaveTransport_Click" TabIndex="13" />
+                        <asp:Button runat="server" Text="Save" ID="btn_SaveTransport" class="btn SaveButton btn1" OnClick="btn_SaveTransport_Click" TabIndex="13" OnClientClick="hideSaveButton();"/>
                         <asp:Button ID="Clear" runat="server" Text="Clear" TabIndex="9" CssClass="btn ClearButton btn1" />
                     </div>
                 </div>
@@ -332,11 +333,16 @@
                                 <asp:BoundField DataField="PART_NO" HeaderText="Part No" ItemStyle-HorizontalAlign="Center" />
                                 <asp:BoundField DataField="PART_NAME" HeaderText="Part Name" ItemStyle-HorizontalAlign="Center" />
                                 <asp:BoundField DataField="PROCESS" HeaderText="Process" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="P_FROMDATE" HeaderText="From Date" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="P_TODATE" HeaderText="To Date" ItemStyle-HorizontalAlign="Center" />
+                                <%--sfup from date  to date ,add DEPARTMENT,comment todate --%>
+                                <asp:BoundField DataField="DEPARTMENT"
+                                    HeaderText="Department"
+                                    ItemStyle-HorizontalAlign="Center" />
+                                <asp:BoundField DataField="P_FROMDATE" HeaderText="Date" ItemStyle-HorizontalAlign="Center" />
+                                <%--<asp:BoundField DataField="P_TODATE" HeaderText="To Date" ItemStyle-HorizontalAlign="Center" />--%>
+                                <%--done  --%>
                                 <asp:BoundField DataField="PRODUCED_QTY" HeaderText="Produced Qty" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="SCRAP_QTY" HeaderText="Scrap Qty" ItemStyle-HorizontalAlign="Center" />
-                                <asp:BoundField DataField="SCRAP_REASON" HeaderText="Reason" ItemStyle-HorizontalAlign="Center" />
+                                <asp:BoundField DataField="SCRAP_QTY" HeaderText="Rejected Qty" ItemStyle-HorizontalAlign="Center" Visible="false"/>
+                                <asp:BoundField DataField="SCRAP_REASON" HeaderText="Reason" ItemStyle-HorizontalAlign="Center" Visible="false"/>
                                 <asp:BoundField DataField="TIMESTAMP" HeaderText="Date" ItemStyle-HorizontalAlign="Center" />
                            
                             </Columns>
@@ -349,7 +355,11 @@
     <!-- Modal Popup -->
 
 
-
+                            <script type="text/javascript">
+                                function hideSaveButton() {
+                                    document.getElementById('<%= btn_SaveTransport.ClientID %>').style.display = 'none';
+                                }
+                            </script>
 
     <script type="text/javascript">
         function showModal() {
@@ -438,4 +448,17 @@
             return isValid;  // Only submit if all fields are valid
         }
     </script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            $("#<%= ddlDepartment.ClientID %>").select2({
+            placeholder: "Select Department",
+            allowClear: true,
+            width: '220px'
+        });
+
+    });
+    </script>
+
 </asp:Content>

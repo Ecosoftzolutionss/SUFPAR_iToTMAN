@@ -1,6 +1,8 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="HSMI_E2MS.Login" %>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
+    <!-- Add in your <head> -->
+<script src="https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@4/dist/fp.min.js"></script>
 <head runat="server">
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -268,6 +270,7 @@ background: rgb(190 190 190 / 14%);
                 </div>
                 <div id="warning"></div>
                 <asp:Button runat="server" ID="but" Text="Login" OnClick="but_Click" CssClass="login-button"/>
+                <asp:HiddenField ID="hdnDeviceId" runat="server" />
             </form>
             <div style="display: flex
 ;
@@ -280,9 +283,9 @@ background: rgb(190 190 190 / 14%);
         </div>
     </div>
 <div id="animatedText" class="animated-text">
-    <div class="line">Innovating</div>
-    <div class="line">Automotive</div>
-    <div class="line">Interiors</div>
+    <div class="line">CREATE</div>
+    <div class="line">TRIMS</div>
+    <div class="line">SCIENCE</div>
 </div>
 
 
@@ -307,16 +310,100 @@ background: rgb(190 190 190 / 14%);
             // Start the slider
             setInterval(nextSlide, 5000); // Change slide every 5 seconds
         });
-        //function check() {
-        //    let stringLength = $('#user').val().length; // Fixed selector
-        //    if (stringLength >= 10) {
-        //        $('#warning').text("Maximum characters are 10");
-        //    } else {
-        //        $('#warning').text("");
-        //    }
+        async function getStableDeviceId() {
 
+            // 1. Canvas Fingerprint (stable)
+            function getCanvasFingerprint() {
+                try {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    ctx.textBaseline = 'top';
+                    ctx.font = '14px Arial';
+                    ctx.fillStyle = '#f60';
+                    ctx.fillRect(125, 1, 62, 20);
+                    ctx.fillStyle = '#069';
+                    ctx.fillText('Device fingerprint', 2, 15);
+                    ctx.fillStyle = 'rgba(102,204,0,0.7)';
+                    ctx.fillText('Device fingerprint', 4, 17);
+                    return canvas.toDataURL();
+                } catch (e) {
+                    return 'canvas-error';
+                }
+            }
 
+            // 2. WebGL (REMOVE instability → return constant)
+            function getWebGLFingerprint() {
+                return 'webgl-stable';
+            }
 
+            // 3. Stable Hardware Info (NO unstable values)
+            function getHardwareInfo() {
+                return [
+                    navigator.userAgent,
+                    navigator.platform,
+                    navigator.language,
+                    screen.width + 'x' + screen.height,
+                    screen.colorDepth,
+                    new Date().getTimezoneOffset()
+                ].join('|');
+            }
+
+            // 4. Hash Function (with fallback)
+            async function hashString(str) {
+
+                // Fallback for HTTP / old browser
+                if (!window.crypto || !window.crypto.subtle) {
+                    console.warn("crypto.subtle not available, using fallback hash");
+
+                    let hash = 0;
+                    for (let i = 0; i < str.length; i++) {
+                        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                        hash |= 0;
+                    }
+                    return "fallback_" + Math.abs(hash);
+                }
+
+                const msgBuffer = new TextEncoder().encode(str);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            try {
+
+                // 5. Combine all fingerprints
+                const combined =
+                    getCanvasFingerprint() +
+                    getWebGLFingerprint() +
+                    getHardwareInfo();
+
+                const hardwareId = await hashString(combined);
+
+                // 6. LOCAL STORAGE → MAIN LOGIC
+                const storedId = localStorage.getItem('device_hw_id');
+
+                if (storedId) {
+                    // Always return same ID (WiFi change ayina same untundi)
+                    return storedId;
+                } else {
+                    // First time → store
+                    localStorage.setItem('device_hw_id', hardwareId);
+                    return hardwareId;
+                }
+
+            } catch (err) {
+                console.error("Device ID generation failed:", err);
+                return "error_device_id";
+            }
+        }
+
+        // 7. Set to hidden field
+        getStableDeviceId().then(function (deviceId) {
+            console.log("Stable Device ID:", deviceId);
+
+            document.getElementById('<%= hdnDeviceId.ClientID %>').value = deviceId;
+});
     </script>
 </body>
 </html>

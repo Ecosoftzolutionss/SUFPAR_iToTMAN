@@ -1,9 +1,19 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="PURCHASE_ORDER.aspx.cs" Inherits="IERP.PURCHASE_ORDER" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="PURCHASE_ORDER.aspx.cs" Inherits="IERP.PURCHASE_ORDER" EnableEventValidation="false" %>
 
 <%@ Register Assembly="Microsoft.ReportViewer.WebForms, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845DCD8080CC91" Namespace="Microsoft.Reporting.WebForms" TagPrefix="rsweb" %>
 
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
+
+    <%--  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">--%>
     <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
     <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>
     <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
@@ -147,7 +157,7 @@
                             <!-- Company Dropdown -->
                             <div class="col-lg-3">
                                 <div class="form-group row">
-                                    <label for="ddlcomid" class="col-sm-3 col-form-label required">Company</label>
+                                    <label for="ddlcomid" class="col-sm-3 col-form-label required">Supplier No/Name</label>
                                     <div class="col-sm-6">
                                         <asp:DropDownList ID="ddlcomid" AutoPostBack="True" runat="server" class="form-control js-states"
                                             TabIndex="1" AppendDataBoundItems="true" DataTextField="COMP_ID" DataValueField="ID"
@@ -173,28 +183,45 @@
                             </div>
 
                             <!-- Expiry Date Input -->
-                            <div class="col-lg-3" style="width: 10.33%;">
+<%--                            <div class="col-lg-3" style="width: 10.33%;">
                                 <div class="form-group row">
                                     <label for="txtexpirydate" class="col-sm-3 col-form-label required">Expiry Date</label>
                                     <div class="col-sm-6">
                                         <asp:TextBox runat="server" class="form-control" ID="txtexpirydate" TabIndex="3" />
                                     </div>
                                 </div>
-                            </div>
+                            </div>--%>
+                              <div class="col-lg-3">
+    <div class="form-group row">
+        <label for="toDate" class="col-sm-3 col-form-label required">Expiry Date</label>
+        <div class="col-sm-6">
+            <div class="input-group date">
+                <asp:TextBox 
+                    ID="txtexpirydate" 
+                    runat="server" 
+                    CssClass="form-control" 
+                    TextMode="Date" 
+                    placeholder="Expiry Date">
+                </asp:TextBox>
+            </div>
+        </div>
+    </div>
+</div>
 
                             <!-- Tax Type Dropdown (inside UpdatePanel) -->
                             <div class="col-lg-3">
                                 <asp:UpdatePanel ID="UpdatePanel1" runat="server">
                                     <ContentTemplate>
                                         <div class="form-group row">
-                                            <label for="ddltax" class="col-sm-3 col-form-label required">Tax Type</label>
-                                            <div class="col-sm-6">
-                                                <asp:DropDownList ID="ddltax" runat="server" class="form-control" TabIndex="5"
-                                                    AppendDataBoundItems="true" AutoPostBack="true" DataTextField="TAX_TYPE"
-                                                    DataValueField="ID" OnSelectedIndexChanged="ddltax_SelectedIndexChanged">
-                                                    <asp:ListItem Value="0">Tax Type</asp:ListItem>
-                                                </asp:DropDownList>
-                                            </div>
+<label for="ddltax" class="col-sm-3 col-form-label required">Tax Type</label>
+<div class="col-sm-6">
+    <asp:DropDownList ID="ddltax" runat="server" class="form-control" TabIndex="5"
+        AppendDataBoundItems="true" AutoPostBack="true" DataTextField="TAX_TYPE"
+        DataValueField="ID" OnSelectedIndexChanged="ddltax_SelectedIndexChanged">
+        <asp:ListItem Value="0">Tax Type</asp:ListItem>
+    </asp:DropDownList>
+</div>
+
                                         </div>
                                     </ContentTemplate>
                                 </asp:UpdatePanel>
@@ -215,7 +242,7 @@
                             </div>
                             <div class="col-lg-3">
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-3 col-form-label ">Department </label>
+                                    <label for="Description" class="col-sm-3 col-form-label required">Department </label>
                                     <div class="col-sm-6">
                                         <asp:DropDownList ID="ddldep" runat="server" class="form-control" TabIndex="2"
                                             AppendDataBoundItems="true" DataTextField="DEPT_NAME" DataValueField="ID">
@@ -292,7 +319,14 @@
                  <div class="form-group row">
                      <label for="ddltax" class="col-sm-4 col-form-label">Rate</label>
                      <div class="col-sm-5">
-                      <asp:TextBox runat="server" class="form-control" ID="txtrate" TabIndex="3" ReadOnly="true"/>
+                      <%--<asp:TextBox runat="server" class="form-control" ID="txtrate" TabIndex="3" ReadOnly="true"/>--%>
+                         <asp:TextBox 
+    runat="server" 
+    class="form-control" 
+    ID="txtrate"
+    onkeypress="return isNumberOrDecimal(event)"
+    oninput="validateDecimalInput(this)" />
+
                   </div>
                  </div>
      </div>
@@ -306,6 +340,46 @@
                </div>
               </div>
   </div>
+                             <!-- === NEW ADDRESSES ROW === -->
+
+    <div class="col-lg-3">
+        <div class="form-group row">
+            <label for="ddlcomid7" class="col-sm-3 col-form-label required">
+                Delivery Supplier No/Name
+            </label>
+            <div class="col-sm-6">
+                <asp:DropDownList 
+                    ID="ddlcomid7"
+                    runat="server"
+                    AutoPostBack="True"
+                    CssClass="form-control js-states"
+                    TabIndex="1"
+                    AppendDataBoundItems="true"
+                    DataTextField="COMP_ID"
+                    DataValueField="ID"
+                    Style="width: 110%;">
+                    <asp:ListItem Value="0">Select Supplier Id/Name</asp:ListItem>
+                </asp:DropDownList>
+            </div>
+        </div>
+    </div>
+                             <!-- === NEW TERMS & CONDITIONS (Auto Numbering) === -->
+
+    <div class="col-lg-12">
+        <div class="form-group row">
+            <label for="txtTermsConditions" class="col-sm-3 col-form-label required">
+                PO Terms & Conditions
+            </label>
+            <div class="col-sm-12">
+            <asp:TextBox ID="txtTermsConditions" runat="server" 
+                CssClass="form-control" 
+                TextMode="MultiLine" 
+                Style="resize: vertical; font-family: monospace; font-size: 15px;">
+            </asp:TextBox>
+            </div>
+        </div>
+    </div>
+
  </div>
                            <div class="container">
                                 <div class="row">
@@ -479,108 +553,7 @@
                         <br />
                         <br />
                         <div class="row" style="overflow: auto">
-                            <%-- <asp:GridView ID="gvDetails" CssClass="mydatagrid " HeaderStyle-CssClass="header" runat="server" AutoGenerateColumns="false" Style="width: 100%;">
-     <Columns>
-         <asp:TemplateField HeaderText="S.No" ControlStyle-Width="10px" SortExpression="">
-             <ItemTemplate>
-                 <asp:Label runat="server" Text="<%#Container.DataItemIndex+1 %>"></asp:Label>
-             </ItemTemplate>
-         </asp:TemplateField>
-         <asp:TemplateField HeaderText="Select">
-             <HeaderTemplate>
-                 <asp:CheckBox ID="chkHeader" runat="server" AutoPostBack="true" OnCheckedChanged="chkHeader_CheckedChanged" />
-                 <asp:Label ID="lblSelect" runat="server" Text="Select"></asp:Label>
-             </HeaderTemplate>
-             <ItemTemplate>
-                 <asp:CheckBox ID="chkSelect" runat="server" AutoPostBack="true" OnCheckedChanged="chkSelect_CheckedChanged" />
-             </ItemTemplate>
-         </asp:TemplateField>
-         <asp:TemplateField HeaderText="Part No" ControlStyle-Width="90px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtpartno" BackColor="White" Enabled="false" BorderStyle="None" ToolTip='<%# Eval("PR_PART_NO") %>' Text='<%# Eval("PR_PART_NO") %>' runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-
-         <asp:TemplateField HeaderText="Part Name" ControlStyle-Width="90px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtpartname" BackColor="White" Enabled="false" BorderStyle="None" ToolTip='<%# Eval("PR_PART_NAME") %>' Text='<%# Eval("PR_PART_NAME") %>' runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-
-         <asp:TemplateField HeaderText="PR Type" ControlStyle-Width="80px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtprtype" BackColor="White" Enabled="false" BorderStyle="None" Text='<%# Eval("PR_TYPE") %>' runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-         <asp:TemplateField HeaderText="UOM" ControlStyle-Width="70px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtuom" BackColor="White" Enabled="false" BorderStyle="None" Text='<%# Eval("PR_UOM") %>' runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-
-         <asp:TemplateField HeaderText="HSNCODE" ControlStyle-Width="90px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txthsn" BackColor="White" Enabled="false" BorderStyle="None" ToolTip='<%# Eval("PR_HSNCODE") %>' Text='<%# Eval("PR_HSNCODE") %>' runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-         <asp:TemplateField HeaderText="Qty" ControlStyle-Width="80px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtqty" BackColor="White" Enabled="false" BorderStyle="None" Text='<%# Eval("PR_BALQTY") %>' runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-         <asp:TemplateField HeaderText="Rate" ControlStyle-Width="90px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtrate" BackColor="White" Enabled="false" BorderStyle="None" Text='<%# Eval("PR_RATE") %>' runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-         <asp:TemplateField HeaderText="PO Quantity" ControlStyle-Width="80px">
-             <ItemTemplate>
-                 <asp:TextBox runat="server" ID="txtpoqty" BorderStyle="Groove" Text='<%# Eval("PR_BALQTY") %>' type="text" onkeypress="return isNumberOrDecimal(event)" oninput="validateDecimalInput(this)"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-
-         <asp:TemplateField HeaderText="Amt" ControlStyle-Width="90px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtamt" BackColor="White" Enabled="false" BorderStyle="None" runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-
-         <asp:TemplateField HeaderText="SGST %" ControlStyle-Width="50px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtsgst" BackColor="White" Enabled="false" BorderStyle="None" runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-
-         <asp:TemplateField HeaderText="SGST  Amount" ControlStyle-Width="90px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtsgstamt" BackColor="White" Enabled="false" BorderStyle="None" runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-
-         <asp:TemplateField HeaderText="CGST %" ControlStyle-Width="50px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtcgst" BackColor="White" Enabled="false" BorderStyle="None" runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-
-         <asp:TemplateField HeaderText="CGST  Amount" ControlStyle-Width="90px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtcgstamt" BackColor="White" Enabled="false" BorderStyle="None" runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-
-         <asp:TemplateField HeaderText="IGST rate" ControlStyle-Width="50px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtigst" BackColor="White" Enabled="false" BorderStyle="None" runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-         <asp:TemplateField HeaderText="IGST Amount" ControlStyle-Width="70px">
-             <ItemTemplate>
-                 <asp:TextBox ID="txtigstamt" BackColor="White" Enabled="false" BorderStyle="None" runat="server"></asp:TextBox>
-             </ItemTemplate>
-         </asp:TemplateField>
-     </Columns>
- </asp:GridView>--%>
+                          
                             <%--New Grid--%>
                             <asp:GridView ID="gvDetails" CssClass="mydatagrid MOT" HeaderStyle-CssClass="header" runat="server" AutoGenerateColumns="false" Style="width: 90vw;">
                                 <Columns>
@@ -628,7 +601,7 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Rate" ControlStyle-Width="90px">
                                         <ItemTemplate>
-                                            <asp:TextBox ID="txtrate" BackColor="White" Enabled="false" BorderStyle="None" Text='<%# Eval("BASIC") %>' runat="server"></asp:TextBox>
+                                            <asp:TextBox ID="txtrate" BackColor="White" Enabled="false" BorderStyle="None" Text='<%# Eval("RATE") %>' runat="server"></asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="PO Quantity" ControlStyle-Width="80px">
@@ -682,7 +655,7 @@
                         </div>
                         <br />
                         <div style="text-align: center;">
-                            <asp:Button ID="savePrint" runat="server" Text="Save & Print" TabIndex="11" CssClass="btn SaveButton" OnClick="savePrint_Click" Visible="false" />
+                            <asp:Button ID="savePrint" runat="server" Text="Save & Print" TabIndex="11" CssClass="btn SaveButton" OnClick="savePrint_Click" Visible="false" OnClientClick="hideSaveButton();"/>
                             <%--<asp:Button ID="clear" runat="server" Text="Clear" TabIndex="12" CssClass="btn btn-primary" OnClick="clear_Click" Visible="false" />--%>
                         </div>
                     </div>
@@ -705,23 +678,28 @@
                             </asp:TemplateField>
                             <asp:BoundField DataField="PO_NO" HeaderText="PO NUMBER" />
                             <asp:BoundField DataField="PR_NO" HeaderText="PR NUMBER" visible="false"/>
-                            <asp:BoundField DataField="PO_COMPANYID" HeaderText="COMPANY ID" />
-                            <asp:BoundField DataField="PO_DIVISION" HeaderText="DIVISION" />
-                            <asp:BoundField DataField="PO_COMPANYNAME" HeaderText="COMPANY NAME" />
+                            <asp:BoundField DataField="PO_COMPANYID" HeaderText="SUPPLIER ID" />
+                            <asp:BoundField DataField="DEP_BRIEF" HeaderText="DEPARTMENT NAME" />
+                            <asp:BoundField DataField="PO_COMPANYNAME" HeaderText="SUPPLIER NAME" />
                             <asp:BoundField DataField="PO_EXPIRYDATE" HeaderText="EXPIRY DATE" DataFormatString="{0:dd-MM-yyyy}" />
                             <asp:BoundField DataField="PO_TYPE" HeaderText="PO TYPE" />
                             <asp:BoundField DataField="PO_NET_AMT" HeaderText="TOTAL AMOUNT" />
                             <asp:BoundField DataField="PO_USERSTAMP" HeaderText="USER NAME" />
+                            <asp:BoundField DataField="PO_STATUS" HeaderText="STATUS"/>
+                            <%--//--%>
+                            <asp:TemplateField HeaderText="ACTION">
+    <ItemTemplate>
+        <asp:LinkButton runat="server"
+            CommandName="Reprint"
+            OnCommand="Reprint_Command"
+            CommandArgument='<%# Eval("PO_NO") %>'
+            ToolTip="Print"
+            Style="padding: 10px; color: green;">
+            <i class="fa fa-print"></i>
+        </asp:LinkButton>
+    </ItemTemplate>
+</asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="ACTION" SortExpression="">
-                                <ItemTemplate>
-                                    <asp:LinkButton runat="server" CommandName="Reprint" OnCommand="Reprint_Command"
-                                        CommandArgument='<%# Eval("PO_NO") %>' ToolTip="Print"
-                                        Style="padding: 10px; color: green;">
-                                    <i class="fa fa-print"></i>
-                                    </asp:LinkButton>
-                                </ItemTemplate>
-                            </asp:TemplateField>
                         </Columns>
                     </asp:GridView>
                 </div>
@@ -773,8 +751,72 @@
     <asp:Label ID="lbldiv" runat="server" Visible="false"></asp:Label>
     <asp:Label ID="lbusedbudget" runat="server" Visible="false"></asp:Label>
 
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var ta = $("#<%= txtTermsConditions.ClientID %>");
 
+        ta.on('keydown', function (e) {
 
+            // Handle first typing → add "1. "
+            var val = this.value;
+
+            // Ignore special keys
+            if (e.key.length === 1 && val.trim() === '') {
+                this.value = '1. ' + e.key;
+                e.preventDefault();
+                return;
+            }
+
+            // ENTER logic
+            if (e.keyCode === 13) {                     // Enter key
+                var cursorPos = this.selectionStart;
+                var val = this.value;
+                var beforeCursor = val.substring(0, cursorPos);
+                var lines = beforeCursor.split(/\r?\n/);
+                var lastLine = lines[lines.length - 1];
+
+                var insert = '';
+
+                // Last line already numbered?
+                var match = lastLine.match(/^(\d+)\.\s*/);
+                if (match) {
+                    var nextNum = parseInt(match[1]) + 1;
+                    insert = '\n' + nextNum + '. ';
+                }
+                // First line empty → start with 1.
+                else if (lines.length === 1 && lastLine.trim() === '') {
+                    insert = '1. ';
+                }
+                // Find previous numbered line and continue
+                else {
+                    for (var i = lines.length - 2; i >= 0; i--) {
+                        var m = lines[i].match(/^(\d+)\.\s*/);
+                        if (m) {
+                            var nextNum = parseInt(m[1]) + 1;
+                            insert = '\n' + nextNum + '. ';
+                            break;
+                        }
+                    }
+                    if (insert === '') insert = '\n';
+                }
+
+                this.value = beforeCursor + insert + val.substring(cursorPos);
+                this.selectionStart = this.selectionEnd = cursorPos + insert.length;
+                e.preventDefault();
+            }
+        });
+
+        
+        //if (ta.val().trim() === '') {
+        //    ta.val('1. ');
+        //}
+    });
+    </script>
+                            <script type="text/javascript">
+                                function hideSaveButton() {
+                                    document.getElementById('<%= savePrint.ClientID %>').style.display = 'none';
+                                }
+                            </script>
     <script type="text/javascript">
         function showModal() {
             $('#PRINT').modal('show'); // Bootstrap modal method
@@ -814,6 +856,12 @@
             /*allowClear: true*/
         });
     </script>
+        <script>
+            $("#<%= ddlcomid7.ClientID %>").select2({
+                /*placeholder: "Select a company name/id Type",*/
+                /*allowClear: true*/
+            });
+        </script>
      <script>
          $("#<%= ddlpartno.ClientID %>").select2({
              /*placeholder: "Select a company name/id Type",*/

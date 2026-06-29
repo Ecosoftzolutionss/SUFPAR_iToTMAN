@@ -7,10 +7,18 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Optimization;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
+using System.Drawing;
+using System.IO;
+
+
 
 namespace IERP
 {
@@ -93,6 +101,8 @@ namespace IERP
                     SetVisibility(privileges);
 
                 }
+                txtcompanyid.Text = GenerateNextSupplierID();
+                txtcompanyid.ReadOnly = true;
             }
             DetailGrid();
 
@@ -107,7 +117,7 @@ namespace IERP
                 txtstatecode.ReadOnly = true;
             }
 
-               
+
         }
 
         private string[] GetPrivileges7(string userId)
@@ -134,7 +144,7 @@ namespace IERP
 
         private void SetVisibility(string[] arr)
         {
-            if (arr.Length < 108)
+            if (arr.Length < 100)
             {
                 //Response.Write("Invalid privilege array length: " + arr.Length);
                 return;
@@ -169,7 +179,7 @@ namespace IERP
                 // Fetch privileges for the user
                 string[] privileges = GetPrivileges7(userId);
 
-                if (privileges.Length < 108)
+                if (privileges.Length < 100)
                 {
                     System.Diagnostics.Debug.WriteLine($"Invalid privilege array length for USER_ID {userId}: {privileges.Length}");
                     return;
@@ -280,37 +290,63 @@ namespace IERP
         {
             txtstatecode.Text = ddlState.SelectedValue.ToUpper();
         }
+        private string GenerateNextSupplierID()
+        {
+            string newId = "SUF0001";   // default for the very first record
 
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+
+                // Get the highest existing COMP_ID that starts with "SUF"
+                string sql = "SELECT TOP 1 COMP_ID FROM CUSTOMER_MASTER WHERE COMP_ID LIKE 'SUF%' ORDER BY COMP_ID DESC";
+
+                using (SqlCommand cmd = new SqlCommand(sql, con))
+                {
+                    object result = cmd.ExecuteScalar();
+                    if (result != null)
+                    {
+                        string lastId = result.ToString();          // e.g. "SUF0025"
+                        if (lastId.Length >= 7 && lastId.StartsWith("SUF"))
+                        {
+                            int num = int.Parse(lastId.Substring(3));   // 25
+                            newId = "SUF" + (num + 1).ToString("D4");   // SUF0026
+                        }
+                    }
+                }
+            }
+            return newId;
+        }
         protected void btn_Save_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtcompanyid.Text))
             {
                 lbalert.Visible = true;
-                lbalert.Text = "Please Enter Company ID ";
+                lbalert.Text = "Please Enter Supplier ID ";
                 txtcompanyid.Focus();
                 return;
             }
             else if (string.IsNullOrWhiteSpace(txtcompanyname.Text))
             {
                 lbalert.Visible = true;
-                lbalert.Text = "Please Enter Company Name ";
+                lbalert.Text = "Please Enter Supplier Name ";
                 txtcompanyname.Focus();
                 return;
             }
             else if (ddlcompanytype.SelectedItem.Text.Trim() == "Select Type")
             {
                 lbalert.Visible = true;
-                lbalert.Text = "Please Select Company Type ";
+                lbalert.Text = "Please Select Supplier Type ";
                 ddlcompanytype.Focus();
                 return;
             }
-            else if (string.IsNullOrWhiteSpace(txtvendorcode.Text))
-            {
-                lbalert.Visible = true;
-                lbalert.Text = "Please Enter Vendor Code ";
-                txtvendorcode.Focus();
-                return;
-            }
+            //else if (string.IsNullOrWhiteSpace(txtvendorcode.Text))
+            //{
+            //    lbalert.Visible = true;
+            //    lbalert.Text = "Please Enter Vendor Code ";
+            //    txtvendorcode.Focus();
+            //    return;
+            //}
 
 
             else if (string.IsNullOrWhiteSpace(txtaddress1.Text))
@@ -323,31 +359,31 @@ namespace IERP
             if (string.IsNullOrWhiteSpace(txtcompanyid.Text))
             {
                 lbalert.Visible = true;
-                lbalert.Text = "Please Enter Company ID ";
+                lbalert.Text = "Please Enter Supplier ID ";
                 txtcompanyid.Focus();
                 return;
             }
             else if (string.IsNullOrWhiteSpace(txtcompanyname.Text))
             {
                 lbalert.Visible = true;
-                lbalert.Text = "Please Enter Company Name ";
+                lbalert.Text = "Please Enter Supplier Name ";
                 txtcompanyname.Focus();
                 return;
             }
             else if (ddlcompanytype.SelectedItem.Text.Trim() == "Select Type")
             {
                 lbalert.Visible = true;
-                lbalert.Text = "Please Select Company Type ";
+                lbalert.Text = "Please Select Supplier Type ";
                 ddlcompanytype.Focus();
                 return;
             }
-            else if (string.IsNullOrWhiteSpace(txtvendorcode.Text))
-            {
-                lbalert.Visible = true;
-                lbalert.Text = "Please Enter Vendor Code ";
-                txtvendorcode.Focus();
-                return;
-            }
+            //else if (string.IsNullOrWhiteSpace(txtvendorcode.Text))
+            //{
+            //    lbalert.Visible = true;
+            //    lbalert.Text = "Please Enter Vendor Code ";
+            //    txtvendorcode.Focus();
+            //    return;
+            //}
 
 
             else if (string.IsNullOrWhiteSpace(txtaddress1.Text))
@@ -392,24 +428,41 @@ namespace IERP
                 txtpincode.Focus();
                 return;
             }
-            else if (string.IsNullOrWhiteSpace(txtcontactno.Text))
-            {
-                lbalert.Visible = true;
-                lbalert.Text = "Please Enter Contact Number ";
-                txtcontactno.Focus();
-                return;
-            }
-            else if (string.IsNullOrWhiteSpace(txtcontactperson.Text))
-            {
-                lbalert.Visible = true;
-                lbalert.Text = "Please Enter Contact Person ";
-                txtcontactperson.Focus();
-                return;
-            }
+            //else if (string.IsNullOrWhiteSpace(txtcontactno.Text))
+            //{
+            //    lbalert.Visible = true;
+            //    lbalert.Text = "Please Enter Contact Number ";
+            //    txtcontactno.Focus();
+            //    return;
+            //}
+            //else if (!Regex.IsMatch(txtcontactno.Text.Trim(), @"^\d{10}$"))
+            //{
+            //    lbalert.Visible = true;
+            //    lbalert.Text = "Contact Number must be exactly 10 digits.";
+            //    txtcontactno.Focus();
+            //    return;
+            //}
+            //starts
+            //else if (string.IsNullOrWhiteSpace(txtcontactperson.Text))
+            //{
+            //    lbalert.Visible = true;
+            //    lbalert.Text = "Please Enter Contact Person ";
+            //    txtcontactperson.Focus();
+            //    return;
+            //}
             else if (string.IsNullOrWhiteSpace(txtpanno.Text))
             {
                 lbalert.Visible = true;
                 lbalert.Text = "Please Enter PAN Number ";
+                txtpanno.Focus();
+                return;
+            }
+            // PAN format validation
+            Regex panRegex = new Regex(@"^[A-Z]{5}[0-9]{4}[A-Z]{1}$");
+            if (!string.IsNullOrWhiteSpace(txtpanno.Text) && !panRegex.IsMatch(txtpanno.Text.Trim().ToUpper()))
+            {
+                lbalert.Visible = true;
+                lbalert.Text = "Invalid PAN format. Example: ABCDE1234F";
                 txtpanno.Focus();
                 return;
             }
@@ -423,13 +476,13 @@ namespace IERP
                 return;
             }
 
-            else if (string.IsNullOrWhiteSpace(txtemailid.Text))
-            {
-                lbalert.Visible = true;
-                lbalert.Text = "Please Enter Email ID ";
-                txtemailid.Focus();
-                return;
-            }
+            //else if (string.IsNullOrWhiteSpace(txtemailid.Text))
+            //{
+            //    lbalert.Visible = true;
+            //    lbalert.Text = "Please Enter Email ID ";
+            //    txtemailid.Focus();
+            //    return;
+            //}
             else if (ddlState.SelectedItem.Text.Trim() != "OTHERS" && string.IsNullOrWhiteSpace(txtgstn.Text))
             {
                 lbalert.Visible = true;
@@ -450,7 +503,27 @@ namespace IERP
                     return;
                 }
             }
+            Regex gstRegex = new Regex(@"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$");
+            if (ddlState.SelectedItem.Text.Trim() != "OTHERS" && !string.IsNullOrWhiteSpace(txtgstn.Text))
+            {
+                if (!gstRegex.IsMatch(txtgstn.Text.Trim().ToUpper()))
+                {
+                    lbalert.Visible = true;
+                    lbalert.Text = "Invalid GSTIN format. Example: 29ABCDE1234F1Z5";
+                    txtgstn.Focus();
+                    return;
+                }
 
+                // Optional: GST’s PAN portion must match actual PAN
+                string gstPan = txtgstn.Text.Substring(2, 10);
+                if (!string.IsNullOrWhiteSpace(txtpanno.Text) && gstPan != txtpanno.Text.Trim().ToUpper())
+                {
+                    lbalert.Visible = true;
+                    lbalert.Text = "GSTIN PAN part does not match entered PAN number.";
+                    txtgstn.Focus();
+                    return;
+                }
+            }
 
             txtcompanyid.Text = txtcompanyid.Text.Trim().ToUpper();
             string del_com_id = ddldeliverycompid.SelectedValue.ToUpper();
@@ -514,7 +587,7 @@ namespace IERP
                     con.Open();
                     if (btn_Save.Text == "Save")
                     {
-                        string chkcompid = "SELECT * FROM CUSTOMER_MASTER WHERE COMP_ID = @CompID AND COMP_NAME = @CompName";
+                        string chkcompid = "SELECT * FROM CUSTOMER_MASTER WHERE COMP_NAME = @CompName";
                         using (SqlCommand _cmd = new SqlCommand(chkcompid, con))
                         {
                             _cmd.Parameters.AddWithValue("@CompID", txtcompanyid.Text.Trim().ToUpper());
@@ -523,7 +596,7 @@ namespace IERP
                             if (_rdr.Read())
                             {
                                 lbalert.Visible = true;
-                                lbalert.Text = "A record already exists for the given Company ID and Name.";
+                                lbalert.Text = "A record already exists for the given Supplier Name.";
                                 txtcompanyid.Text = "";
                                 txtcompanyname.Text = "";
                                 ddlcompanytype.SelectedIndex = -1;
@@ -550,6 +623,8 @@ namespace IERP
                                 delcomp_pincode = "";
                                 delcomp_gst = "";
                                 delcomp_name = "";
+                                txtcompanyid.Text = GenerateNextSupplierID();
+                                txtcompanyid.ReadOnly = true;
                                 return;
                             }
                             _rdr.Close();
@@ -597,11 +672,12 @@ namespace IERP
                             Icmd.Parameters.AddWithValue("@TermsConditions", termsconditions.Text.Trim());
                             Icmd.ExecuteNonQuery();
                         }
-             
+
                         lbalert.Visible = true;
                         lbalert.Text = "Data saved successfully";
                         CLEAR();
-               
+
+
                     }
                     else
                     {
@@ -657,16 +733,19 @@ namespace IERP
                             cmd.Parameters.AddWithValue("@TermsConditions", termsconditions.Text.Trim());
                             cmd.ExecuteNonQuery();
                         }
-                    
+
                         lbalert.Visible = true;
                         lbalert.Text = "Data updated successfully";
                         btn_Save.Text = "Save";
-               
+
+
 
                     }
                 }
                 DetailGrid();
                 CLEAR();
+                txtcompanyid.Text = GenerateNextSupplierID();
+                txtcompanyid.ReadOnly = true;
                 lbalert.Text = Alerts.Saved;
             }
             catch (Exception ex)
@@ -714,9 +793,9 @@ namespace IERP
                 string qry = "";
 
 
-                    qry = "SELECT ID, COMP_ID, COMP_NAME, TNGST_NO, Del_COMP_NAME, D_GST, FAX_1 " +
-                          "FROM CUSTOMER_MASTER";
-         
+                qry = "SELECT ID, COMP_ID, COMP_NAME, TNGST_NO, Del_COMP_NAME, D_GST, FAX_1 " +
+                      "FROM CUSTOMER_MASTER";
+
 
                 using (SqlDataAdapter da = new SqlDataAdapter(qry, con))
                 {
@@ -761,12 +840,12 @@ namespace IERP
         protected void edit_Command1(object sender, CommandEventArgs e)
         {
 
+            try
+            {
+                #region Query Process
                 try
                 {
-                    #region Query Process
-                    try
-                    {
-                        var states = new Dictionary<string, string>
+                    var states = new Dictionary<string, string>
                         {
                             { "Andhra Pradesh", "37" },
                             { "Arunachal Pradesh", "12" },
@@ -799,138 +878,150 @@ namespace IERP
                         };
 
 
-                        string Id = e.CommandArgument.ToString();
+                    string Id = e.CommandArgument.ToString();
 
-                        using (SqlConnection con = new SqlConnection(connectionString))
+                    using (SqlConnection con = new SqlConnection(connectionString))
+                    {
+                        con.Open();
+                        string query = "SELECT * FROM CUSTOMER_MASTER WHERE ID = @ID";
+                        SqlCommand cmd = new SqlCommand(query, con);
+                        cmd.Parameters.AddWithValue("@ID", Id);
+                        SqlDataReader rdr = cmd.ExecuteReader();
+                        if (rdr.Read())
                         {
-                            con.Open();
-                            string query = "SELECT * FROM CUSTOMER_MASTER WHERE ID = @ID";
-                            SqlCommand cmd = new SqlCommand(query, con);
-                            cmd.Parameters.AddWithValue("@ID", Id);
-                            SqlDataReader rdr = cmd.ExecuteReader();
-                            if (rdr.Read())
-                            {
-                                txtcompanyid.Text = rdr["COMP_ID"].ToString().Trim().ToUpper();
-                                txtaddress1.Text = rdr["ADDRESS_1"].ToString().Trim().ToUpper();
-                                txtstatecode.Text = rdr["DIVISION"].ToString().Trim().ToUpper();
-                                txtemailid.Text = rdr["E_MAIL"].ToString().Trim().ToUpper();
-                                txtcstno.Text = rdr["CST_NO"].ToString().Trim().ToUpper();
-                                txtcompanyname.Text = rdr["COMP_NAME"].ToString().Trim().ToUpper();
-                                txtaddress2.Text = rdr["ADDRESS_2"].ToString().Trim().ToUpper();
-                                txtpincode.Text = rdr["Pincode"].ToString().Trim().ToUpper();
-                                txtgstn.Text = rdr["TNGST_NO"].ToString().Trim().ToUpper();
-                                txttinno.Text = rdr["TIN_NO"].ToString().Trim().ToUpper();
-                                ddlcompanytype.Text = rdr["FAX_1"].ToString().Trim().ToUpper();
-                                txtaddress3.Text = rdr["ADDRESS_3"].ToString().Trim().ToUpper();
-                                txtcontactno.Text = rdr["CONTACT_NO"].ToString().Trim().ToUpper();
-                                txteccno.Text = rdr["ECC_NO"].ToString().Trim().ToUpper();
+                            txtcompanyid.Text = rdr["COMP_ID"].ToString().Trim().ToUpper();
+                            txtaddress1.Text = rdr["ADDRESS_1"].ToString().Trim().ToUpper();
+                            txtstatecode.Text = rdr["DIVISION"].ToString().Trim().ToUpper();
+                            txtemailid.Text = rdr["E_MAIL"].ToString().Trim().ToUpper();
+                            txtcstno.Text = rdr["CST_NO"].ToString().Trim().ToUpper();
+                            txtcompanyname.Text = rdr["COMP_NAME"].ToString().Trim().ToUpper();
+                            txtaddress2.Text = rdr["ADDRESS_2"].ToString().Trim().ToUpper();
+                            txtpincode.Text = rdr["Pincode"].ToString().Trim().ToUpper();
+                            txtgstn.Text = rdr["TNGST_NO"].ToString().Trim().ToUpper();
+                            txttinno.Text = rdr["TIN_NO"].ToString().Trim().ToUpper();
+                            ddlcompanytype.Text = rdr["FAX_1"].ToString().Trim().ToUpper();
+                            txtaddress3.Text = rdr["ADDRESS_3"].ToString().Trim().ToUpper();
+                            txtcontactno.Text = rdr["CONTACT_NO"].ToString().Trim().ToUpper();
+                            txteccno.Text = rdr["ECC_NO"].ToString().Trim().ToUpper();
 
-                                txtlocation.Text = rdr["Location"].ToString().Trim().ToUpper();
+                            txtlocation.Text = rdr["Location"].ToString().Trim().ToUpper();
 
-                                txtvendorcode.Text = rdr["FAX_2"].ToString().Trim().ToUpper();
+                            txtvendorcode.Text = rdr["FAX_2"].ToString().Trim().ToUpper();
                             termsconditions.Text = rdr["TERMS_CONDITIONS"].ToString().Trim().ToUpper();
                             //ddlState.Text = rdr["RANGE"].ToString().Trim();
                             string astateName = rdr["RANGE"].ToString().Trim().ToUpper();
 
-                                string stateCode = rdr["DIVISION"].ToString().Trim().ToUpper();
+                            string stateCode = rdr["DIVISION"].ToString().Trim().ToUpper();
 
-                                // Find the state name using the state code
-                                string stateName = states.FirstOrDefault(x => x.Value == stateCode).Key;
+                            // Find the state name using the state code
+                            string stateName = states.FirstOrDefault(x => x.Value == stateCode).Key;
 
-                                if (!string.IsNullOrEmpty(stateName))
+                            if (!string.IsNullOrEmpty(stateName))
+                            {
+                                ddlState.ClearSelection();
+                                // Find the ListItem in the dropdown that matches the state code
+                                ListItem stateItem = ddlState.Items.FindByValue(stateCode);
+
+                                if (stateItem != null)
                                 {
-                                    ddlState.ClearSelection();
-                                    // Find the ListItem in the dropdown that matches the state code
-                                    ListItem stateItem = ddlState.Items.FindByValue(stateCode);
-
-                                    if (stateItem != null)
-                                    {
-                                        // Select the item with the matching state code
-                                        stateItem.Selected = true;
-                                    }
-                                    else
-                                    {
-                                        // If not found, reset to the default option
-                                        ddlState.SelectedIndex = 0;  // Select "Select State"
-                                    }
-                                }
-
-                                txtcontactperson.Text = rdr["CONTACT_PERSON"].ToString().Trim().ToUpper();
-                                txtpanno.Text = rdr["PAN_NO"].ToString().Trim().ToUpper();
-
-                                //ddldeliverycompid.Text = rdr["COMP_TYPE"].ToString().Trim();
-
-                                string compType = rdr["COMP_TYPE"].ToString().Trim().ToUpper();
-                                if (ddldeliverycompid.Items.FindByValue(compType) != null)
-                                {
-                                    ddldeliverycompid.SelectedValue = compType;
+                                    // Select the item with the matching state code
+                                    stateItem.Selected = true;
                                 }
                                 else
                                 {
-                                    // Handle the case where the value doesn't exist
-                                    // e.g., log an error or set a default value
-                                    ddldeliverycompid.SelectedIndex = -1;
+                                    // If not found, reset to the default option
+                                    ddlState.SelectedIndex = 0;  // Select "Select State"
                                 }
                             }
-                            rdr.Close();
-                            con.Close();
 
-                            string compid = txtcompanyid.Text;
+                            txtcontactperson.Text = rdr["CONTACT_PERSON"].ToString().Trim().ToUpper();
+                            txtpanno.Text = rdr["PAN_NO"].ToString().Trim().ToUpper();
 
-                            using (SqlConnection conn = new SqlConnection(connectionString))
+                            //ddldeliverycompid.Text = rdr["COMP_TYPE"].ToString().Trim();
+
+                            string compType = rdr["COMP_TYPE"].ToString().Trim().ToUpper();
+                            if (ddldeliverycompid.Items.FindByValue(compType) != null)
                             {
-                                conn.Open();
-                                string ds_query = "SELECT D_DS_Name FROM Digital_Sign_Details WHERE D_CLIENT_ID = @ClientID";
-                                SqlCommand _cmd = new SqlCommand(ds_query, conn);
-                                _cmd.Parameters.AddWithValue("@ClientID", compid);
-                                SqlDataReader sql_rdr = _cmd.ExecuteReader();
-                                if (sql_rdr.Read())
-                                {
-                                    ddldigitalsign.Text = sql_rdr["D_DS_Name"].ToString();
-                                }
-                                conn.Close();
+                                ddldeliverycompid.SelectedValue = compType;
                             }
-                            btn_Save.Text = "Update";
-                            txtcompanyid.ReadOnly = true;
-                            txtcompanyname.ReadOnly = true;
+                            else
+                            {
+                                // Handle the case where the value doesn't exist
+                                // e.g., log an error or set a default value
+                                ddldeliverycompid.SelectedIndex = -1;
+                            }
                         }
+                        rdr.Close();
+                        con.Close();
+
+                        string compid = txtcompanyid.Text;
+
+                        using (SqlConnection conn = new SqlConnection(connectionString))
+                        {
+                            conn.Open();
+                            string ds_query = "SELECT D_DS_Name FROM Digital_Sign_Details WHERE D_CLIENT_ID = @ClientID";
+                            SqlCommand _cmd = new SqlCommand(ds_query, conn);
+                            _cmd.Parameters.AddWithValue("@ClientID", compid);
+                            SqlDataReader sql_rdr = _cmd.ExecuteReader();
+                            if (sql_rdr.Read())
+                            {
+                                ddldigitalsign.Text = sql_rdr["D_DS_Name"].ToString();
+                            }
+                            conn.Close();
+                        }
+                        btn_Save.Text = "Update";
+                        txtcompanyid.ReadOnly = true;
+                        txtcompanyname.ReadOnly = true;
                     }
-                    catch (Exception ex)
-                    {
-                        Utilities.LogErrors(ex);
-                    }
-                    #endregion
                 }
                 catch (Exception ex)
                 {
                     Utilities.LogErrors(ex);
                 }
-                DetailGrid();
+                #endregion
+            }
+            catch (Exception ex)
+            {
+                Utilities.LogErrors(ex);
+            }
+            DetailGrid();
 
-            
+
         }
 
         protected void delete_Command1(object sender, CommandEventArgs e)
         {
 
-                
-                    string id = Convert.ToString(e.CommandArgument);
-                    try
-                    {
-                        string del_qry = "Delete from CUSTOMER_MASTER WHERE ID ='" + id.ToString().Trim() + "'";
-                        SqlCommand cmd = new SqlCommand(del_qry, con);
-                        con.Open();
-                        cmd.ExecuteNonQuery();
-                        con.Close();
-                        DetailGrid();
-                    }
-                    catch (Exception ex)
-                    {
-                        Utilities.LogErrors(ex);
-                    }
-                
-           
-           
+
+            string id = Convert.ToString(e.CommandArgument);
+            try
+            {
+                string del_qry = "Delete from CUSTOMER_MASTER WHERE ID ='" + id.ToString().Trim() + "'";
+                SqlCommand cmd = new SqlCommand(del_qry, con);
+                con.Open();
+                int rowsAffected = cmd.ExecuteNonQuery();
+                con.Close();
+                if (rowsAffected > 0)
+                {
+                    lbalert.Visible = true;
+                    lbalert.Text = "SUPPLIER DELETED SUCCESSFULLY";
+
+                }
+                else
+                {
+                    lbalert.Visible = true;
+                    lbalert.Text = "No record found to delete.";
+
+                }
+                DetailGrid();
+            }
+            catch (Exception ex)
+            {
+                Utilities.LogErrors(ex);
+            }
+
+
+
         }
 
         protected void btn_clear_Click(object sender, EventArgs e)
@@ -981,7 +1072,7 @@ namespace IERP
                         reader.Close();
                     }
                 }
-                ScriptManager.RegisterStartupScript(this, GetType(), "showModal", "showModal();", true);  
+                ScriptManager.RegisterStartupScript(this, GetType(), "showModal", "showModal();", true);
             }
             DetailGrid();
         }
@@ -990,15 +1081,231 @@ namespace IERP
 
         public void importvendor()
         {
-           
-           
-           
+
+
+
         }
 
-            public void Validationtextox()
+        public void Validationtextox()
         {
-           
+
 
         }
+        //start
+        protected void btnDownloadTemplate_Click(object sender, EventArgs e)
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            using (ExcelPackage package = new ExcelPackage())
+            {
+                ExcelWorksheet ws = package.Workbook.Worksheets.Add("SupplierMaster");
+
+                string[] headers = {
+            "SupplierID *",
+            "SupplierName *",
+            "SupplierType *",
+            "VendorCode",
+            "Address1 *",
+            "Address2 *",
+            "Address3 *",
+            "State *",
+            "StateCode *",
+            "Pincode *",
+            "ContactPerson",
+            "ContactNo",
+            "Location",
+            "Email",
+            "GST *",
+            "ECC",
+            "CST",
+            "TIN",
+            "DeliverySupplierID",
+            "PAN *",
+            "TermsConditions *"
+        };
+
+                for (int i = 0; i < headers.Length; i++)
+                {
+                    ws.Cells[1, i + 1].Value = headers[i];
+                    ws.Cells[1, i + 1].Style.Font.Bold = true;
+                    ws.Cells[1, i + 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Highlight mandatory columns
+                    if (headers[i].Contains("*"))
+                    {
+                        ws.Cells[1, i + 1].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        ws.Cells[1, i + 1].Style.Fill.BackgroundColor.SetColor(Color.LightYellow);
+                    }
+                }
+
+                ws.Cells.AutoFitColumns();
+
+                Response.Clear();
+                Response.ContentType =
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                Response.AddHeader(
+                    "content-disposition",
+                    "attachment; filename=SupplierMasterTemplate.xlsx");
+
+                Response.BinaryWrite(package.GetAsByteArray());
+                Response.End();
+            }
+        }
+
+
+        protected void btnUploadExcel_Click(object sender, EventArgs e)
+        {
+            if (!fuExcel.HasFile)
+            {
+                lbalert.Visible = true;
+                lbalert.Text = "Please select Excel file";
+                return;
+            }
+
+            if (Path.GetExtension(fuExcel.FileName).ToLower() != ".xlsx")
+            {
+                lbalert.Visible = true;
+                lbalert.Text = "Only .xlsx file allowed";
+                return;
+            }
+
+            UploadSupplierExcel();
+        }
+
+        //done
+        private void UploadSupplierExcel()
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            int success = 0;
+            int failed = 0;
+
+            using (ExcelPackage package = new ExcelPackage(fuExcel.PostedFile.InputStream))
+            {
+                ExcelWorksheet ws = package.Workbook.Worksheets[0];
+                int rows = ws.Dimension.Rows;
+
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+
+                    for (int r = 2; r <= rows; r++)
+                    {
+                        // ===== BASIC FIELDS =====
+                        string SupplierID = ws.Cells[r, 1].Text.Trim();
+                        string SupplierName = ws.Cells[r, 2].Text.Trim();
+                        string SupplierType = ws.Cells[r, 3].Text.Trim();
+                        string VendorCode = ws.Cells[r, 4].Text.Trim();
+
+                        string Address1 = ws.Cells[r, 5].Text.Trim();
+                        string Address2 = ws.Cells[r, 6].Text.Trim();
+                        string Address3 = ws.Cells[r, 7].Text.Trim();
+
+                        string State = ws.Cells[r, 8].Text.Trim();
+                        string StateCode = ws.Cells[r, 9].Text.Trim();
+                        string Pincode = ws.Cells[r, 10].Text.Trim();
+
+                        // ===== CONTACT =====
+                        string ContactPerson = ws.Cells[r, 11].Text.Trim();
+                        string ContactNo = ws.Cells[r, 12].Text.Trim();
+                        string Location = ws.Cells[r, 13].Text.Trim();
+                        string Email = ws.Cells[r, 14].Text.Trim();
+
+                        // ===== TAX =====
+                        string GST = ws.Cells[r, 15].Text.Trim();
+                        string ECC = ws.Cells[r, 16].Text.Trim();
+                        string CST = ws.Cells[r, 17].Text.Trim();
+                        string TIN = ws.Cells[r, 18].Text.Trim();
+
+                        // ===== OTHERS =====
+                        string DeliveryID = ws.Cells[r, 19].Text.Trim();
+                        string PAN = ws.Cells[r, 20].Text.Trim();
+                        string Terms = ws.Cells[r, 21].Text.Trim();
+
+                        // ===== MANDATORY VALIDATION =====
+                        if (SupplierID == "" || SupplierName == "" || SupplierType == "" ||
+                            Address1 == "" || Address2 == "" || Address3 == "" ||
+                            State == "" || StateCode == "" || Pincode == "" ||
+                            GST == "" || PAN == "" || Terms == "")
+                        {
+                            failed++;
+                            continue;
+                        }
+
+                        // ===== DUPLICATE CHECK =====
+                        SqlCommand chk = new SqlCommand(
+                            "SELECT COUNT(*) FROM CUSTOMER_MASTER WHERE COMP_ID=@ID", con);
+                        chk.Parameters.AddWithValue("@ID", SupplierID);
+
+                        if ((int)chk.ExecuteScalar() > 0)
+                        {
+                            failed++;
+                            continue;
+                        }
+
+                        // ===== INSERT =====
+                        SqlCommand cmd = new SqlCommand(@"
+INSERT INTO CUSTOMER_MASTER
+(COMP_ID, COMP_NAME, FAX_1, FAX_2,
+ ADDRESS_1, ADDRESS_2, ADDRESS_3,
+ RANGE, DIVISION, Pincode,
+ CONTACT_PERSON, CONTACT_NO,
+ Location, E_MAIL,
+ TNGST_NO, ECC_NO, CST_NO, TIN_NO,
+ COMP_TYPE, PAN_NO, TERMS_CONDITIONS,
+ USER_STAMP, TIME_STAMP)
+VALUES
+(@ID,@NAME,@TYPE,@VENDOR,
+ @A1,@A2,@A3,
+ @STATE,@STATECODE,@PIN,
+ @CONTACT_PERSON,@CONTACT_NO,
+ @LOC,@EMAIL,
+ @GST,@ECC,@CST,@TIN,
+ @DEL,@PAN,@TERMS,
+ @USER,GETDATE())", con);
+
+                        cmd.Parameters.AddWithValue("@ID", SupplierID.ToUpper());
+                        cmd.Parameters.AddWithValue("@NAME", SupplierName.ToUpper());
+                        cmd.Parameters.AddWithValue("@TYPE", SupplierType);
+                        cmd.Parameters.AddWithValue("@VENDOR", VendorCode);
+
+                        cmd.Parameters.AddWithValue("@A1", Address1);
+                        cmd.Parameters.AddWithValue("@A2", Address2);
+                        cmd.Parameters.AddWithValue("@A3", Address3);
+
+                        cmd.Parameters.AddWithValue("@STATE", State);
+                        cmd.Parameters.AddWithValue("@STATECODE", StateCode);
+                        cmd.Parameters.AddWithValue("@PIN", Pincode);
+
+                        cmd.Parameters.AddWithValue("@CONTACT_PERSON", ContactPerson);
+                        cmd.Parameters.AddWithValue("@CONTACT_NO", ContactNo);
+
+                        cmd.Parameters.AddWithValue("@LOC", Location);
+                        cmd.Parameters.AddWithValue("@EMAIL", Email);
+
+                        cmd.Parameters.AddWithValue("@GST", GST);
+                        cmd.Parameters.AddWithValue("@ECC", ECC);
+                        cmd.Parameters.AddWithValue("@CST", CST);
+                        cmd.Parameters.AddWithValue("@TIN", TIN);
+
+                        cmd.Parameters.AddWithValue("@DEL", DeliveryID);
+                        cmd.Parameters.AddWithValue("@PAN", PAN);
+                        cmd.Parameters.AddWithValue("@TERMS", Terms);
+
+                        cmd.Parameters.AddWithValue("@USER", lbusername.Text);
+
+                        cmd.ExecuteNonQuery();
+                        success++;
+                    }
+                }
+            }
+
+            lbalert.Visible = true;
+            lbalert.Text = $"Upload completed. Success: {success}, Failed: {failed}";
+            DetailGrid();
+        }
+
+
+        //
     }
 }

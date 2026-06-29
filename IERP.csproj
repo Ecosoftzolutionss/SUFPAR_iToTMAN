@@ -49,6 +49,18 @@
     <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
       <HintPath>packages\BouncyCastle.Cryptography.2.4.0\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
     </Reference>
+    <Reference Include="ClosedXML, Version=0.105.0.0, Culture=neutral, PublicKeyToken=fd1eb21b62ae805b, processorArchitecture=MSIL">
+      <HintPath>packages\ClosedXML.0.105.0\lib\netstandard2.0\ClosedXML.dll</HintPath>
+    </Reference>
+    <Reference Include="ClosedXML.Parser, Version=1.0.0.0, Culture=neutral, PublicKeyToken=1d5f7376574c51ec, processorArchitecture=MSIL">
+      <HintPath>packages\ClosedXML.Parser.2.0.0\lib\netstandard2.0\ClosedXML.Parser.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml, Version=3.1.1.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>packages\DocumentFormat.OpenXml.3.1.1\lib\net46\DocumentFormat.OpenXml.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml.Framework, Version=3.1.1.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>packages\DocumentFormat.OpenXml.Framework.3.1.1\lib\net46\DocumentFormat.OpenXml.Framework.dll</HintPath>
+    </Reference>
     <Reference Include="EPPlus, Version=7.4.2.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
       <HintPath>packages\EPPlus.7.4.2\lib\net462\EPPlus.dll</HintPath>
     </Reference>
@@ -57,6 +69,9 @@
     </Reference>
     <Reference Include="EPPlus.System.Drawing, Version=6.1.1.0, Culture=neutral, PublicKeyToken=2308d35469c9bac0, processorArchitecture=MSIL">
       <HintPath>packages\EPPlus.System.Drawing.6.1.1\lib\net462\EPPlus.System.Drawing.dll</HintPath>
+    </Reference>
+    <Reference Include="ExcelNumberFormat, Version=1.1.0.0, Culture=neutral, PublicKeyToken=23c6f5d73be07eca, processorArchitecture=MSIL">
+      <HintPath>packages\ExcelNumberFormat.1.1.0\lib\net20\ExcelNumberFormat.dll</HintPath>
     </Reference>
     <Reference Include="HnsInfoLib">
       <HintPath>E:\HSMI_E2MS\Dll\HnsInfoLib.dll</HintPath>
@@ -100,8 +115,23 @@
     <Reference Include="itextsharp, Version=5.5.13.4, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
       <HintPath>packages\iTextSharp.5.5.13.4\lib\net461\itextsharp.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.AspNetCore.Http, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNetCore.Http.2.3.0\lib\netstandard2.0\Microsoft.AspNetCore.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.Http.Abstractions, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNetCore.Http.Abstractions.2.3.0\lib\netstandard2.0\Microsoft.AspNetCore.Http.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.Http.Features, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNetCore.Http.Features.2.3.0\lib\netstandard2.0\Microsoft.AspNetCore.Http.Features.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.WebUtilities, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNetCore.WebUtilities.2.3.0\lib\netstandard2.0\Microsoft.AspNetCore.WebUtilities.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=9.0.0.8, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.9.0.8\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="Microsoft.Data.SqlClient">
@@ -110,8 +140,8 @@
     <Reference Include="Microsoft.Extensions.DependencyInjection, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Extensions.DependencyInjection.5.0.0\lib\net461\Microsoft.Extensions.DependencyInjection.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
-      <HintPath>packages\Microsoft.Extensions.DependencyInjection.Abstractions.5.0.0\lib\net461\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=8.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.DependencyInjection.Abstractions.8.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Extensions.Logging, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Extensions.Logging.5.0.0\lib\net461\Microsoft.Extensions.Logging.dll</HintPath>
@@ -119,14 +149,20 @@
     <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Extensions.Logging.Abstractions.5.0.0\lib\net461\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Extensions.Options, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
-      <HintPath>packages\Microsoft.Extensions.Options.5.0.0\lib\net461\Microsoft.Extensions.Options.dll</HintPath>
+    <Reference Include="Microsoft.Extensions.ObjectPool, Version=8.0.11.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.ObjectPool.8.0.11\lib\net462\Microsoft.Extensions.ObjectPool.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Extensions.Primitives, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
-      <HintPath>packages\Microsoft.Extensions.Primitives.5.0.0\lib\net461\Microsoft.Extensions.Primitives.dll</HintPath>
+    <Reference Include="Microsoft.Extensions.Options, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Options.8.0.2\lib\net462\Microsoft.Extensions.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Primitives, Version=8.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Primitives.8.0.0\lib\net462\Microsoft.Extensions.Primitives.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.IO.RecyclableMemoryStream, Version=3.0.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.IO.RecyclableMemoryStream.3.0.1\lib\netstandard2.0\Microsoft.IO.RecyclableMemoryStream.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Net.Http.Headers, Version=2.3.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Net.Http.Headers.2.3.0\lib\netstandard2.0\Microsoft.Net.Http.Headers.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.ReportViewer.Common, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1652.0\lib\net40\Microsoft.ReportViewer.Common.dll</HintPath>
@@ -163,8 +199,14 @@
     <Reference Include="QRCoder, Version=1.6.0.0, Culture=neutral, PublicKeyToken=c4ed5b9ae8358a28, processorArchitecture=MSIL">
       <HintPath>packages\QRCoder.1.6.0\lib\net40\QRCoder.dll</HintPath>
     </Reference>
-    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    <Reference Include="RBush, Version=4.0.0.0, Culture=neutral, PublicKeyToken=c77e27b81f4d0187, processorArchitecture=MSIL">
+      <HintPath>packages\RBush.Signed.4.0.0\lib\net47\RBush.dll</HintPath>
+    </Reference>
+    <Reference Include="SixLabors.Fonts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13, processorArchitecture=MSIL">
+      <HintPath>packages\SixLabors.Fonts.1.0.0\lib\netstandard2.0\SixLabors.Fonts.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Buffers, Version=4.0.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Buffers.4.6.0\lib\net462\System.Buffers.dll</HintPath>
     </Reference>
     <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.ComponentModel.Annotations.5.0.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
@@ -254,7 +296,32 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="CREDIT_DEBIT_MANUAL.aspx" />
+    <Content Include="Maintenance\DAILY_MAINTENANCE_RECORD.aspx" />
+    <Content Include="Maintenance\DAILY_MAINTENANCE_REPORT.aspx" />
+    <Content Include="Master\Plant_Master.aspx" />
+    <Content Include="PURCHASE\MANUAL_PACKING.aspx" />
+    <Content Include="Master\HSN_CODE_MASTER.aspx" />
+    <Content Include="Master\LINE_MASTER.aspx" />
+    <Content Include="Master\MACHINE_LIST_ADDITION.aspx" />
+    <Content Include="PRODUCTION\FG_QC.aspx" />
+    <Content Include="PRODUCTION\PRODUCTION_ENTRY_DAYWISE.aspx" />
+    <Content Include="PURCHASE\Credit_DebitNote.aspx" />
+    <Content Include="PURCHASE\FG_ISSUE.aspx" />
+    <Content Include="PURCHASE\Physical_Stock_Update.aspx" />
+    <Content Include="PURCHASE\PO_AUTH.aspx" />
+    <Content Include="PURCHASE\PO_CANCEL.aspx" />
+    <Content Include="PURCHASE\Quality_Check.aspx" />
+    <Content Include="PURCHASE\Srap_Approve.aspx" />
     <Content Include="PURCHASE_ORDER_REPORT.aspx" />
+    <Content Include="REPORTS\CLOSING_STOCK.aspx" />
+    <Content Include="REPORTS\CREDIT_DEBIT_MANUAL.aspx" />
+    <Content Include="REPORTS\CREDIT_DEBIT_REPORT.aspx" />
+    <Content Include="REPORTS\FG_ISSUE_REPORT.aspx" />
+    <Content Include="REPORTS\FG_QC_REPORT.aspx" />
+    <Content Include="REPORTS\GOODS_RECEIPT_REPORT_SAME.aspx" />
+    <Content Include="REPORTS\GRN_INVOICE_DATA.aspx" />
+    <Content Include="REPORTS\GRN_QC.aspx" />
     <Content Include="REPORTS\PACKING_REPORT.aspx" />
     <Content Include="REPORTS\GOODS_RECEIPT_REPORT_DIFF.aspx" />
     <Content Include="PURCHASE\DayWiseDispatchActualVsPlanned.aspx" />
@@ -283,8 +350,11 @@
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="Content\Site.css" />
+    <Content Include="REPORTS\PHYSICAL_STOCK_REPORT.aspx" />
     <Content Include="REPORTS\PRODUCTION_CHILD_REPORT.aspx" />
+    <Content Include="REPORTS\PRODUCTION_ENTRY_DAYWISE_REPORTS.aspx" />
     <Content Include="REPORTS\PRODUCTION_REPORT.aspx" />
+    <Content Include="REPORTS\Production_Update.aspx" />
     <Content Include="REPORTS\PURCHASE_DC_INWARD.aspx" />
     <Content Include="REPORTS\DC_INWARD.aspx" />
     <Content Include="EmailMaster.aspx" />
@@ -4204,11 +4274,17 @@
     <Content Include="REPORTS\PRODUCTION_UPDATE_REGISTER_REPORT.aspx" />
     <Content Include="REPORTS\PURCHASE_REPORT.aspx" />
     <Content Include="REPORTS\Reconciliation_Report.aspx" />
+    <Content Include="REPORTS\RejectionInvoice.aspx" />
+    <Content Include="REPORTS\RMC_REPORT.aspx" />
+    <Content Include="REPORTS\RM_TO_FG.aspx" />
+    <Content Include="REPORTS\SalesInvoice.aspx" />
+    <Content Include="REPORTS\SALES_OVERALL_INVOICE_REPORT.aspx" />
     <Content Include="REPORTS\SCARP_REPORT.aspx" />
     <Content Include="REPORTS\SCRAP_CANCEL_REPORT.aspx" />
     <Content Include="REPORTS\STOCK_REPORT.aspx" />
     <Content Include="REPORTS\TRANSPORT_NAME.aspx" />
     <Content Include="REPORTS\VENDORGRN_REPORT.aspx" />
+    <Content Include="REPORTS\WIP_Stock_Report.aspx" />
     <Content Include="REPORTS\WORKORDER_STATUS_REPORT.aspx" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
@@ -5327,6 +5403,7 @@
     </Content>
     <Content Include="Account\NewOut.rdlc" />
     <Content Include="img\Thumbs.db" />
+    <Content Include="REPORTS\WIP_REPORT.aspx" />
     <None Include="PurchaseOrder_DataSet.xsd">
       <Generator>MSDataSetGenerator</Generator>
       <LastGenOutput>PurchaseOrder_DataSet1.Designer.cs</LastGenOutput>
@@ -5394,12 +5471,188 @@
     <Content Include="Site.Mobile.Master" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CREDIT_DEBIT_MANUAL.aspx.cs">
+      <DependentUpon>CREDIT_DEBIT_MANUAL.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="CREDIT_DEBIT_MANUAL.aspx.designer.cs">
+      <DependentUpon>CREDIT_DEBIT_MANUAL.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Maintenance\DAILY_MAINTENANCE_RECORD.aspx.cs">
+      <DependentUpon>DAILY_MAINTENANCE_RECORD.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Maintenance\DAILY_MAINTENANCE_RECORD.aspx.designer.cs">
+      <DependentUpon>DAILY_MAINTENANCE_RECORD.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Maintenance\DAILY_MAINTENANCE_REPORT.aspx.cs">
+      <DependentUpon>DAILY_MAINTENANCE_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Maintenance\DAILY_MAINTENANCE_REPORT.aspx.designer.cs">
+      <DependentUpon>DAILY_MAINTENANCE_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Master\Plant_Master.aspx.cs">
+      <DependentUpon>Plant_Master.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Master\Plant_Master.aspx.designer.cs">
+      <DependentUpon>Plant_Master.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PURCHASE\MANUAL_PACKING.aspx.cs">
+      <DependentUpon>MANUAL_PACKING.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PURCHASE\MANUAL_PACKING.aspx.designer.cs">
+      <DependentUpon>MANUAL_PACKING.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Master\HSN_CODE_MASTER.aspx.cs">
+      <DependentUpon>HSN_CODE_MASTER.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Master\HSN_CODE_MASTER.aspx.designer.cs">
+      <DependentUpon>HSN_CODE_MASTER.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Master\LINE_MASTER.aspx.cs">
+      <DependentUpon>LINE_MASTER.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Master\LINE_MASTER.aspx.designer.cs">
+      <DependentUpon>LINE_MASTER.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Master\MACHINE_LIST_ADDITION.aspx.cs">
+      <DependentUpon>MACHINE_LIST_ADDITION.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Master\MACHINE_LIST_ADDITION.aspx.designer.cs">
+      <DependentUpon>MACHINE_LIST_ADDITION.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="OfficeOpenXml\Style\ExcelErrorStyle.cs" />
+    <Compile Include="PRODUCTION\FG_QC.aspx.cs">
+      <DependentUpon>FG_QC.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PRODUCTION\FG_QC.aspx.designer.cs">
+      <DependentUpon>FG_QC.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PRODUCTION\PRODUCTION_ENTRY_DAYWISE.aspx.cs">
+      <DependentUpon>PRODUCTION_ENTRY_DAYWISE.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PRODUCTION\PRODUCTION_ENTRY_DAYWISE.aspx.designer.cs">
+      <DependentUpon>PRODUCTION_ENTRY_DAYWISE.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PURCHASE\Credit_DebitNote.aspx.cs">
+      <DependentUpon>Credit_DebitNote.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PURCHASE\Credit_DebitNote.aspx.designer.cs">
+      <DependentUpon>Credit_DebitNote.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PURCHASE\FG_ISSUE.aspx.cs">
+      <DependentUpon>FG_ISSUE.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PURCHASE\FG_ISSUE.aspx.designer.cs">
+      <DependentUpon>FG_ISSUE.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PURCHASE\Physical_Stock_Update.aspx.cs">
+      <DependentUpon>Physical_Stock_Update.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PURCHASE\Physical_Stock_Update.aspx.designer.cs">
+      <DependentUpon>Physical_Stock_Update.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PURCHASE\PO_AUTH.aspx.cs">
+      <DependentUpon>PO_AUTH.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PURCHASE\PO_AUTH.aspx.designer.cs">
+      <DependentUpon>PO_AUTH.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PURCHASE\PO_CANCEL.aspx.cs">
+      <DependentUpon>PO_CANCEL.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PURCHASE\PO_CANCEL.aspx.designer.cs">
+      <DependentUpon>PO_CANCEL.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PURCHASE\Quality_Check.aspx.cs">
+      <DependentUpon>Quality_Check.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PURCHASE\Quality_Check.aspx.designer.cs">
+      <DependentUpon>Quality_Check.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PURCHASE\Srap_Approve.aspx.cs">
+      <DependentUpon>Srap_Approve.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PURCHASE\Srap_Approve.aspx.designer.cs">
+      <DependentUpon>Srap_Approve.aspx</DependentUpon>
+    </Compile>
     <Compile Include="PURCHASE_ORDER_REPORT.aspx.cs">
       <DependentUpon>PURCHASE_ORDER_REPORT.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="PURCHASE_ORDER_REPORT.aspx.designer.cs">
       <DependentUpon>PURCHASE_ORDER_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\CLOSING_STOCK.aspx.cs">
+      <DependentUpon>CLOSING_STOCK.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\CLOSING_STOCK.aspx.designer.cs">
+      <DependentUpon>CLOSING_STOCK.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\CREDIT_DEBIT_MANUAL.aspx.cs">
+      <DependentUpon>CREDIT_DEBIT_MANUAL.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\CREDIT_DEBIT_MANUAL.aspx.designer.cs">
+      <DependentUpon>CREDIT_DEBIT_MANUAL.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\CREDIT_DEBIT_REPORT.aspx.cs">
+      <DependentUpon>CREDIT_DEBIT_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\CREDIT_DEBIT_REPORT.aspx.designer.cs">
+      <DependentUpon>CREDIT_DEBIT_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\FG_ISSUE_REPORT.aspx.cs">
+      <DependentUpon>FG_ISSUE_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\FG_ISSUE_REPORT.aspx.designer.cs">
+      <DependentUpon>FG_ISSUE_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\FG_QC_REPORT.aspx.cs">
+      <DependentUpon>FG_QC_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\FG_QC_REPORT.aspx.designer.cs">
+      <DependentUpon>FG_QC_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\GOODS_RECEIPT_REPORT_SAME.aspx.cs">
+      <DependentUpon>GOODS_RECEIPT_REPORT_SAME.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\GOODS_RECEIPT_REPORT_SAME.aspx.designer.cs">
+      <DependentUpon>GOODS_RECEIPT_REPORT_SAME.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\GRN_INVOICE_DATA.aspx.cs">
+      <DependentUpon>GRN_INVOICE_DATA.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\GRN_INVOICE_DATA.aspx.designer.cs">
+      <DependentUpon>GRN_INVOICE_DATA.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\GRN_QC.aspx.cs">
+      <DependentUpon>GRN_QC.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\GRN_QC.aspx.designer.cs">
+      <DependentUpon>GRN_QC.aspx</DependentUpon>
     </Compile>
     <Compile Include="REPORTS\PACKING_REPORT.aspx.cs">
       <DependentUpon>PACKING_REPORT.aspx</DependentUpon>
@@ -5446,6 +5699,13 @@
     <Compile Include="REPORTS\CHILD_STOCK_REPORT.aspx.designer.cs">
       <DependentUpon>CHILD_STOCK_REPORT.aspx</DependentUpon>
     </Compile>
+    <Compile Include="REPORTS\PHYSICAL_STOCK_REPORT.aspx.cs">
+      <DependentUpon>PHYSICAL_STOCK_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\PHYSICAL_STOCK_REPORT.aspx.designer.cs">
+      <DependentUpon>PHYSICAL_STOCK_REPORT.aspx</DependentUpon>
+    </Compile>
     <Compile Include="REPORTS\PRODUCTION_CHILD_REPORT.aspx.cs">
       <DependentUpon>PRODUCTION_CHILD_REPORT.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -5453,12 +5713,26 @@
     <Compile Include="REPORTS\PRODUCTION_CHILD_REPORT.aspx.designer.cs">
       <DependentUpon>PRODUCTION_CHILD_REPORT.aspx</DependentUpon>
     </Compile>
+    <Compile Include="REPORTS\PRODUCTION_ENTRY_DAYWISE_REPORTS.aspx.cs">
+      <DependentUpon>PRODUCTION_ENTRY_DAYWISE_REPORTS.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\PRODUCTION_ENTRY_DAYWISE_REPORTS.aspx.designer.cs">
+      <DependentUpon>PRODUCTION_ENTRY_DAYWISE_REPORTS.aspx</DependentUpon>
+    </Compile>
     <Compile Include="REPORTS\PRODUCTION_REPORT.aspx.cs">
       <DependentUpon>PRODUCTION_REPORT.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="REPORTS\PRODUCTION_REPORT.aspx.designer.cs">
       <DependentUpon>PRODUCTION_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\Production_Update.aspx.cs">
+      <DependentUpon>Production_Update.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\Production_Update.aspx.designer.cs">
+      <DependentUpon>Production_Update.aspx</DependentUpon>
     </Compile>
     <Compile Include="REPORTS\PURCHASE_DC_INWARD.aspx.cs">
       <DependentUpon>PURCHASE_DC_INWARD.aspx</DependentUpon>
@@ -6265,6 +6539,41 @@
     <Compile Include="REPORTS\Reconciliation_Report.aspx.designer.cs">
       <DependentUpon>Reconciliation_Report.aspx</DependentUpon>
     </Compile>
+    <Compile Include="REPORTS\RejectionInvoice.aspx.cs">
+      <DependentUpon>RejectionInvoice.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\RejectionInvoice.aspx.designer.cs">
+      <DependentUpon>RejectionInvoice.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\RMC_REPORT.aspx.cs">
+      <DependentUpon>RMC_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\RMC_REPORT.aspx.designer.cs">
+      <DependentUpon>RMC_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\RM_TO_FG.aspx.cs">
+      <DependentUpon>RM_TO_FG.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\RM_TO_FG.aspx.designer.cs">
+      <DependentUpon>RM_TO_FG.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\SalesInvoice.aspx.cs">
+      <DependentUpon>SalesInvoice.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\SalesInvoice.aspx.designer.cs">
+      <DependentUpon>SalesInvoice.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\SALES_OVERALL_INVOICE_REPORT.aspx.cs">
+      <DependentUpon>SALES_OVERALL_INVOICE_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\SALES_OVERALL_INVOICE_REPORT.aspx.designer.cs">
+      <DependentUpon>SALES_OVERALL_INVOICE_REPORT.aspx</DependentUpon>
+    </Compile>
     <Compile Include="REPORTS\SCARP_REPORT.aspx.cs">
       <DependentUpon>SCARP_REPORT.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6299,6 +6608,13 @@
     </Compile>
     <Compile Include="REPORTS\VENDORGRN_REPORT.aspx.designer.cs">
       <DependentUpon>VENDORGRN_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\WIP_Stock_Report.aspx.cs">
+      <DependentUpon>WIP_Stock_Report.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\WIP_Stock_Report.aspx.designer.cs">
+      <DependentUpon>WIP_Stock_Report.aspx</DependentUpon>
     </Compile>
     <Compile Include="REPORTS\WORKORDER_STATUS_REPORT.aspx.cs">
       <DependentUpon>WORKORDER_STATUS_REPORT.aspx</DependentUpon>
@@ -6352,6 +6668,13 @@
     <Compile Include="ViewSwitcher.ascx.designer.cs">
       <DependentUpon>ViewSwitcher.ascx</DependentUpon>
     </Compile>
+    <Compile Include="REPORTS\WIP_REPORT.aspx.cs">
+      <DependentUpon>WIP_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\WIP_REPORT.aspx.designer.cs">
+      <DependentUpon>WIP_REPORT.aspx</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -6381,7 +6704,10 @@
     <EmbeddedResource Include="Account\Material_PO.rdlc" />
     <Content Include="Account\GrLabel.rdlc" />
     <Content Include="Account\PACKING.rdlc" />
+    <EmbeddedResource Include="Account\PO - Copy.rdlc" />
     <EmbeddedResource Include="Account\PO.rdlc" />
+    <EmbeddedResource Include="Account\PO1.rdlc" />
+    <EmbeddedResource Include="Account\POKM.rdlc" />
     <EmbeddedResource Include="Account\PRODUCTION_REQUEST.rdlc" />
     <EmbeddedResource Include="Account\PURCHASE_REQUEST.rdlc" />
     <EmbeddedResource Include="Account\ServiceDC.rdlc" />
@@ -6402,7 +6728,7 @@
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>61566</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>https://localhost:44307/</IISUrl>
+          <IISUrl>http://localhost:61566/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>

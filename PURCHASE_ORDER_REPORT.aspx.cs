@@ -139,6 +139,118 @@ namespace IERP
             }
         }
 
+        //        protected void btnSearch_Click(object sender, EventArgs e)
+        //        {
+        //            string partNo = ddlPartNoName.Text.Trim();
+        //            string parttype = ddlparttype.Text;
+        //            string fromDate = txtFromDate.Text;
+        //            string toDate = txtToDate.Text;
+
+        //            List<string> selectedCompanies = new List<string>();
+        //            foreach (ListItem item in ddlcomidname.Items)
+        //            {
+        //                if (item.Selected)
+        //                {
+        //                    selectedCompanies.Add(item.Value);
+        //                }
+        //            }
+
+        //            string query = @"
+        //SELECT 
+        //    ID,
+        //    PO_COMPANYID AS COMPANY_ID,
+        //    PO_COMPANYNAME AS COMP_NAME,
+        //    PO_NO,
+        //    PO_DATE,
+        //    PO_PART_NO AS PART_NO,
+        //PO_PART_NAME AS PART_NAME,
+        //    PO_QTY,
+        //    PO_BALQTY
+        //FROM PURCHASE_ORDERDETAILS
+        //WHERE 1=1 AND PO_STATUS != 'Deactivated'";   // ✅ start with WHERE 1=1
+
+        //            if (!string.IsNullOrEmpty(partNo))
+        //            {
+        //                query += " AND PO_PART_NO = @PartNo";
+        //            }
+        //            if (!string.IsNullOrEmpty(parttype))
+        //            {
+        //                query += " AND (SELECT TOP 1 TYPE FROM PART_MASTER WHERE PART_NO = PO_PART_NO) = @PartType";
+        //            }
+        //            if (selectedCompanies.Any())
+        //            {
+        //                string companyIds = string.Join("','", selectedCompanies);
+        //                query += " AND PO_COMPANYID IN ('" + companyIds + "')";
+        //            }
+        //            if (!string.IsNullOrEmpty(fromDate) && !string.IsNullOrEmpty(toDate))
+        //            {
+        //                DateTime fromDateTime, toDateTime;
+        //                if (DateTime.TryParse(fromDate, out fromDateTime) && DateTime.TryParse(toDate, out toDateTime))
+        //                {
+        //                    query += " AND CAST(PO_DATE AS DATE) BETWEEN @FromDate AND @ToDate";
+        //                }
+        //            }
+
+        //            using (SqlCommand cmd = new SqlCommand(query, con))
+        //            {
+        //                try
+        //                {
+        //                    if (!string.IsNullOrEmpty(partNo))
+        //                    {
+        //                        cmd.Parameters.AddWithValue("@PartNo", partNo);
+        //                    }
+        //                    if (!string.IsNullOrEmpty(parttype))
+        //                    {
+        //                        cmd.Parameters.AddWithValue("@PartType", parttype);
+        //                    }
+        //                    if (!string.IsNullOrEmpty(fromDate) && !string.IsNullOrEmpty(toDate))
+        //                    {
+        //                        DateTime fromDateTime, toDateTime;
+        //                        if (DateTime.TryParse(fromDate, out fromDateTime) && DateTime.TryParse(toDate, out toDateTime))
+        //                        {
+        //                            cmd.Parameters.AddWithValue("@FromDate", fromDateTime);
+        //                            cmd.Parameters.AddWithValue("@ToDate", toDateTime);
+        //                        }
+        //                    }
+
+        //                    con.Open();
+        //                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+        //                    DataSet ds = new DataSet();
+        //                    da.Fill(ds);
+
+        //                    GridDetail.ShowHeaderWhenEmpty = true;
+        //                    GridDetail.DataSource = ds;
+        //                    GridDetail.DataBind();
+
+        //                    if (ds.Tables[0].Rows.Count == 0)
+        //                    {
+        //                        GridViewRow row = new GridViewRow(0, 0, DataControlRowType.DataRow, DataControlRowState.Normal);
+        //                        TableCell cell = new TableCell();
+        //                        cell.ColumnSpan = GridDetail.Columns.Count;
+        //                        cell.Text = "No Records Found";
+        //                        cell.HorizontalAlign = HorizontalAlign.Center;
+        //                        row.Cells.Add(cell);
+        //                        GridDetail.Controls[0].Controls.Add(row);
+        //                    }
+
+        //                    GridDetail.UseAccessibleHeader = true;
+        //                    if (GridDetail.HeaderRow != null)
+        //                    {
+        //                        GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
+        //                    }
+        //                }
+        //                catch (Exception ex)
+        //                {
+        //                    Utilities.LogErrors(ex);
+        //                }
+        //                finally
+        //                {
+        //                    con.Close();
+        //                }
+        //            }
+        //        }
+
+        //sufpar
         protected void btnSearch_Click(object sender, EventArgs e)
         {
             string partNo = ddlPartNoName.Text.Trim();
@@ -155,38 +267,45 @@ namespace IERP
                 }
             }
 
+          
             string query = @"
-SELECT 
-    ID,
-    PO_COMPANYID AS COMPANY_ID,
-    PO_COMPANYNAME AS COMP_NAME,
-    PO_NO,
-    PO_DATE,
-    PO_PART_NO AS PART_NO,
-    PO_QTY,
-    PO_BALQTY
-FROM PURCHASE_ORDERDETAILS
-WHERE 1=1 AND PO_STATUS != 'Deactivated'";   // ✅ start with WHERE 1=1
+       SELECT 
+    pod.ID,
+    pod.PO_COMPANYID AS COMPANY_ID,
+    pod.PO_COMPANYNAME AS COMP_NAME,
+    pod.PO_NO,
+    pod.PO_DATE,
+    pod.PO_PART_NO AS PART_NO,
+    pod.PO_PART_NAME AS PART_NAME,
+    pod.PO_QTY,
+    pod.PO_BALQTY,
+    pod.PO_STATUS,              -- ✅ ADD THIS
+    po.PO_NET_AMT AS Value
+FROM PURCHASE_ORDERDETAILS pod
+LEFT JOIN PURCHASE_ORDER po 
+    ON pod.PO_NO = po.PO_NO
+WHERE 1=1
+";
 
             if (!string.IsNullOrEmpty(partNo))
             {
-                query += " AND PO_PART_NO = @PartNo";
+                query += " AND pod.PO_PART_NO = @PartNo";
             }
             if (!string.IsNullOrEmpty(parttype))
             {
-                query += " AND (SELECT TOP 1 TYPE FROM PART_MASTER WHERE PART_NO = PO_PART_NO) = @PartType";
+                query += " AND (SELECT TOP 1 TYPE FROM PART_MASTER WHERE PART_NO = pod.PO_PART_NO) = @PartType";
             }
             if (selectedCompanies.Any())
             {
                 string companyIds = string.Join("','", selectedCompanies);
-                query += " AND PO_COMPANYID IN ('" + companyIds + "')";
+                query += " AND pod.PO_COMPANYID IN ('" + companyIds + "')";
             }
             if (!string.IsNullOrEmpty(fromDate) && !string.IsNullOrEmpty(toDate))
             {
                 DateTime fromDateTime, toDateTime;
                 if (DateTime.TryParse(fromDate, out fromDateTime) && DateTime.TryParse(toDate, out toDateTime))
                 {
-                    query += " AND CAST(PO_DATE AS DATE) BETWEEN @FromDate AND @ToDate";
+                    query += " AND CAST(pod.PO_DATE AS DATE) BETWEEN @FromDate AND @ToDate";
                 }
             }
 
@@ -218,10 +337,18 @@ WHERE 1=1 AND PO_STATUS != 'Deactivated'";   // ✅ start with WHERE 1=1
                     da.Fill(ds);
 
                     GridDetail.ShowHeaderWhenEmpty = true;
-                    GridDetail.DataSource = ds;
+                    // bind the first DataTable explicitly (clearer)
+                    if (ds.Tables.Count > 0)
+                    {
+                        GridDetail.DataSource = ds.Tables[0];
+                    }
+                    else
+                    {
+                        GridDetail.DataSource = null;
+                    }
                     GridDetail.DataBind();
 
-                    if (ds.Tables[0].Rows.Count == 0)
+                    if (ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
                     {
                         GridViewRow row = new GridViewRow(0, 0, DataControlRowType.DataRow, DataControlRowState.Normal);
                         TableCell cell = new TableCell();
@@ -249,6 +376,7 @@ WHERE 1=1 AND PO_STATUS != 'Deactivated'";   // ✅ start with WHERE 1=1
             }
         }
 
+       
 
 
         protected void btnClear_Click(object sender, EventArgs e)

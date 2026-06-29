@@ -33,6 +33,24 @@ namespace IERP
         protected global::System.Web.UI.WebControls.TextBox txtScan;
 
         /// <summary>
+        /// chkManual control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chkManual;
+
+        /// <summary>
+        /// txtManualPartNo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtManualPartNo;
+
+        /// <summary>
         /// lbalert control.
         /// </summary>
         /// <remarks>

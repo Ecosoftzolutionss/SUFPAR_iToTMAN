@@ -1,16 +1,18 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="WORK_ORDER.aspx.cs" Inherits="IERP.WORK_ORDER" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
 
-    <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
-    <script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>
-    <script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
-
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
-     <script type="text/javascript">
+         <link href="<%= ResolveUrl("~/Referpak/dropdown/select2.min.css") %>" rel="stylesheet" />
+<script src="<%= ResolveUrl("~/Referpak/dropdown/select2.min.js")  %>"></script>
+<script src="<%= ResolveUrl("~/Referpak/toplink/bootstrap.bundle.min.js")  %>"></script>
+<%--     <script type="text/javascript">
         $(document).ready(function () {
             setTimeout(function () {
                 $("#<%= lbalert.ClientID %>").removeClass("blinking-text");
@@ -26,7 +28,7 @@
                 textContainer.hide(); // Hide the text after stopping blinking
             }, 5000); // Stop blinking after 5 seconds  
         });
-    </script>
+    </script>--%>
     <style>
         @keyframes blink {
             0% {
@@ -46,7 +48,7 @@
         }
 
         .blinking-text {
-            animation: blink 1s infinite;
+ color:red;
         }
                             .MOT th{
     background:#005BAC;
@@ -60,6 +62,12 @@
             background:#000;
     color:white;
 }
+/*sfup*/
+.col-lg-2.d-flex.justify-content-center {
+    margin-left: 500px;
+    margin-top: 10px;
+}
+/*//*/
     </style>
     <div class="top_nav">
         <div class="nav_menu">
@@ -68,7 +76,7 @@
             </div>
             <nav class="nav navbar-nav">
                 <ul class=" navbar-right" style="text-align: center">
-                    <span style="font-size: 20px; text-align: center; font-weight: 600;">Work Order</span>
+                    <span style="font-size: 20px; text-align: center; font-weight: 600;">Material Request</span>
                     <li class="nav-item dropdown open" style="padding-left: 15px;">
 
                         <a href="javascript:;" class="user-profile " aria-haspopup="true" id="navbarDropdown" data-toggle="dropdown" aria-expanded="false">Welcome
@@ -81,13 +89,13 @@
         </div>
     </div>
     <div class="right_col" role="main">
-        <dv class="row">
+        <div class="row">
             <div class="col-md-12">
                 <div class="x_panel">
                     <div class="x_content">
                         <div class="row">
                             <br />
-                            <div class="col-lg-4 ">
+                            <div class="col-lg-3 ">
                                 <div class="form-group row">
                                     <label for="Description" class="col-sm-3 col-form-label required">Part No</label>
                                     <div class="col-sm-9">
@@ -121,9 +129,29 @@
                                     </div>
                                 </div>
                             </div>
-                        <div class="col-lg-2">
+
+                            <%--sfup start--%>
+                            <div class="col-lg-3">
+    <div class="form-group row">
+        <label class="col-sm-4 col-form-label required">Department</label>
+        <div class="col-sm-8">
+            <asp:DropDownList ID="ddlWODepartment" runat="server"
+    CssClass="form-control"
+    DataTextField="DEPT_NAME"
+    DataValueField="DEPT_NAME">
+</asp:DropDownList>
+
+        </div>
+    </div>
+</div>
+
+                            <%-- sfup  --%>
+                            </div>
+                            <div class="row">
+
+                        <div class="col-lg-2  d-flex justify-content-center">
                             <div class="form-group row">
-                                <asp:Button runat="server" Text="Save" ID="Button1" class="btn SaveButton btn1" TabIndex="13" OnClick="save_wo" />
+                                <asp:Button runat="server" Text="Save" ID="Button1" class="btn SaveButton btn1" TabIndex="13" OnClick="save_wo" OnClientClick="hideSaveButton();"/>
                                 <asp:Button ID="Button3" runat="server" Text="Clear" TabIndex="9" CssClass="btn ClearButton btn1" OnClick="ClearForm" />
                             </div>
                         </div>                           
@@ -138,10 +166,34 @@
                         <br />
                     </div>
 
-                    <%--  Adding item names --%>
+                    <%--  Adding item names    --%>
 
    <div class="col-lg-12">
      <div class="x_panel">
+                                       <div class="row mb-3">
+            
+            <!-- Empty space (left side) -->
+            <div class="col-lg-9"></div>
+
+            <!-- Department dropdown - Right side -->
+            <div class="col-lg-3">
+                <div class="form-group row">
+                    <label class="col-sm-4 col-form-label required text-right">
+                        Department
+                    </label>
+                    <div class="col-sm-8">
+                        <asp:DropDownList ID="DropDownList1" runat="server"
+                            CssClass="form-control"
+                            DataTextField="DEPT_NAME"
+                            DataValueField="DEPT_NAME"
+                            AutoPostBack="true"
+                            OnSelectedIndexChanged="ddlWODepartment_SelectedIndexChanged">
+                        </asp:DropDownList>
+                    </div>
+                </div>
+            </div>
+
+        </div>
     <asp:GridView ID="GridDetail"  runat="server" AutoGenerateColumns="false" DataKeyNames="WO_NO" CssClass="mydatagrid MOT" 
         HeaderStyle-CssClass="header" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" OnRowCommand="GridDetail_RowCommand" OnRowDataBound="GridDetail_RowDataBound">
         <Columns>
@@ -151,12 +203,17 @@
                 </ItemTemplate>
             </asp:TemplateField>
 
-            <asp:BoundField DataField="WO_NO" HeaderText="Work Order No" SortExpression="WO_NO" ItemStyle-HorizontalAlign="Center" />
+            <asp:BoundField DataField="WO_NO" HeaderText="Material Request ID" SortExpression="WO_NO" ItemStyle-HorizontalAlign="Center" />
             <asp:BoundField DataField="BOM_NO" HeaderText="BOM No" SortExpression="BOM_NO" ItemStyle-HorizontalAlign="Center" />
             <asp:BoundField DataField="Item_No" HeaderText="Item No" SortExpression="Item_No" ItemStyle-HorizontalAlign="Center" />
             <asp:BoundField DataField="item_name" HeaderText="Item Name" SortExpression="item_name" ItemStyle-HorizontalAlign="Center" />
             <asp:BoundField DataField="QuantitytoProduce" HeaderText="Quantity to Produce" SortExpression="QuantitytoProduce" ItemStyle-HorizontalAlign="Center" />
-                <asp:TemplateField HeaderText="ACTION">
+            <asp:BoundField DataField="Department" 
+                HeaderText="Department" 
+                SortExpression="Department" 
+                ItemStyle-HorizontalAlign="Center" />
+
+            <asp:TemplateField HeaderText="ACTION">
                     <ItemTemplate>
                          <asp:LinkButton runat="server" CommandName="view" 
                         CommandArgument='<%# Eval("WO_NO") + "," + Eval("BOM_NO") %>' 
@@ -183,7 +240,6 @@
 
 </div>
 
-
                                                    <div class="col-lg-12">
 
                 <div class="row">
@@ -199,7 +255,7 @@
                                             </ItemTemplate>
                                         </asp:TemplateField>
                                               <asp:BoundField DataField="WO_NO" HeaderText="WO No" />
-                                        <asp:BoundField DataField="MATREQ_NO" HeaderText="Material Request No" />
+                                       <%-- <asp:BoundField DataField="MATREQ_NO" HeaderText="Material Request No" />--%>
  
  <asp:BoundField DataField="FG_PART_NO" HeaderText="Part No" />
  <asp:BoundField DataField="FG_PART_NAME" HeaderText="Part Name" />
@@ -375,7 +431,11 @@ CommandArgument='<%# Eval("WO_NO") + "," + Eval("BOM_NO") + "," + Eval("Item_No"
 </script>--%>
 
 
-
+                                        <script type="text/javascript">
+                                            function hideSaveButton() {
+                                                document.getElementById('<%= Button1.ClientID %>').style.display = 'none';
+                                            }
+                                        </script>
 
     <script type="text/javascript">
         function showModal() {
@@ -458,8 +518,19 @@ CommandArgument='<%# Eval("WO_NO") + "," + Eval("BOM_NO") + "," + Eval("Item_No"
                 alert("Please fill in all required fields.");
             }
 
-            return isValid;  // Only submit if all fields are valid
+            return isValid;  // Only submit if all fields are valid done
         }
     </script>
-   
+   <script type="text/javascript">
+       $(document).ready(function () {
+
+           $("#<%= ddlWODepartment.ClientID %>").select2({
+            placeholder: "Select Department",
+            allowClear: true,
+            width: '100%'
+        });
+
+    });
+   </script>
+
 </asp:Content>
