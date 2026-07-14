@@ -2560,6 +2560,8 @@ WHERE GR.PART_NO = '" + partNo + @"'
             decimal totalInvoiceamount = 0;
             decimal totalprice = 0;
 
+            string cndnCreatedDate = "";
+
             #region
             this.DsReport = new System.Data.DataSet();
 
@@ -2664,7 +2666,7 @@ WHERE GR.PART_NO = '" + partNo + @"'
                     "DC.TOTAL_PRICE_AMT, " +
                     "DCD.SGST_PER, DC.SGST_RATE, DCD.CGST_PER, DC.CGST_RATE, " +
                     "DCD.IGST_PER, DC.IGST_RATE, " +
-                    "DC.TOTAL_TAX_AMOUNT, DC.TOTAL_NET_AMOUNT, DC.VEHICLE_NO,DC.NOTE_TYPE " +
+                    "DC.TOTAL_TAX_AMOUNT, DC.TOTAL_NET_AMOUNT, DC.VEHICLE_NO,DC.NOTE_TYPE, DC.TIME_STAMP " +
                     "FROM DB_CR_NOTE_DETAILS DCD " +
                     "INNER JOIN DB_CR_NOTE DC ON DC.DB_CR_NO = DCD.DB_CR_NO " +
                     "WHERE DC.DB_CR_NO = '" + crdrno + "' ";
@@ -2709,13 +2711,28 @@ WHERE GR.PART_NO = '" + partNo + @"'
                     TotalInvoiceWords = ConvertAmountToWords(totalInvoiceamount);
                     invGrno = bindrdr["NOTE_TYPE"].ToString();
 
+                    cndnCreatedDate = Convert.ToDateTime(bindrdr["TIME_STAMP"]).ToString("yyyy-MM-dd HH:mm:ss.fff");
+
 
                     string fullAddress = "";
                     string panNo = "";
                     string gstNo = "";
                     string cinNo = "";
 
-                    string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                    //string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                    string qry3 = $@"SELECT TOP 1 *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS
+                        FROM PLANT_MASTER
+                        ORDER BY
+                            CASE
+                                WHEN CREATED_ON <= '{cndnCreatedDate}' THEN 0
+                                ELSE 1
+                            END,
+                            CASE
+                                WHEN CREATED_ON <= '{cndnCreatedDate}' THEN CREATED_ON
+                            END DESC,
+                            CASE
+                                WHEN CREATED_ON > '{cndnCreatedDate}' THEN CREATED_ON
+                            END ASC;";
                     SqlDataReader rdr3 = Utilities.executeQuery(qry3);
                     while (rdr3.Read())
                     {

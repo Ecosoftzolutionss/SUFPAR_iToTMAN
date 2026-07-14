@@ -355,6 +355,8 @@ namespace IERP
                         ddlpartno.DataValueField = "PART_NO";
                         ddlpartno.DataBind();
 
+                        ddlpartno.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select Part No", "0"));
+
                         lbalert.Visible = false;
                     }
                     else
@@ -2344,9 +2346,11 @@ namespace IERP
                 string validityDate = "";
                 string delcompanyName = "";
                 string TermsConditions = "";
+                DateTime poCreatedDate;
+                string formattedPOCreatedDate = "";
                 this.DsReport.Tables.Add(InvoiceTable);
 
-                string qry = "Select PO_EXPIRYDATE, [PO_COMPANYID],[PO_NO], [PO_DATE],[PO_DEPARTMENT],PO_REMARKS,PO_DEL_COMPANYNAME,PO_TERMS_COND From [PURCHASE_ORDER] Where [PO_NO] = '" + pono + "' ";
+                string qry = "Select PO_EXPIRYDATE, [PO_COMPANYID],[PO_NO], [PO_DATE],[PO_DEPARTMENT],PO_REMARKS,PO_DEL_COMPANYNAME,PO_TERMS_COND, PO_TIMESTAMP From [PURCHASE_ORDER] Where [PO_NO] = '" + pono + "' ";
                 SqlDataReader rdr = Utilities.executeQuery(qry);
                 if (rdr.Read())
                 {
@@ -2362,6 +2366,9 @@ namespace IERP
                     TermsConditions = rdr["PO_TERMS_COND"] != DBNull.Value
                   ? rdr["PO_TERMS_COND"].ToString()
                   : "";
+
+                    poCreatedDate = Convert.ToDateTime(rdr["PO_TIMESTAMP"]);
+                    formattedPOCreatedDate = poCreatedDate.ToString("yyyy-MM-dd HH:mm:ss.fff");
                 }
 
 
@@ -2565,7 +2572,20 @@ namespace IERP
                     string vlgAndDist = "";
                     string gstNo = "";
 
-                    string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                    //string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                    string qry3 = $@"SELECT TOP 1 *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS
+                        FROM PLANT_MASTER
+                        ORDER BY
+                            CASE
+                                WHEN CREATED_ON <= '{formattedPOCreatedDate}' THEN 0
+                                ELSE 1
+                            END,
+                            CASE
+                                WHEN CREATED_ON <= '{formattedPOCreatedDate}' THEN CREATED_ON
+                            END DESC,
+                            CASE
+                                WHEN CREATED_ON > '{formattedPOCreatedDate}' THEN CREATED_ON
+                            END ASC;"; 
                     SqlDataReader rdr3 = Utilities.executeQuery(qry3);
                     while (rdr3.Read())
                     {

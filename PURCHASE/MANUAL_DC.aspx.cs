@@ -1175,6 +1175,7 @@ namespace IERP
                 string CONTAINER2 = "";
                 string CONTAINER3 = "";
                 string CONTAINER4 = "";
+                string dcCreatedDate = "";
                 this.DsReport.Tables.Add(InvoiceTable);
                 // Fetch company details
                 string from_qry = "Select [COMP_NAME],[RANGE],[DIVISION],[COMMISSIONARATE],[TNGST_NO],[Del_COMP_NAME],[del_add1],[del_add2],[del_add3],[del_add4],[Del_Pincode],[D_GST] From [CUSTOMER_MASTER] where [COMP_ID] = '" + compid + "' ";
@@ -1218,6 +1219,7 @@ namespace IERP
                     CONTAINER2 = dc_rdr["REQUEST_PER"].ToString();
                     CONTAINER3 = dc_rdr["RESPONSE_PER"].ToString();
                     CONTAINER4 = dc_rdr["REQ_INVNO"].ToString();
+                    dcCreatedDate = Convert.ToDateTime(dc_rdr["TIMESTAMP"]).ToString("yyyy-MM-dd HH:mm:ss.fff");
                 }
                 dc_rdr.Close();
                 // Fetch item details
@@ -1242,7 +1244,20 @@ namespace IERP
                     string commissionerate = "";
                     string gstNo = "";
 
-                    string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                    //string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                    string qry3 = $@"SELECT TOP 1 *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS
+                        FROM PLANT_MASTER
+                        ORDER BY
+                            CASE
+                                WHEN CREATED_ON <= '{dcCreatedDate}' THEN 0
+                                ELSE 1
+                            END,
+                            CASE
+                                WHEN CREATED_ON <= '{dcCreatedDate}' THEN CREATED_ON
+                            END DESC,
+                            CASE
+                                WHEN CREATED_ON > '{dcCreatedDate}' THEN CREATED_ON
+                            END ASC;";
                     SqlDataReader rdr3 = Utilities.executeQuery(qry3);
                     while (rdr3.Read())
                     {

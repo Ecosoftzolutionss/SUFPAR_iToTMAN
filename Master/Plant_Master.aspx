@@ -108,7 +108,7 @@
                             <div class="form-group row">
                                 <label for="txtGstNo" class="col-sm-4 col-form-label required">GST No</label>
                                 <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtGstNo" TabIndex="5"></asp:TextBox>
+                                    <asp:TextBox runat="server" class="form-control" ID="txtGstNo" TabIndex="5" onkeypress="return allowAlphaNumeric(event);" oninput="this.value=this.value.toUpperCase();"></asp:TextBox>
                                 </div>
                             </div>
                              <div class="form-group row">
@@ -135,7 +135,7 @@
                             <div class="form-group row">
                                 <label for="txtPanNo" class="col-sm-4 col-form-label required">PAN No</label>
                                 <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtPanNo" TabIndex="5"></asp:TextBox>
+                                    <asp:TextBox runat="server" class="form-control" ID="txtPanNo" TabIndex="5" onkeypress="return allowAlphaNumeric(event);" oninput="this.value=this.value.toUpperCase();"></asp:TextBox>
                                 </div>
                             </div>
                              <div class="form-group row">
@@ -177,7 +177,7 @@
                             <div class="form-group row">
                                 <label class="col-sm-4 col-form-label required">Pin Code</label>
                                 <div class="col-sm-8">
-                                   <asp:TextBox runat="server" class="form-control" ID="txtPinCode" TabIndex="5"></asp:TextBox>
+                                   <asp:TextBox runat="server" class="form-control" ID="txtPinCode" TabIndex="5" oninput="this.value = this.value.replace(/[^0-9]/g, '');"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -262,6 +262,20 @@
         });
 
         addUploadButton();
+    }
+
+    function allowAlphaNumeric(evt) {
+        var charCode = evt.which || evt.keyCode;
+        var charStr = String.fromCharCode(charCode);
+
+        // Allow Backspace, Delete, Tab, Arrow keys
+        if (charCode == 8 || charCode == 9 || charCode == 46 ||
+            charCode == 37 || charCode == 38 || charCode == 39 || charCode == 40) {
+            return true;
+        }
+
+        // Allow only A-Z, a-z, 0-9
+        return /^[a-zA-Z0-9]$/.test(charStr);
     }
 
     <%--function exportExcel() {

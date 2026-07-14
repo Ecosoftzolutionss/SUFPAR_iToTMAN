@@ -26,15 +26,15 @@ namespace IERP.Master
 
             BindGrid();
 
-            bool doesExist = DoesRecordExist();
-            if (doesExist == true)
-            {
-                inputfields.Visible = false;
-            }
-            else
-            {
-                inputfields.Visible = true;
-            }
+            //bool doesExist = DoesRecordExist();
+            //if (doesExist == true)
+            //{
+            //    inputfields.Visible = false;
+            //}
+            //else
+            //{
+            //    inputfields.Visible = true;
+            //}
         }
 
         protected void Save_Click(object sender, EventArgs e)
@@ -72,7 +72,154 @@ namespace IERP.Master
 
             if (Save.Text == "Save")
             {
-                string query = $@"
+                //string query = $@"
+                //INSERT INTO PLANT_MASTER
+                //(PLANT_NAME, FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE, PIN_CODE,
+                // GST_NO, PAN_NO, CIN_NO, [RANGE], DIVISION, COMMISSIONERATE,
+                // CREATED_ON, CREATED_BY, ATTR1, ATTR2, ATTR3)
+                //VALUES
+                //(
+                //    '{txtPlantName.Text}',
+                //    '{txtFlatNo.Text}',
+                //    '{txtStreet.Text}',
+                //    '{txtLandmark.Text}',
+                //    '{txtVillage.Text}',
+                //    '{txtDistrict.Text}',
+                //    '{txtState.Text}',
+                //    '{txtPinCode.Text}',
+                //    '{txtGstNo.Text}',
+                //    '{txtPanNo.Text}',
+                //    '{txtCinNo.Text}',
+                //    '{txtRange.Text}',
+                //    '{txtDivision.Text}',
+                //    '{txtCommissionerate.Text}',
+                //    GETDATE(),
+                //    '{Session["UserName"]}',
+                //    '',
+                //    '',
+                //    ''
+                //)";
+
+                //using (SqlConnection con = new SqlConnection(conStr))
+                //{
+                //    using (SqlCommand cmd = new SqlCommand(query, con))
+                //    {
+                //        try
+                //        {
+                //            con.Open();
+                //            int rows = cmd.ExecuteNonQuery(); // Executes INSERT
+
+                //            if (rows > 0)
+                //            {
+                //                lbalert.Text = "Saved successfully!";
+                //                lbalert.ForeColor = System.Drawing.Color.Green;
+                //                ClearFields();
+                //            }
+                //            else
+                //            {
+                //                lbalert.Text = "Insert failed!";
+                //                lbalert.ForeColor = System.Drawing.Color.Red;
+                //                ClearFields();
+                //            }
+                //        }
+                //        catch (Exception ex)
+                //        {
+                //            lbalert.Text = ex.Message;
+                //            lbalert.ForeColor = System.Drawing.Color.Red;
+                //        }
+                //    }
+                //}
+
+                //bool doesExist = DoesRecordExist();
+                //if (doesExist == true)
+                //{
+                //    inputfields.Visible = false;
+                //}
+                //else
+                //{
+                //    inputfields.Visible = true;
+                //}
+
+                InsertData();
+            }
+            else if (Save.Text == "Update")
+            {
+                //string query = $@"
+                //    UPDATE PLANT_MASTER
+                //    SET
+                //        PLANT_NAME = '{txtPlantName.Text}',
+                //        FLAT_NO = '{txtFlatNo.Text}',
+                //        STREET = '{txtStreet.Text}',
+                //        LANDMARK = '{txtLandmark.Text}',
+                //        VILLAGE = '{txtVillage.Text}',
+                //        DISTRICT = '{txtDistrict.Text}',
+                //        STATE = '{txtState.Text}',
+                //        PIN_CODE = '{txtPinCode.Text}',
+                //        GST_NO = '{txtGstNo.Text}',
+                //        PAN_NO = '{txtPanNo.Text}',
+                //        CIN_NO = '{txtCinNo.Text}',
+                //        [RANGE] = '{txtRange.Text}',
+                //        DIVISION = '{txtDivision.Text}',
+                //        COMMISSIONERATE = '{txtCommissionerate.Text}',
+                //        UPDATED_ON = GETDATE(),
+                //        UPDATED_BY = '{Session["UserName"]}',
+                //        ATTR1 = '',
+                //        ATTR2 = '',
+                //        ATTR3 = ''
+                //    WHERE ID = '{hfRecordID.Value}'
+                //    ";
+
+                //using (SqlConnection con = new SqlConnection(conStr))
+                //{
+                //    using (SqlCommand cmd = new SqlCommand(query, con))
+                //    {
+                //        try
+                //        {
+                //            con.Open();
+                //            int rows = cmd.ExecuteNonQuery(); // Executes INSERT
+
+                //            if (rows > 0)
+                //            {
+                //                lbalert.Text = "Updated successfully!";
+                //                lbalert.ForeColor = System.Drawing.Color.Green;
+                //                lbalert.Visible = true;
+                //                ClearFields();
+                //            }
+                //            else
+                //            {
+                //                lbalert.Text = "Update failed!";
+                //                lbalert.ForeColor = System.Drawing.Color.Red;
+                //                lbalert.Visible = true;
+                //                ClearFields();
+                //            }
+                //        }
+                //        catch (Exception ex)
+                //        {
+                //            lbalert.Text = ex.Message;
+                //            lbalert.ForeColor = System.Drawing.Color.Red;
+                //            lbalert.Visible = true;
+                //        }
+                //    }
+                //}
+
+                InsertData();
+
+                Save.Text = "Save";
+
+                //inputfields.Visible = false;
+            }
+
+            BindGrid();
+        }
+
+        protected void Clear_Click(object sender, EventArgs e)
+        {
+            ClearFields();
+        }
+
+        public void InsertData()
+        {
+            string query = $@"
                 INSERT INTO PLANT_MASTER
                 (PLANT_NAME, FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE, PIN_CODE,
                  GST_NO, PAN_NO, CIN_NO, [RANGE], DIVISION, COMMISSIONERATE,
@@ -100,117 +247,35 @@ namespace IERP.Master
                     ''
                 )";
 
-                using (SqlConnection con = new SqlConnection(conStr))
-                {
-                    using (SqlCommand cmd = new SqlCommand(query, con))
-                    {
-                        try
-                        {
-                            con.Open();
-                            int rows = cmd.ExecuteNonQuery(); // Executes INSERT
-
-                            if (rows > 0)
-                            {
-                                lbalert.Text = "Saved successfully!";
-                                lbalert.ForeColor = System.Drawing.Color.Green;
-                                ClearFields();
-                            }
-                            else
-                            {
-                                lbalert.Text = "Insert failed!";
-                                lbalert.ForeColor = System.Drawing.Color.Red;
-                                ClearFields();
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            lbalert.Text = ex.Message;
-                            lbalert.ForeColor = System.Drawing.Color.Red;
-                        }
-                    }
-                }
-
-                bool doesExist = DoesRecordExist();
-                if (doesExist == true)
-                {
-                    inputfields.Visible = false;
-                }
-                else
-                {
-                    inputfields.Visible = true;
-                }
-            }
-            else if (Save.Text == "Update")
+            using (SqlConnection con = new SqlConnection(conStr))
             {
-                string query = $@"
-                    UPDATE PLANT_MASTER
-                    SET
-                        PLANT_NAME = '{txtPlantName.Text}',
-                        FLAT_NO = '{txtFlatNo.Text}',
-                        STREET = '{txtStreet.Text}',
-                        LANDMARK = '{txtLandmark.Text}',
-                        VILLAGE = '{txtVillage.Text}',
-                        DISTRICT = '{txtDistrict.Text}',
-                        STATE = '{txtState.Text}',
-                        PIN_CODE = '{txtPinCode.Text}',
-                        GST_NO = '{txtGstNo.Text}',
-                        PAN_NO = '{txtPanNo.Text}',
-                        CIN_NO = '{txtCinNo.Text}',
-                        [RANGE] = '{txtRange.Text}',
-                        DIVISION = '{txtDivision.Text}',
-                        COMMISSIONERATE = '{txtCommissionerate.Text}',
-                        UPDATED_ON = GETDATE(),
-                        UPDATED_BY = '{Session["UserName"]}',
-                        ATTR1 = '',
-                        ATTR2 = '',
-                        ATTR3 = ''
-                    WHERE ID = '{hfRecordID.Value}'
-                    ";
-
-                using (SqlConnection con = new SqlConnection(conStr))
+                using (SqlCommand cmd = new SqlCommand(query, con))
                 {
-                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    try
                     {
-                        try
-                        {
-                            con.Open();
-                            int rows = cmd.ExecuteNonQuery(); // Executes INSERT
+                        con.Open();
+                        int rows = cmd.ExecuteNonQuery(); // Executes INSERT
 
-                            if (rows > 0)
-                            {
-                                lbalert.Text = "Updated successfully!";
-                                lbalert.ForeColor = System.Drawing.Color.Green;
-                                lbalert.Visible = true;
-                                ClearFields();
-                            }
-                            else
-                            {
-                                lbalert.Text = "Update failed!";
-                                lbalert.ForeColor = System.Drawing.Color.Red;
-                                lbalert.Visible = true;
-                                ClearFields();
-                            }
-                        }
-                        catch (Exception ex)
+                        if (rows > 0)
                         {
-                            lbalert.Text = ex.Message;
+                            lbalert.Text = "Saved successfully!";
+                            lbalert.ForeColor = System.Drawing.Color.Green;
+                            ClearFields();
+                        }
+                        else
+                        {
+                            lbalert.Text = "Insert failed!";
                             lbalert.ForeColor = System.Drawing.Color.Red;
-                            lbalert.Visible = true;
+                            ClearFields();
                         }
                     }
+                    catch (Exception ex)
+                    {
+                        lbalert.Text = ex.Message;
+                        lbalert.ForeColor = System.Drawing.Color.Red;
+                    }
                 }
-
-                Save.Text = "Save";
-
-                inputfields.Visible = false;
             }
-
-            BindGrid();
-        }
-
-        protected void Clear_Click(object sender, EventArgs e)
-        {
-            ClearFields();
         }
 
         public void ClearFields()
@@ -230,15 +295,17 @@ namespace IERP.Master
             txtDivision.Text = "";
             txtCommissionerate.Text = "";
 
-            bool doesExist = DoesRecordExist();
-            if (doesExist == true)
-            {
-                inputfields.Visible = false;
-            }
-            else
-            {
-                inputfields.Visible = true;
-            }
+            Save.Text = "Save";
+
+            //bool doesExist = DoesRecordExist();
+            //if (doesExist == true)
+            //{
+            //    inputfields.Visible = false;
+            //}
+            //else
+            //{
+            //    inputfields.Visible = true;
+            //}
 
             BindGrid();
         }
@@ -295,15 +362,15 @@ namespace IERP.Master
             //BindDraftGrid();
             BindGrid();
 
-            bool doesExist = DoesRecordExist();
-            if (doesExist == true)
-            {
-                inputfields.Visible = false;
-            }
-            else
-            {
-                inputfields.Visible = true;
-            }
+            //bool doesExist = DoesRecordExist();
+            //if (doesExist == true)
+            //{
+            //    inputfields.Visible = false;
+            //}
+            //else
+            //{
+            //    inputfields.Visible = true;
+            //}
 
             Save.Text = "Save";
         }
@@ -323,7 +390,8 @@ namespace IERP.Master
                     ) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS,
                     GST_NO,
                     PAN_NO
-                FROM PLANT_MASTER;";
+                FROM PLANT_MASTER
+                ORDER BY CREATED_ON DESC;";
 
             using (SqlConnection con = new SqlConnection(conStr))
             {

@@ -1694,6 +1694,7 @@ namespace IERP
                 string STUFF_QTY1 = ""; string STUFF_QTY2 = ""; string STUFF_QTY3 = ""; string STUFF_QTY4 = ""; string STUFF_QTY5 = ""; string STUFF_QTY6 = ""; string STUFF_QTY7 = ""; string STUFF_QTY8 = ""; string STUFF_QTY9 = ""; string STUFF_QTY10 = "";
                 string RAW_MET_COST1 = ""; string RAW_MET_COST2 = ""; string RAW_MET_COST3 = ""; string RAW_MET_COST4 = ""; string RAW_MET_COST5 = ""; string RAW_MET_COST6 = ""; string RAW_MET_COST7 = ""; string RAW_MET_COST8 = ""; string RAW_MET_COST9 = ""; string RAW_MET_COST10 = "";
                 string validityDate = "";
+                string cndnCreatedDate = "";
 
                 this.DsReport.Tables.Add(InvoiceTable);
 
@@ -1730,6 +1731,7 @@ namespace IERP
                                 subTotal = rdr["TOTAL_PRICE_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr["TOTAL_PRICE_AMT"]) : 0; ; // assuming TOTAL_PRICE is line total before tax
                                 string noteType = rdr["NOTE_TYPE"].ToString(); // e.g., "CREDIT - Purchase"
                                 CompName = rdr["COMP_NAME"].ToString();
+                                cndnCreatedDate = Convert.ToDateTime(rdr["TIME_STAMP"]).ToString("yyyy-MM-dd HH:mm:ss.fff");
                                 if (noteType.Contains("CREDIT"))
                                 {
                                     MainHeading = "CREDIT NOTE";
@@ -1888,7 +1890,20 @@ namespace IERP
                                 string vlgAndDist = "";
                                 string gstNo = "";
 
-                                string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                                //string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                                string qry3 = $@"SELECT TOP 1 *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS
+                                    FROM PLANT_MASTER
+                                    ORDER BY
+                                        CASE
+                                            WHEN CREATED_ON <= '{cndnCreatedDate}' THEN 0
+                                            ELSE 1
+                                        END,
+                                        CASE
+                                            WHEN CREATED_ON <= '{cndnCreatedDate}' THEN CREATED_ON
+                                        END DESC,
+                                        CASE
+                                            WHEN CREATED_ON > '{cndnCreatedDate}' THEN CREATED_ON
+                                        END ASC;";
                                 SqlDataReader rdr3 = Utilities.executeQuery(qry3);
                                 while (rdr3.Read())
                                 {

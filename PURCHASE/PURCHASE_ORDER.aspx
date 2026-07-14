@@ -285,9 +285,8 @@
          <div class="form-group row">
              <label for="ddlpartno" class="col-sm-3 col-form-label required">Part No/Name</label>
              <div class="col-sm-6">
-                 <asp:DropDownList ID="ddlpartno" AutoPostBack="True" runat="server" class="form-control js-states"
-                     TabIndex="1" AppendDataBoundItems="true" DataTextField="Part_No_Name" DataValueField="PART_NO"
-                     OnSelectedIndexChanged="ddlpartno_SelectedIndexChanged" Style="width: 110%;">
+                 <asp:DropDownList ID="ddlpartno" AutoPostBack="True" runat="server" class="form-control js-states" 
+                     TabIndex="1" OnSelectedIndexChanged="ddlpartno_SelectedIndexChanged" Style="width: 110%;">
                      <asp:ListItem Value="0">Select Part No</asp:ListItem>
                  </asp:DropDownList>
              </div>
@@ -299,7 +298,7 @@
          <div class="form-group row">
              <label for="ddlpotype" class="col-sm-3 col-form-label required">Quantity</label>
               <div class="col-sm-6">
-      <asp:TextBox runat="server" class="form-control" ID="txtqty" TabIndex="3" />
+      <asp:TextBox runat="server" class="form-control" ID="txtqty" TabIndex="3" oninput="this.value = this.value.replace(/[^0-9]/g, '');"/>
   </div>
          </div>
      </div>

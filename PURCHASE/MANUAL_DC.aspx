@@ -165,7 +165,7 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-4 col-form-label">Vehicle No</label>
+                                    <label for="Description" class="col-sm-4 col-form-label required">Vehicle No</label>
                                     <div class="col-sm-8">
                                         <%-- <asp:DropDownList ID="dd_vehicle" runat="server" class="form-control" AutoPostBack="true" TabIndex="3" OnSelectedIndexChanged="dd_vehicle_SelectedIndexChanged" AppendDataBoundItems="true" Width="252px">
                                             <asp:ListItem Value="0">Select Vehicle</asp:ListItem>
@@ -184,7 +184,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label for="Description" class="col-sm-4 col-form-label">Department </label>
+                                    <label for="Description" class="col-sm-4 col-form-label required">Department </label>
                                     <div class="col-sm-8">
                                         <asp:DropDownList ID="dd_Department" runat="server" class="form-control"  TabIndex="5" OnSelectedIndexChanged="dd_Department_SelectedIndexChanged" AppendDataBoundItems="true" Width="252px">
                                             <asp:ListItem Value="0">Select Department</asp:ListItem>

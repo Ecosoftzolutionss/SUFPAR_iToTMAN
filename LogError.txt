@@ -81046,3 +81046,368 @@ Exception: System.Threading.ThreadAbortException: Thread was being aborted.
    at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
    at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
 --------------------------------------------------
+
+Log Time: 09-Jul-26 12:23:24 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:27:25 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.PURCHASE_ORDER.Template(String pono) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\PURCHASE_ORDER.aspx.cs:line 2664
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:28:52 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.MANUAL_DC.Template(String docno, String compid) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\MANUAL_DC.aspx.cs:line 1320
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:32:09 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:32:44 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.PURCHASE_ORDER.Template(String pono) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\PURCHASE_ORDER.aspx.cs:line 2664
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:33:37 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.MANUAL_DC.Template(String docno, String compid) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\MANUAL_DC.aspx.cs:line 1320
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:34:39 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.PURCHASE.Credit_DebitNote.Template(String comiId, String crdrno) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\Credit_DebitNote.aspx.cs:line 2770
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:34:39 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at IERP.PURCHASE.Credit_DebitNote.Template(String comiId, String crdrno) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\Credit_DebitNote.aspx.cs:line 2771
+   at IERP.PURCHASE.Credit_DebitNote.gvHistory_RowCommand(Object sender, GridViewCommandEventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\Credit_DebitNote.aspx.cs:line 3146
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:40:33 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:46:29 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 09-Jul-26 12:52:35 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 09-Jul-26 2:46:34 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 09-Jul-26 2:50:59 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 09-Jul-26 3:31:40 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.PURCHASE_ORDER.Template(String pono) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\PURCHASE_ORDER.aspx.cs:line 2682
+--------------------------------------------------
+
+Log Time: 09-Jul-26 3:35:05 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 09-Jul-26 4:25:56 PM
+--------------------------------------------------
+Exception: System.Data.SqlClient.SqlException (0x80131904): The conversion of a varchar data type to a datetime data type resulted in an out-of-range value.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+   at System.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+   at System.Data.SqlClient.SqlDataReader.Read()
+   at IERP.MANUAL_DC.Template(String docno, String compid)
+ClientConnectionId:780b5b7a-2483-4bd7-9096-11f71111d5e5
+Error Number:242,State:3,Class:16
+--------------------------------------------------
+
+Log Time: 09-Jul-26 4:26:03 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e)
+--------------------------------------------------
+
+Log Time: 09-Jul-26 4:27:02 PM
+--------------------------------------------------
+Exception: System.Data.SqlClient.SqlException (0x80131904): The conversion of a varchar data type to a datetime data type resulted in an out-of-range value.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+   at System.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+   at System.Data.SqlClient.SqlDataReader.Read()
+   at IERP.MANUAL_DC.Template(String docno, String compid)
+ClientConnectionId:419896e3-a39a-4ad2-9632-b8951fb36a93
+Error Number:242,State:3,Class:16
+--------------------------------------------------
+
+Log Time: 09-Jul-26 4:28:14 PM
+--------------------------------------------------
+Exception: System.Data.SqlClient.SqlException (0x80131904): The conversion of a varchar data type to a datetime data type resulted in an out-of-range value.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+   at System.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+   at System.Data.SqlClient.SqlDataReader.Read()
+   at IERP.MANUAL_DC.Template(String docno, String compid)
+ClientConnectionId:c4059c96-1880-4af5-8809-74730338b5b8
+Error Number:242,State:3,Class:16
+--------------------------------------------------
+
+Log Time: 09-Jul-26 4:28:39 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.MANUAL_DC.Template(String docno, String compid)
+--------------------------------------------------
+
+Log Time: 09-Jul-26 5:16:25 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.PURCHASE.Credit_DebitNote.Template(String comiId, String crdrno)
+--------------------------------------------------
+
+Log Time: 09-Jul-26 5:16:25 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at IERP.PURCHASE.Credit_DebitNote.Template(String comiId, String crdrno)
+   at IERP.PURCHASE.Credit_DebitNote.gvHistory_RowCommand(Object sender, GridViewCommandEventArgs e)
+--------------------------------------------------
+
+Log Time: 09-Jul-26 5:17:14 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e)
+--------------------------------------------------
+
+Log Time: 13-Jul-26 1:58:54 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 10:02:58 AM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 10:05:01 AM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 10:17:13 AM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 10:23:14 AM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 10:25:42 AM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 10:30:13 AM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 10:35:34 AM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 10:40:01 AM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 5:02:12 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 5:13:52 PM
+--------------------------------------------------
+Exception: System.IndexOutOfRangeException: TIME_STAMP
+   at System.Data.ProviderBase.FieldNameLookup.GetOrdinal(String fieldName)
+   at System.Data.SqlClient.SqlDataReader.GetOrdinal(String name)
+   at System.Data.SqlClient.SqlDataReader.get_Item(String name)
+   at IERP.PURCHASE.VENDOR_INWARD.Template(String docno, String compid, String partno)
+--------------------------------------------------
+
+Log Time: 14-Jul-26 5:14:54 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at System.Web.HttpResponse.Redirect(String url, Boolean endResponse, Boolean permanent)
+   at HSMI_E2MS.Login.but_Click(Object sender, EventArgs e) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\Login.aspx.cs:line 164
+--------------------------------------------------
+
+Log Time: 14-Jul-26 5:16:01 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.PURCHASE.VENDOR_INWARD.Template(String docno, String compid, String partno) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\VENDOR_INWARD.aspx.cs:line 2133
+--------------------------------------------------
+
+Log Time: 14-Jul-26 5:17:11 PM
+--------------------------------------------------
+Exception: System.Threading.ThreadAbortException: Thread was being aborted.
+   at System.Threading.Thread.AbortInternal()
+   at System.Threading.Thread.Abort(Object stateInfo)
+   at System.Web.HttpResponse.AbortCurrentThread()
+   at IERP.PURCHASE.VENDOR_INWARD.Template(String docno, String compid, String partno) in D:\Project\#828 - SUFPAR Hosur\TOTMAN - Latest_1\PURCHASE\VENDOR_INWARD.aspx.cs:line 2133
+--------------------------------------------------

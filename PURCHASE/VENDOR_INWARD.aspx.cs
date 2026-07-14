@@ -1953,6 +1953,8 @@ SET RECEIPT_QTY   = ISNULL(RECEIPT_QTY, 0)   + @ReceivedQty,
                 string CONTAINER3 = "";
                 string CONTAINER4 = "";
 
+                string dcCreatedDate = "";
+
 
                 this.DsReport.Tables.Add(InvoiceTable);
 
@@ -1976,7 +1978,7 @@ SET RECEIPT_QTY   = ISNULL(RECEIPT_QTY, 0)   + @ReceivedQty,
 
                 //// Tax Calculation 
                 //string taxCal_qry = "Select [TOTAL_AMT],[CGST_PER],[SGST_PER],[IGST_PER],[CGST_AMT],[SGST_AMT],[IGST_AMT],[NET_AMT]  From [DC] where [DC_NO] = '" + docno + "' ";
-                string taxCal_qry = "Select [DC_NO],[CHALLAN_DATE],[TIMESTAMP],[VEHICLE_NO],[TOTAL_AMT],[CGST_PER],[SGST_PER],[IGST_PER],[CGST_AMT],[SGST_AMT],[IGST_AMT],[NET_AMT],DC_TYPE,ATTR1,REQUEST_PER,RESPONSE_PER,REQ_INVNO  From [DC] where [DC_NO] = '" + docno + "' ";
+                string taxCal_qry = "Select [DC_NO],[CHALLAN_DATE],[TIMESTAMP],[VEHICLE_NO],[TOTAL_AMT],[CGST_PER],[SGST_PER],[IGST_PER],[CGST_AMT],[SGST_AMT],[IGST_AMT],[NET_AMT],DC_TYPE,ATTR1,REQUEST_PER,RESPONSE_PER,REQ_INVNO,TIMESTAMP  From [DC] where [DC_NO] = '" + docno + "' ";
                 SqlDataReader dc_rdr = Utilities.executeQuery(taxCal_qry);
                 while (dc_rdr.Read())
                 {
@@ -2012,6 +2014,8 @@ SET RECEIPT_QTY   = ISNULL(RECEIPT_QTY, 0)   + @ReceivedQty,
 
                     CONTAINER3 = dc_rdr["RESPONSE_PER"].ToString();
                     CONTAINER4 = dc_rdr["REQ_INVNO"].ToString();
+
+                    dcCreatedDate = Convert.ToDateTime(dc_rdr["TIMESTAMP"]).ToString("yyyy-MM-dd HH:mm:ss.fff");
                 }
                 dc_rdr.Close();
 
@@ -2040,7 +2044,19 @@ SET RECEIPT_QTY   = ISNULL(RECEIPT_QTY, 0)   + @ReceivedQty,
                     string commissionerate = "";
                     string gstNo = "";
 
-                    string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                    string qry3 = $@"SELECT TOP 1 *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS
+                        FROM PLANT_MASTER
+                        ORDER BY
+                            CASE
+                                WHEN CREATED_ON <= '{dcCreatedDate}' THEN 0
+                                ELSE 1
+                            END,
+                            CASE
+                                WHEN CREATED_ON <= '{dcCreatedDate}' THEN CREATED_ON
+                            END DESC,
+                            CASE
+                                WHEN CREATED_ON > '{dcCreatedDate}' THEN CREATED_ON
+                            END ASC;";
                     SqlDataReader rdr3 = Utilities.executeQuery(qry3);
                     while (rdr3.Read())
                     {
