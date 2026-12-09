@@ -87,7 +87,7 @@ namespace IERP
                     string[] privileges = GetPrivileges(_userId);
                     SetVisibility(privileges);
                 }
-                LoadPoNo();
+                //LoadPoNo();
                 company();
             }
             DetailGrid();
@@ -350,7 +350,18 @@ ORDER BY DDT.DC_DATE DESC, DDT.DC_NO DESC
         }
         public void company()
         {
-            string query = " SELECT DISTINCT PO_COMPANYID FROM PURCHASE_ORDERDETAILS WHERE PO_TYPE = 'JOB-WORK' AND PO_COMPANYID IS NOT NULL";
+            // JOB-WORK POs nundi distinct Company ID + Name load
+            string query = @"
+        SELECT DISTINCT 
+            PO_COMPANYID, 
+            PO_COMPANYNAME,
+            (PO_COMPANYID + ' | ' + ISNULL(PO_COMPANYNAME, '')) AS DisplayText
+        FROM PURCHASE_ORDER 
+        WHERE PO_TYPE = 'JOB-WORK' 
+          AND PO_COMPANYID IS NOT NULL 
+          AND PO_STATUS = 'Open'
+        ORDER BY PO_COMPANYID";
+
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
                 try
@@ -359,14 +370,12 @@ ORDER BY DDT.DC_DATE DESC, DDT.DC_NO DESC
                     SqlDataReader reader = cmd.ExecuteReader();
                     DataTable dt = new DataTable();
                     dt.Load(reader);
-                    // Add a new column to concatenate PART_ID and PART_NAME
-                    dt.Columns.Add("DisplayText", typeof(string), "PO_COMPANYID");
-                    // Bind the concatenated string to the DropDownList
+
                     ddlcomidname.DataSource = dt;
-                    ddlcomidname.DataTextField = "DisplayText"; // Display the concatenated PART_ID and PART_NAME
-                    ddlcomidname.DataValueField = "PO_COMPANYID"; // Use PART_ID as the value for each item in the dropdown
+                    ddlcomidname.DataTextField = "DisplayText";   // ID | Name
+                    ddlcomidname.DataValueField = "PO_COMPANYID"; // Value = Company ID
                     ddlcomidname.DataBind();
-                    // Insert a default "Select" option at the top of the dropdown
+
                     ddlcomidname.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select Company", ""));
                 }
                 catch (Exception ex)
@@ -382,13 +391,72 @@ ORDER BY DDT.DC_DATE DESC, DDT.DC_NO DESC
         protected void ddlcomidname_SelectedIndexChanged(object sender, EventArgs e)
         {
             string compId = ddlcomidname.SelectedValue;
+
+            // Clear previous PO & Part dropdowns
+            ddlpono.Items.Clear();
+            ddlpono.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select PO Number", ""));
+            ddlPartno_name.Items.Clear();
+            ddlPartno_name.Items.Insert(0, new System.Web.UI.WebControls.ListItem("-- Select Part --", "0"));
+            GridView1.DataSource = null;
+            GridView1.DataBind();
+
             if (!string.IsNullOrEmpty(compId))
             {
                 LoadCompanyName(compId);
+                LoadPoNoByCompany(compId);   // ← new method
             }
             else
             {
-                LoadCompanyName(compId);
+                compname.Text = "";
+            }
+        }
+        public void LoadPoNoByCompany(string companyId)
+        {
+            string query = @"
+        SELECT DISTINCT PO_NO 
+        FROM PURCHASE_ORDER 
+        WHERE PO_TYPE = 'JOB-WORK' 
+          AND PO_STATUS = 'Open' 
+          AND PO_COMPANYID = @CompanyId
+          AND PO_NO IS NOT NULL
+        ORDER BY PO_NO";
+
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@CompanyId", companyId);
+                try
+                {
+                    con.Open();
+                    SqlDataReader reader = cmd.ExecuteReader();
+                    DataTable dt = new DataTable();
+                    dt.Load(reader);
+
+                    if (dt.Rows.Count > 0)
+                    {
+                        ddlpono.Visible = true;
+                        ddlpono.DataSource = dt;
+                        ddlpono.DataTextField = "PO_NO";
+                        ddlpono.DataValueField = "PO_NO";
+                        ddlpono.DataBind();
+                        ddlpono.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select PO Number", ""));
+                        lbalert.Visible = false;
+                    }
+                    else
+                    {
+                        lbalert.Visible = true;
+                        lbalert.Text = "No JOB-WORK POs Found for this Company";
+                        ddlpono.Items.Clear();
+                        ddlpono.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select PO No", ""));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
+                }
+                finally
+                {
+                    con.Close();
+                }
             }
         }
         public void LoadCompanyName(string compId)
@@ -1241,235 +1309,516 @@ ORDER BY DDT.DC_DATE DESC, DDT.DC_NO DESC
             int endYear = startYear + 1;
             return (startYear % 100).ToString("D2") + (endYear % 100).ToString("D2");
         }
+        //protected void Save_Click(object sender, EventArgs e)
+        //{
+        //    // Basic validation
+        //    if (ddlStore.SelectedIndex == 0)
+        //    {
+        //        ShowAlert("Please Choose Rack No");
+        //        return;
+        //    }
+
+        //    if (string.IsNullOrWhiteSpace(txtdcinvoiceno.Text))
+        //    {
+        //        ShowAlert("Please Enter DC/Invoice No", txtdcinvoiceno);
+        //        return;
+        //    }
+        //    if (string.IsNullOrWhiteSpace(txtinvdcdate.Text) || !DateTime.TryParse(txtinvdcdate.Text, out _))
+        //    {
+        //        ShowAlert("Please Enter valid DC/Invoice Date", txtinvdcdate);
+        //        return;
+        //    }
+        //    DataTable dt = ViewState["GridData"] as DataTable;
+        //    if (dt == null || dt.Rows.Count == 0)
+        //    {
+        //        ShowAlert("No items added to save.");
+        //        return;
+        //    }
+        //    byte[] pdfBytes = null;
+        //    string pdfName = null;
+        //    // ✅ Accept PDF
+        //    if (fuDCPdf.HasFile)
+        //    {
+        //        string ext = Path.GetExtension(fuDCPdf.FileName).ToLower();
+        //        if (ext != ".pdf")
+        //        {
+        //            lbalert.Text = "Only PDF allowed";
+        //            lbalert.ForeColor = Color.Red;
+        //            return;
+        //        }
+        //        pdfName = fuDCPdf.FileName;
+        //        using (BinaryReader br = new BinaryReader(fuDCPdf.PostedFile.InputStream))
+        //        {
+        //            pdfBytes = br.ReadBytes(fuDCPdf.PostedFile.ContentLength);
+        //        }
+        //    }
+        //    string connectionString = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
+        //    using (SqlConnection conn = new SqlConnection(connectionString))
+        //    {
+        //        conn.Open();
+        //        using (SqlTransaction transaction = conn.BeginTransaction())
+        //        {
+        //            try
+        //            {
+        //                // Generate numbers
+        //                string grNo = GenerateNextGRNumber7(conn, transaction);
+        //                string geNo = GenerateNextGENumber(conn, transaction);
+        //                string financialYear = GetCurrentFinancialYear(); // e.g., "2526"
+        //                string dcNo = GenerateNextDCNumber(conn, transaction, financialYear);
+        //                // Parse store & rack
+        //                string[] storeRack = ddlStore.SelectedItem?.Text.Split(new[] { '-' }, 2) ?? new string[0];
+        //                string storeName = storeRack.Length > 0 ? storeRack[0].Trim() : "";
+        //                string rackNo = storeRack.Length > 1 ? storeRack[1].Trim() : "";
+        //                decimal grandTaxable = 0m;
+        //                decimal grandNet = 0m;
+        //                DateTime dcDate = DateTime.Parse(txtinvdcdate.Text.Trim());
+        //                // Collect affected POs
+        //                HashSet<string> affectedPOs = new HashSet<string>();
+        //                foreach (DataRow row in dt.Rows)
+        //                {
+        //                    string poNo = row["PO_NO"]?.ToString().Trim() ?? "";
+        //                    string partNo = row["PO_PART_NO"]?.ToString().Trim() ?? "";
+        //                    string partName = row["PO_PART_NAME"]?.ToString().Trim() ?? "";
+        //                    decimal invDcQty = Convert.ToDecimal(row["INV_DC_QTY"]);
+        //                    decimal actualQty = Convert.ToDecimal(row["ACTUAL_QTY"]);
+        //                    decimal rate = Convert.ToDecimal(row["RATE"]);
+        //                    decimal sgstPer = Convert.ToDecimal(row["PO_SGST_PER"]);
+        //                    decimal cgstPer = Convert.ToDecimal(row["PO_CGST_PER"]);
+        //                    decimal igstPer = Convert.ToDecimal(row["PO_IGST_PER"]);
+        //                    // Calculations
+        //                    decimal taxableAmt = Math.Round(actualQty * rate, 2);
+        //                    decimal sgstAmt = Math.Round(taxableAmt * sgstPer / 100, 2);
+        //                    decimal cgstAmt = Math.Round(taxableAmt * cgstPer / 100, 2);
+        //                    decimal igstAmt = Math.Round(taxableAmt * igstPer / 100, 2);
+        //                    decimal netAmt = taxableAmt + sgstAmt + cgstAmt + igstAmt;
+        //                    grandTaxable += taxableAmt;
+        //                    grandNet += netAmt;
+        //                    // 1. Insert GOODS_RECEIPT_DETAILS
+        //                    string insertGrDetails = @"
+        //                INSERT INTO GOODS_RECEIPT_DETAILS
+        //                (GE_NO, GE_DATE, GR_NO, GR_DATE, PO_NO, PART_NO, PART_NAME, INV_DCQTY, ACTUAL_QTY,
+        //                 RATE, MC_NO, MILL_CODE, SGST_PER, CGST_PER, IGST_PER, SGST_RATE, CGST_RATE, IGST_RATE,
+        //                 TOTAL_AMT, USERSTAMP, TIMESTAMP, COMP_NAME, Duty, STATUS, ATTR6, ATTR7)
+        //                VALUES
+        //                (@GE_NO, @Date, @GR_NO, @Date, @PO_NO, @PART_NO, @PART_NAME, @INV_DCQTY, @ACTUAL_QTY,
+        //                 @RATE, '0', '0', @SGST_PER, @CGST_PER, @IGST_PER, @SGST_AMT, @CGST_AMT, @IGST_AMT,
+        //                 @TOTAL_AMT, @USERSTAMP, @TIMESTAMP, @COMP_NAME, @Duty, 'OPEN', @Store, @Rack)";
+        //                    using (SqlCommand cmdGrDet = new SqlCommand(insertGrDetails, conn, transaction))
+        //                    {
+        //                        cmdGrDet.Parameters.AddWithValue("@GE_NO", geNo);
+        //                        cmdGrDet.Parameters.AddWithValue("@GR_NO", grNo);
+        //                        cmdGrDet.Parameters.AddWithValue("@Date", DateTime.Now);
+        //                        cmdGrDet.Parameters.AddWithValue("@PO_NO", poNo);
+        //                        cmdGrDet.Parameters.AddWithValue("@PART_NO", partNo);
+        //                        cmdGrDet.Parameters.AddWithValue("@PART_NAME", partName);
+        //                        cmdGrDet.Parameters.AddWithValue("@INV_DCQTY", invDcQty);
+        //                        cmdGrDet.Parameters.AddWithValue("@ACTUAL_QTY", actualQty);
+        //                        cmdGrDet.Parameters.AddWithValue("@RATE", rate);
+        //                        cmdGrDet.Parameters.AddWithValue("@SGST_PER", sgstPer);
+        //                        cmdGrDet.Parameters.AddWithValue("@CGST_PER", cgstPer);
+        //                        cmdGrDet.Parameters.AddWithValue("@IGST_PER", igstPer);
+        //                        cmdGrDet.Parameters.AddWithValue("@SGST_AMT", sgstAmt);
+        //                        cmdGrDet.Parameters.AddWithValue("@CGST_AMT", cgstAmt);
+        //                        cmdGrDet.Parameters.AddWithValue("@IGST_AMT", igstAmt);
+        //                        cmdGrDet.Parameters.AddWithValue("@TOTAL_AMT", netAmt);
+        //                        cmdGrDet.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
+        //                        cmdGrDet.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
+        //                        cmdGrDet.Parameters.AddWithValue("@COMP_NAME", compname.Text.Trim());
+        //                        cmdGrDet.Parameters.AddWithValue("@Duty", string.IsNullOrWhiteSpace(txtexcise.Text) ? 0m : Convert.ToDecimal(txtexcise.Text));
+        //                        cmdGrDet.Parameters.AddWithValue("@Store", storeName);
+        //                        cmdGrDet.Parameters.AddWithValue("@Rack", rackNo);
+        //                        cmdGrDet.ExecuteNonQuery();
+        //                    }
+        //                    // 2. Insert STORE_TRANSACTION
+        //                    string insertStoreTran = @"
+        //                INSERT INTO STORE_TRANSACTION
+        //                (GR_NO, STORE_NAME, RACK_NO, PART_NO, PART_NAME, QTY, QTYKGS, TIMESTAMP, USERSTAMP, STATUS)
+        //                VALUES (@GR_NO, @STORE, @RACK, @PART_NO, @PART_NAME, @QTY, @QTYKGS, @TIMESTAMP, @USERSTAMP, 'OPEN')";
+        //                    using (SqlCommand cmdStore = new SqlCommand(insertStoreTran, conn, transaction))
+        //                    {
+        //                        cmdStore.Parameters.AddWithValue("@GR_NO", grNo);
+        //                        cmdStore.Parameters.AddWithValue("@STORE", storeName);
+        //                        cmdStore.Parameters.AddWithValue("@RACK", rackNo);
+        //                        cmdStore.Parameters.AddWithValue("@PART_NO", partNo);
+        //                        cmdStore.Parameters.AddWithValue("@PART_NAME", partName);
+        //                        cmdStore.Parameters.AddWithValue("@QTY", actualQty);
+        //                        cmdStore.Parameters.AddWithValue("@QTYKGS", actualQty);
+        //                        cmdStore.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
+        //                        cmdStore.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
+        //                        cmdStore.ExecuteNonQuery();
+        //                    }
+        //                    // 3. Update / Insert STOCK
+        //                    UpdateOrInsertStock(conn, transaction, partNo, actualQty);
+        //                    // 4. Update / Insert STOCK_LEDGER
+        //                    UpdateOrInsertStockLedger(conn, transaction, partNo, actualQty);
+        //                    // 5. Insert DC_DETAILS
+        //                    string insertDcDetails = @"
+        //                INSERT INTO DC_DETAILS
+        //                (DC_NO, DC_DATE, CHALLAN_DATE, PONO, PART_NO, PART_NAME, QTY, DELIVERED_QTY, BAL_QTY,
+        //                 RATE, ASS_VALUE, SGST_PER, CGST_PER, IGST_PER, SGST_RATE, CGST_RATE, IGST_RATE,
+        //                 TOTAL_AMT, NET_AMT, STATUS, USERSTAMP, TIMESTAMP, GR_NO,INWARD_DCNO,INWARD_DC_TIMESTAMP)
+        //                VALUES
+        //                (@DC_NO, @DC_DATE, @CHALLAN_DATE, @PO_NO, @PART_NO, @PART_NAME, @QTY, @DELIVERED_QTY, @QTY,
+        //                 @RATE, @ASS_VALUE, @SGST_PER, @CGST_PER, @IGST_PER, @SGST_AMT, @CGST_AMT, @IGST_AMT,
+        //                 @TAXABLE, @NET_AMT, 'INWARD DC', @USERSTAMP, @TIMESTAMP, @GR_NO,@INWARD_DCNO,@DC_DATE)";
+        //                    using (SqlCommand cmdDcDet = new SqlCommand(insertDcDetails, conn, transaction))
+        //                    {
+        //                        cmdDcDet.Parameters.AddWithValue("@DC_NO", dcNo);
+        //                        cmdDcDet.Parameters.AddWithValue("@DC_DATE", DateTime.Now);
+        //                        cmdDcDet.Parameters.AddWithValue("@CHALLAN_DATE", dcDate);
+        //                        cmdDcDet.Parameters.AddWithValue("@PO_NO", poNo);
+        //                        cmdDcDet.Parameters.AddWithValue("@PART_NO", partNo);
+        //                        cmdDcDet.Parameters.AddWithValue("@PART_NAME", partName);
+        //                        cmdDcDet.Parameters.AddWithValue("@QTY", actualQty);
+        //                        cmdDcDet.Parameters.AddWithValue("@DELIVERED_QTY", actualQty);
+        //                        cmdDcDet.Parameters.AddWithValue("@RATE", rate);
+        //                        cmdDcDet.Parameters.AddWithValue("@ASS_VALUE", taxableAmt);
+        //                        cmdDcDet.Parameters.AddWithValue("@SGST_PER", sgstPer);
+        //                        cmdDcDet.Parameters.AddWithValue("@CGST_PER", cgstPer);
+        //                        cmdDcDet.Parameters.AddWithValue("@IGST_PER", igstPer);
+        //                        cmdDcDet.Parameters.AddWithValue("@SGST_AMT", sgstAmt);
+        //                        cmdDcDet.Parameters.AddWithValue("@CGST_AMT", cgstAmt);
+        //                        cmdDcDet.Parameters.AddWithValue("@IGST_AMT", igstAmt);
+        //                        cmdDcDet.Parameters.AddWithValue("@TAXABLE", taxableAmt);
+        //                        cmdDcDet.Parameters.AddWithValue("@NET_AMT", netAmt);
+        //                        cmdDcDet.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
+        //                        cmdDcDet.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
+        //                        cmdDcDet.Parameters.AddWithValue("@GR_NO", grNo);
+        //                        cmdDcDet.Parameters.AddWithValue("@INWARD_DCNO", txtdcinvoiceno.Text?.Trim() ?? string.Empty);
+        //                        cmdDcDet.ExecuteNonQuery();
+        //                    }
+        //                    // 6. Update PO Balance
+        //                    UpdatePOBalance(conn, transaction, poNo, partNo, actualQty, dcNo);
+        //                    // Collect affected PO
+        //                    affectedPOs.Add(poNo);
+        //                }
+        //                // After processing all items, update PO statuses for affected POs
+        //                foreach (string poNumber in affectedPOs)
+        //                {
+        //                    // Update details where balance is 0 to 'CANCEL'
+        //                    string updateDetailsStatusQuery = @"UPDATE PURCHASE_ORDERDETAILS SET PO_STATUS = 'CANCEL'
+        //                                                        WHERE PO_NO = @PONumber AND TRY_CAST(PO_BALQTY AS DECIMAL(18,2)) = 0";
+        //                    using (SqlCommand updateDetailsCmd = new SqlCommand(updateDetailsStatusQuery, conn, transaction))
+        //                    {
+        //                        updateDetailsCmd.Parameters.AddWithValue("@PONumber", poNumber);
+        //                        updateDetailsCmd.ExecuteNonQuery();
+        //                    }
+
+        //                    // Check if any non-zero balances remain
+        //                    string checkBalanceQuery = "SELECT COUNT(*) FROM PURCHASE_ORDERDETAILS WHERE PO_NO = @PONumber AND TRY_CAST(PO_BALQTY AS DECIMAL(18,2)) > 0";
+        //                    using (SqlCommand checkCmd = new SqlCommand(checkBalanceQuery, conn, transaction))
+        //                    {
+        //                        checkCmd.Parameters.AddWithValue("@PONumber", poNumber);
+        //                        int nonZeroCount = (int)checkCmd.ExecuteScalar();
+        //                        if (nonZeroCount == 0)
+        //                        {
+        //                            // Update header if all details are zero
+        //                            string updatePOStatusQuery = "UPDATE PURCHASE_ORDER SET PO_STATUS = 'CANCEL' WHERE PO_NO = @PONumber";
+        //                            using (SqlCommand updateCmd = new SqlCommand(updatePOStatusQuery, conn, transaction))
+        //                            {
+        //                                updateCmd.Parameters.AddWithValue("@PONumber", poNumber);
+        //                                updateCmd.ExecuteNonQuery();
+        //                            }
+        //                        }
+        //                    }
+        //                }
+        //                // 7. Insert DC Header
+        //                InsertDCHeader(conn, transaction, dcNo, dcDate, grandTaxable, grandNet, pdfBytes, pdfName);
+        //                // 8. Insert GOODS_RECEIPT (header)
+        //                InsertGoodsReceiptHeader(conn, transaction, geNo, grNo, dcNo, grandTaxable, grandNet /* add other totals if needed */);
+        //                transaction.Commit();
+        //                ShowAlert($"Saved Successfully!<br/>GR No: <b>{grNo}</b> | DC No: <b>{dcNo}</b>", success: true);
+        //                Response.Redirect("DC_GR.aspx");
+        //            }
+        //            catch (Exception ex)
+        //            {
+        //                transaction.Rollback();
+        //                ShowAlert("Error: " + ex.Message);
+        //            }
+        //        }
+        //    }
+        //}
+
         protected void Save_Click(object sender, EventArgs e)
         {
-            // Basic validation
-            if (ddlStore.SelectedIndex == 0)
+            // ---- Double-submit guard: same session lo already save in-progress unte block ----
+            if (Session["SaveInProgress_DC_GR"] != null && (bool)Session["SaveInProgress_DC_GR"])
             {
-                ShowAlert("Please Choose Rack No");
+                ShowAlert("Save already in progress, please wait...");
                 return;
             }
+            Session["SaveInProgress_DC_GR"] = true;
 
-            if (string.IsNullOrWhiteSpace(txtdcinvoiceno.Text))
+            try
             {
-                ShowAlert("Please Enter DC/Invoice No", txtdcinvoiceno);
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(txtinvdcdate.Text) || !DateTime.TryParse(txtinvdcdate.Text, out _))
-            {
-                ShowAlert("Please Enter valid DC/Invoice Date", txtinvdcdate);
-                return;
-            }
-            DataTable dt = ViewState["GridData"] as DataTable;
-            if (dt == null || dt.Rows.Count == 0)
-            {
-                ShowAlert("No items added to save.");
-                return;
-            }
-            byte[] pdfBytes = null;
-            string pdfName = null;
-            // ✅ Accept PDF
-            if (fuDCPdf.HasFile)
-            {
-                string ext = Path.GetExtension(fuDCPdf.FileName).ToLower();
-                if (ext != ".pdf")
+                // Basic validation
+                if (ddlStore.SelectedIndex == 0)
                 {
-                    lbalert.Text = "Only PDF allowed";
-                    lbalert.ForeColor = Color.Red;
+                    ShowAlert("Please Choose Rack No");
                     return;
                 }
-                pdfName = fuDCPdf.FileName;
-                using (BinaryReader br = new BinaryReader(fuDCPdf.PostedFile.InputStream))
+
+                if (string.IsNullOrWhiteSpace(txtdcinvoiceno.Text))
                 {
-                    pdfBytes = br.ReadBytes(fuDCPdf.PostedFile.ContentLength);
+                    ShowAlert("Please Enter DC/Invoice No", txtdcinvoiceno);
+                    return;
                 }
-            }
-            string connectionString = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
-            using (SqlConnection conn = new SqlConnection(connectionString))
-            {
-                conn.Open();
-                using (SqlTransaction transaction = conn.BeginTransaction())
+                if (string.IsNullOrWhiteSpace(txtinvdcdate.Text) || !DateTime.TryParse(txtinvdcdate.Text, out _))
                 {
-                    try
+                    ShowAlert("Please Enter valid DC/Invoice Date", txtinvdcdate);
+                    return;
+                }
+                DataTable dt = ViewState["GridData"] as DataTable;
+                if (dt == null || dt.Rows.Count == 0)
+                {
+                    ShowAlert("No items added to save.");
+                    return;
+                }
+                byte[] pdfBytes = null;
+                string pdfName = null;
+                // Accept PDF
+                if (fuDCPdf.HasFile)
+                {
+                    string ext = Path.GetExtension(fuDCPdf.FileName).ToLower();
+                    if (ext != ".pdf")
                     {
-                        // Generate numbers
-                        string grNo = GenerateNextGRNumber7(conn, transaction);
-                        string geNo = GenerateNextGENumber(conn, transaction);
-                        string financialYear = GetCurrentFinancialYear(); // e.g., "2526"
-                        string dcNo = GenerateNextDCNumber(conn, transaction, financialYear);
-                        // Parse store & rack
-                        string[] storeRack = ddlStore.SelectedItem?.Text.Split(new[] { '-' }, 2) ?? new string[0];
-                        string storeName = storeRack.Length > 0 ? storeRack[0].Trim() : "";
-                        string rackNo = storeRack.Length > 1 ? storeRack[1].Trim() : "";
-                        decimal grandTaxable = 0m;
-                        decimal grandNet = 0m;
-                        DateTime dcDate = DateTime.Parse(txtinvdcdate.Text.Trim());
-                        // Collect affected POs
-                        HashSet<string> affectedPOs = new HashSet<string>();
-                        foreach (DataRow row in dt.Rows)
+                        lbalert.Text = "Only PDF allowed";
+                        lbalert.ForeColor = Color.Red;
+                        return;
+                    }
+                    pdfName = fuDCPdf.FileName;
+                    using (BinaryReader br = new BinaryReader(fuDCPdf.PostedFile.InputStream))
+                    {
+                        pdfBytes = br.ReadBytes(fuDCPdf.PostedFile.ContentLength);
+                    }
+                }
+                string connectionString = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    using (SqlTransaction transaction = conn.BeginTransaction())
+                    {
+                        try
                         {
-                            string poNo = row["PO_NO"]?.ToString().Trim() ?? "";
-                            string partNo = row["PO_PART_NO"]?.ToString().Trim() ?? "";
-                            string partName = row["PO_PART_NAME"]?.ToString().Trim() ?? "";
-                            decimal invDcQty = Convert.ToDecimal(row["INV_DC_QTY"]);
-                            decimal actualQty = Convert.ToDecimal(row["ACTUAL_QTY"]);
-                            decimal rate = Convert.ToDecimal(row["RATE"]);
-                            decimal sgstPer = Convert.ToDecimal(row["PO_SGST_PER"]);
-                            decimal cgstPer = Convert.ToDecimal(row["PO_CGST_PER"]);
-                            decimal igstPer = Convert.ToDecimal(row["PO_IGST_PER"]);
-                            // Calculations
-                            decimal taxableAmt = Math.Round(actualQty * rate, 2);
-                            decimal sgstAmt = Math.Round(taxableAmt * sgstPer / 100, 2);
-                            decimal cgstAmt = Math.Round(taxableAmt * cgstPer / 100, 2);
-                            decimal igstAmt = Math.Round(taxableAmt * igstPer / 100, 2);
-                            decimal netAmt = taxableAmt + sgstAmt + cgstAmt + igstAmt;
-                            grandTaxable += taxableAmt;
-                            grandNet += netAmt;
-                            // 1. Insert GOODS_RECEIPT_DETAILS
-                            string insertGrDetails = @"
-                        INSERT INTO GOODS_RECEIPT_DETAILS
-                        (GE_NO, GE_DATE, GR_NO, GR_DATE, PO_NO, PART_NO, PART_NAME, INV_DCQTY, ACTUAL_QTY,
-                         RATE, MC_NO, MILL_CODE, SGST_PER, CGST_PER, IGST_PER, SGST_RATE, CGST_RATE, IGST_RATE,
-                         TOTAL_AMT, USERSTAMP, TIMESTAMP, COMP_NAME, Duty, STATUS, ATTR6, ATTR7)
-                        VALUES
-                        (@GE_NO, @Date, @GR_NO, @Date, @PO_NO, @PART_NO, @PART_NAME, @INV_DCQTY, @ACTUAL_QTY,
-                         @RATE, '0', '0', @SGST_PER, @CGST_PER, @IGST_PER, @SGST_AMT, @CGST_AMT, @IGST_AMT,
-                         @TOTAL_AMT, @USERSTAMP, @TIMESTAMP, @COMP_NAME, @Duty, 'OPEN', @Store, @Rack)";
-                            using (SqlCommand cmdGrDet = new SqlCommand(insertGrDetails, conn, transaction))
+                            // Generate numbers (locked queries inside - see updated methods below)
+                            string grNo = GenerateNextGRNumber7(conn, transaction);
+                            string geNo = GenerateNextGENumber(conn, transaction);
+                            string financialYear = GetCurrentFinancialYear();
+                            string dcNo = GenerateNextDCNumber(conn, transaction, financialYear);
+
+                            // ---- Invoice number duplicate check, locked so 2 parallel txns can't both pass ----
+                            string query5 = "SELECT COUNT(*) FROM GOODS_RECEIPT WITH (UPDLOCK, HOLDLOCK) WHERE INV_DC_NO = @invdcno";
+                            using (SqlCommand cmdChk = new SqlCommand(query5, conn, transaction))
                             {
-                                cmdGrDet.Parameters.AddWithValue("@GE_NO", geNo);
-                                cmdGrDet.Parameters.AddWithValue("@GR_NO", grNo);
-                                cmdGrDet.Parameters.AddWithValue("@Date", DateTime.Now);
-                                cmdGrDet.Parameters.AddWithValue("@PO_NO", poNo);
-                                cmdGrDet.Parameters.AddWithValue("@PART_NO", partNo);
-                                cmdGrDet.Parameters.AddWithValue("@PART_NAME", partName);
-                                cmdGrDet.Parameters.AddWithValue("@INV_DCQTY", invDcQty);
-                                cmdGrDet.Parameters.AddWithValue("@ACTUAL_QTY", actualQty);
-                                cmdGrDet.Parameters.AddWithValue("@RATE", rate);
-                                cmdGrDet.Parameters.AddWithValue("@SGST_PER", sgstPer);
-                                cmdGrDet.Parameters.AddWithValue("@CGST_PER", cgstPer);
-                                cmdGrDet.Parameters.AddWithValue("@IGST_PER", igstPer);
-                                cmdGrDet.Parameters.AddWithValue("@SGST_AMT", sgstAmt);
-                                cmdGrDet.Parameters.AddWithValue("@CGST_AMT", cgstAmt);
-                                cmdGrDet.Parameters.AddWithValue("@IGST_AMT", igstAmt);
-                                cmdGrDet.Parameters.AddWithValue("@TOTAL_AMT", netAmt);
-                                cmdGrDet.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
-                                cmdGrDet.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
-                                cmdGrDet.Parameters.AddWithValue("@COMP_NAME", compname.Text.Trim());
-                                cmdGrDet.Parameters.AddWithValue("@Duty", string.IsNullOrWhiteSpace(txtexcise.Text) ? 0m : Convert.ToDecimal(txtexcise.Text));
-                                cmdGrDet.Parameters.AddWithValue("@Store", storeName);
-                                cmdGrDet.Parameters.AddWithValue("@Rack", rackNo);
-                                cmdGrDet.ExecuteNonQuery();
-                            }
-                            // 2. Insert STORE_TRANSACTION
-                            string insertStoreTran = @"
-                        INSERT INTO STORE_TRANSACTION
-                        (GR_NO, STORE_NAME, RACK_NO, PART_NO, PART_NAME, QTY, QTYKGS, TIMESTAMP, USERSTAMP, STATUS)
-                        VALUES (@GR_NO, @STORE, @RACK, @PART_NO, @PART_NAME, @QTY, @QTYKGS, @TIMESTAMP, @USERSTAMP, 'OPEN')";
-                            using (SqlCommand cmdStore = new SqlCommand(insertStoreTran, conn, transaction))
-                            {
-                                cmdStore.Parameters.AddWithValue("@GR_NO", grNo);
-                                cmdStore.Parameters.AddWithValue("@STORE", storeName);
-                                cmdStore.Parameters.AddWithValue("@RACK", rackNo);
-                                cmdStore.Parameters.AddWithValue("@PART_NO", partNo);
-                                cmdStore.Parameters.AddWithValue("@PART_NAME", partName);
-                                cmdStore.Parameters.AddWithValue("@QTY", actualQty);
-                                cmdStore.Parameters.AddWithValue("@QTYKGS", actualQty);
-                                cmdStore.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
-                                cmdStore.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
-                                cmdStore.ExecuteNonQuery();
-                            }
-                            // 3. Update / Insert STOCK
-                            UpdateOrInsertStock(conn, transaction, partNo, actualQty);
-                            // 4. Update / Insert STOCK_LEDGER
-                            UpdateOrInsertStockLedger(conn, transaction, partNo, actualQty);
-                            // 5. Insert DC_DETAILS
-                            string insertDcDetails = @"
-                        INSERT INTO DC_DETAILS
-                        (DC_NO, DC_DATE, CHALLAN_DATE, PONO, PART_NO, PART_NAME, QTY, DELIVERED_QTY, BAL_QTY,
-                         RATE, ASS_VALUE, SGST_PER, CGST_PER, IGST_PER, SGST_RATE, CGST_RATE, IGST_RATE,
-                         TOTAL_AMT, NET_AMT, STATUS, USERSTAMP, TIMESTAMP, GR_NO,INWARD_DCNO,INWARD_DC_TIMESTAMP)
-                        VALUES
-                        (@DC_NO, @DC_DATE, @CHALLAN_DATE, @PO_NO, @PART_NO, @PART_NAME, @QTY, @DELIVERED_QTY, @QTY,
-                         @RATE, @ASS_VALUE, @SGST_PER, @CGST_PER, @IGST_PER, @SGST_AMT, @CGST_AMT, @IGST_AMT,
-                         @TAXABLE, @NET_AMT, 'INWARD DC', @USERSTAMP, @TIMESTAMP, @GR_NO,@INWARD_DCNO,@DC_DATE)";
-                            using (SqlCommand cmdDcDet = new SqlCommand(insertDcDetails, conn, transaction))
-                            {
-                                cmdDcDet.Parameters.AddWithValue("@DC_NO", dcNo);
-                                cmdDcDet.Parameters.AddWithValue("@DC_DATE", DateTime.Now);
-                                cmdDcDet.Parameters.AddWithValue("@CHALLAN_DATE", dcDate);
-                                cmdDcDet.Parameters.AddWithValue("@PO_NO", poNo);
-                                cmdDcDet.Parameters.AddWithValue("@PART_NO", partNo);
-                                cmdDcDet.Parameters.AddWithValue("@PART_NAME", partName);
-                                cmdDcDet.Parameters.AddWithValue("@QTY", actualQty);
-                                cmdDcDet.Parameters.AddWithValue("@DELIVERED_QTY", actualQty);
-                                cmdDcDet.Parameters.AddWithValue("@RATE", rate);
-                                cmdDcDet.Parameters.AddWithValue("@ASS_VALUE", taxableAmt);
-                                cmdDcDet.Parameters.AddWithValue("@SGST_PER", sgstPer);
-                                cmdDcDet.Parameters.AddWithValue("@CGST_PER", cgstPer);
-                                cmdDcDet.Parameters.AddWithValue("@IGST_PER", igstPer);
-                                cmdDcDet.Parameters.AddWithValue("@SGST_AMT", sgstAmt);
-                                cmdDcDet.Parameters.AddWithValue("@CGST_AMT", cgstAmt);
-                                cmdDcDet.Parameters.AddWithValue("@IGST_AMT", igstAmt);
-                                cmdDcDet.Parameters.AddWithValue("@TAXABLE", taxableAmt);
-                                cmdDcDet.Parameters.AddWithValue("@NET_AMT", netAmt);
-                                cmdDcDet.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
-                                cmdDcDet.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
-                                cmdDcDet.Parameters.AddWithValue("@GR_NO", grNo);
-                                cmdDcDet.Parameters.AddWithValue("@INWARD_DCNO", txtdcinvoiceno.Text?.Trim() ?? string.Empty);
-                                cmdDcDet.ExecuteNonQuery();
-                            }
-                            // 6. Update PO Balance
-                            UpdatePOBalance(conn, transaction, poNo, partNo, actualQty, dcNo);
-                            // Collect affected PO
-                            affectedPOs.Add(poNo);
-                        }
-                        // After processing all items, update PO statuses for affected POs
-                        foreach (string poNumber in affectedPOs)
-                        {
-                            // Update details where balance is 0 to 'CANCEL'
-                            string updateDetailsStatusQuery = @"UPDATE PURCHASE_ORDERDETAILS SET PO_STATUS = 'CANCEL'
-                                                                WHERE PO_NO = @PONumber AND TRY_CAST(PO_BALQTY AS DECIMAL(18,2)) = 0";
-                            using (SqlCommand updateDetailsCmd = new SqlCommand(updateDetailsStatusQuery, conn, transaction))
-                            {
-                                updateDetailsCmd.Parameters.AddWithValue("@PONumber", poNumber);
-                                updateDetailsCmd.ExecuteNonQuery();
+                                cmdChk.Parameters.AddWithValue("@invdcno", txtdcinvoiceno.Text.Trim());
+                                int existingCount = (int)cmdChk.ExecuteScalar();
+                                if (existingCount > 0)
+                                {
+                                    transaction.Rollback();
+                                    ShowAlert("Invoice number already exists for this customer.");
+                                    return;
+                                }
                             }
 
-                            // Check if any non-zero balances remain
-                            string checkBalanceQuery = "SELECT COUNT(*) FROM PURCHASE_ORDERDETAILS WHERE PO_NO = @PONumber AND TRY_CAST(PO_BALQTY AS DECIMAL(18,2)) > 0";
-                            using (SqlCommand checkCmd = new SqlCommand(checkBalanceQuery, conn, transaction))
+                            // Parse store & rack
+                            string[] storeRack = ddlStore.SelectedItem?.Text.Split(new[] { '-' }, 2) ?? new string[0];
+                            string storeName = storeRack.Length > 0 ? storeRack[0].Trim() : "";
+                            string rackNo = storeRack.Length > 1 ? storeRack[1].Trim() : "";
+                            decimal grandTaxable = 0m;
+                            decimal grandNet = 0m;
+                            DateTime dcDate = DateTime.Parse(txtinvdcdate.Text.Trim());
+
+                            // ---- Process EVERY row in dt (grid) exactly once ----
+                            HashSet<string> affectedPOs = new HashSet<string>();
+                            HashSet<string> processedPartsInThisSave = new HashSet<string>(); // safety: no same part twice in same save
+                            foreach (DataRow row in dt.Rows)
                             {
-                                checkCmd.Parameters.AddWithValue("@PONumber", poNumber);
-                                int nonZeroCount = (int)checkCmd.ExecuteScalar();
-                                if (nonZeroCount == 0)
+                                string poNo = row["PO_NO"]?.ToString().Trim() ?? "";
+                                string partNo = row["PO_PART_NO"]?.ToString().Trim() ?? "";
+                                string partName = row["PO_PART_NAME"]?.ToString().Trim() ?? "";
+
+                                string dedupKey = poNo + "|" + partNo;
+                                if (processedPartsInThisSave.Contains(dedupKey))
                                 {
-                                    // Update header if all details are zero
-                                    string updatePOStatusQuery = "UPDATE PURCHASE_ORDER SET PO_STATUS = 'CANCEL' WHERE PO_NO = @PONumber";
-                                    using (SqlCommand updateCmd = new SqlCommand(updatePOStatusQuery, conn, transaction))
+                                    // already processed this PO+Part in this very save call -> skip, avoid double insert
+                                    continue;
+                                }
+                                processedPartsInThisSave.Add(dedupKey);
+
+                                decimal invDcQty = Convert.ToDecimal(row["INV_DC_QTY"]);
+                                decimal actualQty = Convert.ToDecimal(row["ACTUAL_QTY"]);
+                                decimal rate = Convert.ToDecimal(row["RATE"]);
+                                decimal sgstPer = Convert.ToDecimal(row["PO_SGST_PER"]);
+                                decimal cgstPer = Convert.ToDecimal(row["PO_CGST_PER"]);
+                                decimal igstPer = Convert.ToDecimal(row["PO_IGST_PER"]);
+
+                                decimal taxableAmt = Math.Round(actualQty * rate, 2);
+                                decimal sgstAmt = Math.Round(taxableAmt * sgstPer / 100, 2);
+                                decimal cgstAmt = Math.Round(taxableAmt * cgstPer / 100, 2);
+                                decimal igstAmt = Math.Round(taxableAmt * igstPer / 100, 2);
+                                decimal netAmt = taxableAmt + sgstAmt + cgstAmt + igstAmt;
+                                grandTaxable += taxableAmt;
+                                grandNet += netAmt;
+
+                                // 1. Insert GOODS_RECEIPT_DETAILS
+                                string insertGrDetails = @"
+                    INSERT INTO GOODS_RECEIPT_DETAILS
+                    (GE_NO, GE_DATE, GR_NO, GR_DATE, PO_NO, PART_NO, PART_NAME, INV_DCQTY, ACTUAL_QTY,
+                     RATE, MC_NO, MILL_CODE, SGST_PER, CGST_PER, IGST_PER, SGST_RATE, CGST_RATE, IGST_RATE,
+                     TOTAL_AMT, USERSTAMP, TIMESTAMP, COMP_NAME, Duty, STATUS, ATTR6, ATTR7)
+                    VALUES
+                    (@GE_NO, @Date, @GR_NO, @Date, @PO_NO, @PART_NO, @PART_NAME, @INV_DCQTY, @ACTUAL_QTY,
+                     @RATE, '0', '0', @SGST_PER, @CGST_PER, @IGST_PER, @SGST_AMT, @CGST_AMT, @IGST_AMT,
+                     @TOTAL_AMT, @USERSTAMP, @TIMESTAMP, @COMP_NAME, @Duty, 'OPEN', @Store, @Rack)";
+                                using (SqlCommand cmdGrDet = new SqlCommand(insertGrDetails, conn, transaction))
+                                {
+                                    cmdGrDet.Parameters.AddWithValue("@GE_NO", geNo);
+                                    cmdGrDet.Parameters.AddWithValue("@GR_NO", grNo);
+                                    cmdGrDet.Parameters.AddWithValue("@Date", DateTime.Now);
+                                    cmdGrDet.Parameters.AddWithValue("@PO_NO", poNo);
+                                    cmdGrDet.Parameters.AddWithValue("@PART_NO", partNo);
+                                    cmdGrDet.Parameters.AddWithValue("@PART_NAME", partName);
+                                    cmdGrDet.Parameters.AddWithValue("@INV_DCQTY", invDcQty);
+                                    cmdGrDet.Parameters.AddWithValue("@ACTUAL_QTY", actualQty);
+                                    cmdGrDet.Parameters.AddWithValue("@RATE", rate);
+                                    cmdGrDet.Parameters.AddWithValue("@SGST_PER", sgstPer);
+                                    cmdGrDet.Parameters.AddWithValue("@CGST_PER", cgstPer);
+                                    cmdGrDet.Parameters.AddWithValue("@IGST_PER", igstPer);
+                                    cmdGrDet.Parameters.AddWithValue("@SGST_AMT", sgstAmt);
+                                    cmdGrDet.Parameters.AddWithValue("@CGST_AMT", cgstAmt);
+                                    cmdGrDet.Parameters.AddWithValue("@IGST_AMT", igstAmt);
+                                    cmdGrDet.Parameters.AddWithValue("@TOTAL_AMT", netAmt);
+                                    cmdGrDet.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
+                                    cmdGrDet.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
+                                    cmdGrDet.Parameters.AddWithValue("@COMP_NAME", compname.Text.Trim());
+                                    cmdGrDet.Parameters.AddWithValue("@Duty", string.IsNullOrWhiteSpace(txtexcise.Text) ? 0m : Convert.ToDecimal(txtexcise.Text));
+                                    cmdGrDet.Parameters.AddWithValue("@Store", storeName);
+                                    cmdGrDet.Parameters.AddWithValue("@Rack", rackNo);
+                                    cmdGrDet.ExecuteNonQuery();
+                                }
+
+                                // 2. Insert STORE_TRANSACTION
+                                string insertStoreTran = @"
+                    INSERT INTO STORE_TRANSACTION
+                    (GR_NO, STORE_NAME, RACK_NO, PART_NO, PART_NAME, QTY, QTYKGS, TIMESTAMP, USERSTAMP, STATUS)
+                    VALUES (@GR_NO, @STORE, @RACK, @PART_NO, @PART_NAME, @QTY, @QTYKGS, @TIMESTAMP, @USERSTAMP, 'OPEN')";
+                                using (SqlCommand cmdStore = new SqlCommand(insertStoreTran, conn, transaction))
+                                {
+                                    cmdStore.Parameters.AddWithValue("@GR_NO", grNo);
+                                    cmdStore.Parameters.AddWithValue("@STORE", storeName);
+                                    cmdStore.Parameters.AddWithValue("@RACK", rackNo);
+                                    cmdStore.Parameters.AddWithValue("@PART_NO", partNo);
+                                    cmdStore.Parameters.AddWithValue("@PART_NAME", partName);
+                                    cmdStore.Parameters.AddWithValue("@QTY", actualQty);
+                                    cmdStore.Parameters.AddWithValue("@QTYKGS", actualQty);
+                                    cmdStore.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
+                                    cmdStore.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
+                                    cmdStore.ExecuteNonQuery();
+                                }
+
+                                // 3. Update / Insert STOCK
+                                UpdateOrInsertStock(conn, transaction, partNo, actualQty);
+                                // 4. Update / Insert STOCK_LEDGER
+                                UpdateOrInsertStockLedger(conn, transaction, partNo, actualQty);
+
+                                // 5. Insert DC_DETAILS
+                                string insertDcDetails = @"
+                    INSERT INTO DC_DETAILS
+                    (DC_NO, DC_DATE, CHALLAN_DATE, PONO, PART_NO, PART_NAME, QTY, DELIVERED_QTY, BAL_QTY,
+                     RATE, ASS_VALUE, SGST_PER, CGST_PER, IGST_PER, SGST_RATE, CGST_RATE, IGST_RATE,
+                     TOTAL_AMT, NET_AMT, STATUS, USERSTAMP, TIMESTAMP, GR_NO,INWARD_DCNO,INWARD_DC_TIMESTAMP)
+                    VALUES
+                    (@DC_NO, @DC_DATE, @CHALLAN_DATE, @PO_NO, @PART_NO, @PART_NAME, @QTY, @DELIVERED_QTY, @QTY,
+                     @RATE, @ASS_VALUE, @SGST_PER, @CGST_PER, @IGST_PER, @SGST_AMT, @CGST_AMT, @IGST_AMT,
+                     @TAXABLE, @NET_AMT, 'INWARD DC', @USERSTAMP, @TIMESTAMP, @GR_NO,@INWARD_DCNO,@DC_DATE)";
+                                using (SqlCommand cmdDcDet = new SqlCommand(insertDcDetails, conn, transaction))
+                                {
+                                    cmdDcDet.Parameters.AddWithValue("@DC_NO", dcNo);
+                                    cmdDcDet.Parameters.AddWithValue("@DC_DATE", DateTime.Now);
+                                    cmdDcDet.Parameters.AddWithValue("@CHALLAN_DATE", dcDate);
+                                    cmdDcDet.Parameters.AddWithValue("@PO_NO", poNo);
+                                    cmdDcDet.Parameters.AddWithValue("@PART_NO", partNo);
+                                    cmdDcDet.Parameters.AddWithValue("@PART_NAME", partName);
+                                    cmdDcDet.Parameters.AddWithValue("@QTY", actualQty);
+                                    cmdDcDet.Parameters.AddWithValue("@DELIVERED_QTY", actualQty);
+                                    cmdDcDet.Parameters.AddWithValue("@RATE", rate);
+                                    cmdDcDet.Parameters.AddWithValue("@ASS_VALUE", taxableAmt);
+                                    cmdDcDet.Parameters.AddWithValue("@SGST_PER", sgstPer);
+                                    cmdDcDet.Parameters.AddWithValue("@CGST_PER", cgstPer);
+                                    cmdDcDet.Parameters.AddWithValue("@IGST_PER", igstPer);
+                                    cmdDcDet.Parameters.AddWithValue("@SGST_AMT", sgstAmt);
+                                    cmdDcDet.Parameters.AddWithValue("@CGST_AMT", cgstAmt);
+                                    cmdDcDet.Parameters.AddWithValue("@IGST_AMT", igstAmt);
+                                    cmdDcDet.Parameters.AddWithValue("@TAXABLE", taxableAmt);
+                                    cmdDcDet.Parameters.AddWithValue("@NET_AMT", netAmt);
+                                    cmdDcDet.Parameters.AddWithValue("@USERSTAMP", lbusername.Text);
+                                    cmdDcDet.Parameters.AddWithValue("@TIMESTAMP", DateTime.Now);
+                                    cmdDcDet.Parameters.AddWithValue("@GR_NO", grNo);
+                                    cmdDcDet.Parameters.AddWithValue("@INWARD_DCNO", txtdcinvoiceno.Text?.Trim() ?? string.Empty);
+                                    cmdDcDet.ExecuteNonQuery();
+                                }
+
+                                // 6. Update PO Balance
+                                UpdatePOBalance(conn, transaction, poNo, partNo, actualQty, dcNo);
+                                affectedPOs.Add(poNo);
+                            }
+
+                            // Update PO statuses for affected POs
+                            foreach (string poNumber in affectedPOs)
+                            {
+                                string updateDetailsStatusQuery = @"UPDATE PURCHASE_ORDERDETAILS SET PO_STATUS = 'CANCEL'
+                                                            WHERE PO_NO = @PONumber AND TRY_CAST(PO_BALQTY AS DECIMAL(18,2)) = 0";
+                                using (SqlCommand updateDetailsCmd = new SqlCommand(updateDetailsStatusQuery, conn, transaction))
+                                {
+                                    updateDetailsCmd.Parameters.AddWithValue("@PONumber", poNumber);
+                                    updateDetailsCmd.ExecuteNonQuery();
+                                }
+
+                                string checkBalanceQuery = "SELECT COUNT(*) FROM PURCHASE_ORDERDETAILS WHERE PO_NO = @PONumber AND TRY_CAST(PO_BALQTY AS DECIMAL(18,2)) > 0";
+                                using (SqlCommand checkCmd = new SqlCommand(checkBalanceQuery, conn, transaction))
+                                {
+                                    checkCmd.Parameters.AddWithValue("@PONumber", poNumber);
+                                    int nonZeroCount = (int)checkCmd.ExecuteScalar();
+                                    if (nonZeroCount == 0)
                                     {
-                                        updateCmd.Parameters.AddWithValue("@PONumber", poNumber);
-                                        updateCmd.ExecuteNonQuery();
+                                        string updatePOStatusQuery = "UPDATE PURCHASE_ORDER SET PO_STATUS = 'CANCEL' WHERE PO_NO = @PONumber";
+                                        using (SqlCommand updateCmd = new SqlCommand(updatePOStatusQuery, conn, transaction))
+                                        {
+                                            updateCmd.Parameters.AddWithValue("@PONumber", poNumber);
+                                            updateCmd.ExecuteNonQuery();
+                                        }
                                     }
                                 }
                             }
+
+                            // 7. Insert DC Header
+                            InsertDCHeader(conn, transaction, dcNo, dcDate, grandTaxable, grandNet, pdfBytes, pdfName);
+                            // 8. Insert GOODS_RECEIPT (header)
+                            InsertGoodsReceiptHeader(conn, transaction, geNo, grNo, dcNo, grandTaxable, grandNet);
+
+                            transaction.Commit();
+
+                            // Save success ayyaka viewstate grid clear cheyyi (Redirect chestunnam kabatti anthaga avasaram ledu, but safety)
+                            ViewState["GridData"] = null;
+
+                            ShowAlert($"Saved Successfully!<br/>GR No: <b>{grNo}</b> | DC No: <b>{dcNo}</b>", success: true);
+                            Response.Redirect("DC_GR.aspx");
                         }
-                        // 7. Insert DC Header
-                        InsertDCHeader(conn, transaction, dcNo, dcDate, grandTaxable, grandNet, pdfBytes, pdfName);
-                        // 8. Insert GOODS_RECEIPT (header)
-                        InsertGoodsReceiptHeader(conn, transaction, geNo, grNo, dcNo, grandTaxable, grandNet /* add other totals if needed */);
-                        transaction.Commit();
-                        ShowAlert($"Saved Successfully!<br/>GR No: <b>{grNo}</b> | DC No: <b>{dcNo}</b>", success: true);
-                        Response.Redirect("DC_GR.aspx");
-                    }
-                    catch (Exception ex)
-                    {
-                        transaction.Rollback();
-                        ShowAlert("Error: " + ex.Message);
+                        catch (Exception ex)
+                        {
+                            transaction.Rollback();
+                            ShowAlert("Error: " + ex.Message);
+                        }
                     }
                 }
             }
+            finally
+            {
+                // Redirect ayithe ee line run avvadu (kani error unte, ikkade release avuthundi)
+                Session["SaveInProgress_DC_GR"] = false;
+            }
         }
+
         private void ShowAlert(string message, TextBox focusControl = null, bool success = false)
         {
             lbalert.Visible = true;
@@ -1477,26 +1826,26 @@ ORDER BY DDT.DC_DATE DESC, DDT.DC_NO DESC
             lbalert.CssClass = success ? "text-success fw-bold" : "text-danger fw-bold";
             focusControl?.Focus();
         }
-        private string GenerateNextDCNumber(SqlConnection conn, SqlTransaction tran, string finYear)
-        {
-            string prefix = "DC" + finYear;
-            string query = @"SELECT TOP 1 DC_NO
-                     FROM DC_DETAILS
-                     WHERE DC_NO LIKE @prefix + '%'
-                     ORDER BY DC_NO DESC";
-            using (SqlCommand cmd = new SqlCommand(query, conn, tran))
-            {
-                cmd.Parameters.AddWithValue("@prefix", prefix);
-                object result = cmd.ExecuteScalar();
-                if (result == null)
-                    return prefix + "00000001";
-                string lastNo = result.ToString();
-                string numPart = lastNo.Substring(lastNo.Length - 8);
-                if (long.TryParse(numPart, out long lastSeq))
-                    return prefix + (lastSeq + 1).ToString("D8");
-                return prefix + "00000001";
-            }
-        }
+        //private string GenerateNextDCNumber(SqlConnection conn, SqlTransaction tran, string finYear)
+        //{
+        //    string prefix = "DC" + finYear;
+        //    string query = @"SELECT TOP 1 DC_NO
+        //             FROM DC_DETAILS
+        //             WHERE DC_NO LIKE @prefix + '%'
+        //             ORDER BY DC_NO DESC";
+        //    using (SqlCommand cmd = new SqlCommand(query, conn, tran))
+        //    {
+        //        cmd.Parameters.AddWithValue("@prefix", prefix);
+        //        object result = cmd.ExecuteScalar();
+        //        if (result == null)
+        //            return prefix + "00000001";
+        //        string lastNo = result.ToString();
+        //        string numPart = lastNo.Substring(lastNo.Length - 8);
+        //        if (long.TryParse(numPart, out long lastSeq))
+        //            return prefix + (lastSeq + 1).ToString("D8");
+        //        return prefix + "00000001";
+        //    }
+        //}
         private void UpdateOrInsertStock(SqlConnection conn, SqlTransaction tran, string partNo, decimal qtyToAdd)
         {
             decimal currentQty = 0m;
@@ -1679,37 +2028,16 @@ ORDER BY DDT.DC_DATE DESC, DDT.DC_NO DESC
                 cmd.ExecuteNonQuery();
             }
         }
-        private string GenerateNextGENumber(SqlConnection con, SqlTransaction transaction)
-        {
-            string lastGENumber = null;
-            string query = "SELECT TOP 1 GE_NO FROM GOODS_RECEIPT_DETAILS ORDER BY GE_NO DESC";
-            using (SqlCommand cmd = new SqlCommand(query, con, transaction))
-            {
-                object result = cmd.ExecuteScalar();
-                lastGENumber = result != null ? result.ToString() : null;
-            }
-            if (!string.IsNullOrEmpty(lastGENumber) && long.TryParse(lastGENumber, out long lastNumber))
-            {
-                return (lastNumber + 1).ToString();
-            }
-            else
-            {
-                return "5100000001"; // Default for first entry
-            }
-        }
         private string GenerateNextGRNumber7(SqlConnection con, SqlTransaction transaction)
         {
-            // Get current financial year, e.g., "2526" for 2025-2026
             string financialYear = GetCurrentFinancialYear();
-            // Prefix for GR Number: SUFGRN + financialYear (e.g., SUFGRN2526)
             string prefix = "SUFDCGRN" + financialYear;
-            string likePattern = prefix + "%"; // For LIKE query
+            string likePattern = prefix + "%";
             string lastGRNumber = null;
-            // Query: Get the highest (most recent) GR_NO that starts with current prefix
             string query = @"SELECT TOP 1 GR_NO
-                     FROM GOODS_RECEIPT_DETAILS
-                     WHERE GR_NO LIKE @Pattern
-                     ORDER BY GR_NO DESC";
+                 FROM GOODS_RECEIPT_DETAILS WITH (UPDLOCK, HOLDLOCK)
+                 WHERE GR_NO LIKE @Pattern
+                 ORDER BY GR_NO DESC";
             using (SqlCommand cmd = new SqlCommand(query, con, transaction))
             {
                 cmd.Parameters.AddWithValue("@Pattern", likePattern);
@@ -1719,19 +2047,52 @@ ORDER BY DDT.DC_DATE DESC, DDT.DC_NO DESC
                     lastGRNumber = result.ToString().Trim();
                 }
             }
-            // If we found a previous GR number with this prefix
             if (!string.IsNullOrEmpty(lastGRNumber) && lastGRNumber.StartsWith(prefix))
             {
-                // Extract the numeric part after the prefix (prefix length = 10: SUFGRN2526)
                 string numberPart = lastGRNumber.Substring(prefix.Length);
                 if (long.TryParse(numberPart, out long lastNumber))
                 {
                     long nextNumber = lastNumber + 1;
-                    return prefix + nextNumber.ToString("D8"); // Ensures 8 digits: 00000001, 00000002, etc.
+                    return prefix + nextNumber.ToString("D8");
                 }
             }
-            // If no previous record, or parsing failed → start from 00000001
             return prefix + "00000001";
+        }
+
+        private string GenerateNextGENumber(SqlConnection con, SqlTransaction transaction)
+        {
+            string lastGENumber = null;
+            string query = "SELECT TOP 1 GE_NO FROM GOODS_RECEIPT_DETAILS WITH (UPDLOCK, HOLDLOCK) ORDER BY GE_NO DESC";
+            using (SqlCommand cmd = new SqlCommand(query, con, transaction))
+            {
+                object result = cmd.ExecuteScalar();
+                lastGENumber = result != null ? result.ToString() : null;
+            }
+            if (!string.IsNullOrEmpty(lastGENumber) && long.TryParse(lastGENumber, out long lastNumber))
+            {
+                return (lastNumber + 1).ToString();
+            }
+            return "5100000001";
+        }
+        private string GenerateNextDCNumber(SqlConnection conn, SqlTransaction tran, string finYear)
+        {
+            string prefix = "DC" + finYear;
+            string query = @"SELECT TOP 1 DC_NO
+                 FROM DC_DETAILS WITH (UPDLOCK, HOLDLOCK)
+                 WHERE DC_NO LIKE @prefix + '%'
+                 ORDER BY DC_NO DESC";
+            using (SqlCommand cmd = new SqlCommand(query, conn, tran))
+            {
+                cmd.Parameters.AddWithValue("@prefix", prefix);
+                object result = cmd.ExecuteScalar();
+                if (result == null)
+                    return prefix + "00000001";
+                string lastNo = result.ToString();
+                string numPart = lastNo.Substring(lastNo.Length - 8);
+                if (long.TryParse(numPart, out long lastSeq))
+                    return prefix + (lastSeq + 1).ToString("D8");
+                return prefix + "00000001";
+            }
         }
         private string GenerateNextQCNumber(SqlConnection con, SqlTransaction transaction)
         {

@@ -498,36 +498,63 @@ ORDER BY DEPT_NAME;";
             }
         }
 
+        //private string GenerateNextWorkNo(SqlConnection con)
+        //{
+        //    string lastWorkNo = null;
+
+        //    // Ensure the connection is open
+        //    if (con.State != System.Data.ConnectionState.Open)
+        //    {
+        //        con.Open();  // Open the connection if it's closed
+        //    }
+
+        //    // Get the latest WO_NO from the database
+        //    string query = "SELECT TOP 1 WO_NO FROM [tbl_WorkOrder] ORDER BY WO_NO DESC";
+        //    using (SqlCommand cmd = new SqlCommand(query, con))
+        //    {
+        //        object result = cmd.ExecuteScalar();
+        //        lastWorkNo = result != null ? result.ToString() : null;  // Use lastWorkNo, not WorkNo
+        //    }
+
+        //    // Generate the next Work Order number
+        //    if (!string.IsNullOrEmpty(lastWorkNo) && lastWorkNo.StartsWith("WO"))
+        //    {
+        //        int lastNumber = int.Parse(lastWorkNo.Substring(2));  // Remove "WO" prefix and convert the rest to an integer
+        //        return "WO" + (lastNumber + 1).ToString("D4");  // Increment and format to 4 digits
+        //    }
+        //    else
+        //    {
+        //        return "WO0001";  // Default for the first entry
+        //    }
+        //}
         private string GenerateNextWorkNo(SqlConnection con)
         {
+            if (con.State != ConnectionState.Open)
+                con.Open();
+
+            // Sort by the numeric part, not the text
+            string query = @"
+        SELECT TOP 1 WO_NO
+        FROM [tbl_WorkOrder] WITH (UPDLOCK, HOLDLOCK)
+        WHERE WO_NO LIKE 'WO%' AND TRY_CAST(SUBSTRING(WO_NO, 3, 20) AS BIGINT) IS NOT NULL
+        ORDER BY TRY_CAST(SUBSTRING(WO_NO, 3, 20) AS BIGINT) DESC";
+
             string lastWorkNo = null;
-
-            // Ensure the connection is open
-            if (con.State != System.Data.ConnectionState.Open)
-            {
-                con.Open();  // Open the connection if it's closed
-            }
-
-            // Get the latest WO_NO from the database
-            string query = "SELECT TOP 1 WO_NO FROM [tbl_WorkOrder] ORDER BY WO_NO DESC";
             using (SqlCommand cmd = new SqlCommand(query, con))
             {
                 object result = cmd.ExecuteScalar();
-                lastWorkNo = result != null ? result.ToString() : null;  // Use lastWorkNo, not WorkNo
+                lastWorkNo = result != null ? result.ToString() : null;
             }
 
-            // Generate the next Work Order number
-            if (!string.IsNullOrEmpty(lastWorkNo) && lastWorkNo.StartsWith("WO"))
+            if (!string.IsNullOrEmpty(lastWorkNo) &&
+                long.TryParse(lastWorkNo.Substring(2), out long lastNumber))
             {
-                int lastNumber = int.Parse(lastWorkNo.Substring(2));  // Remove "WO" prefix and convert the rest to an integer
-                return "WO" + (lastNumber + 1).ToString("D4");  // Increment and format to 4 digits
+                // D4 = minimum 4 digits; grows automatically (WO9999 -> WO10000 -> WO100000 ...)
+                return "WO" + (lastNumber + 1).ToString("D4");
             }
-            else
-            {
-                return "WO0001";  // Default for the first entry
-            }
+
+            return "WO0001";
         }
-
         private string GenerateNextMRNo(SqlConnection con)
         {
             string lastMRNo = null;

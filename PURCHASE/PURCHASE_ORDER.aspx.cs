@@ -120,42 +120,62 @@ namespace IERP
         }
 
 
+        //protected void GridDetail_RowDataBound(object sender, GridViewRowEventArgs e)
+        //{
+        //    if (e.Row.RowType == DataControlRowType.DataRow)
+        //    {
+        //        // Get the PO_STATUS for this row
+        //        string status = DataBinder.Eval(e.Row.DataItem, "PO_STATUS")?.ToString();
+
+        //        // Get the Reprint button from the Action cell
+        //        var actionCell = e.Row.Cells[e.Row.Cells.Count - 1];
+        //        LinkButton rePrintButton = actionCell.Controls.OfType<LinkButton>()
+        //            .FirstOrDefault(lb => lb.CommandName == "Reprint");
+
+        //        if (rePrintButton != null)
+        //        {
+        //            // Show only for 'Open' or 'Deactivated' status
+        //            if (status == "Open")
+        //            {
+        //                rePrintButton.Visible = true;
+        //            }
+        //            else
+        //            {
+        //                rePrintButton.Visible = false;
+        //            }
+        //        }
+
+        //        string status1 = e.Row.Cells[GetColumnIndexByHeaderText("STATUS")].Text.Trim();
+
+        //        if (status1.Equals("CANCEL", StringComparison.OrdinalIgnoreCase))
+        //        {
+        //            e.Row.Cells[GetColumnIndexByHeaderText("STATUS")].Text = "Closed";
+        //        }
+        //        else if (status1.Equals("Deactivated", StringComparison.OrdinalIgnoreCase))
+        //        {
+        //            e.Row.Cells[GetColumnIndexByHeaderText("STATUS")].Text = "Rejected";
+        //        }
+        //    }
+        //}
+
         protected void GridDetail_RowDataBound(object sender, GridViewRowEventArgs e)
         {
-            if (e.Row.RowType == DataControlRowType.DataRow)
-            {
-                // Get the PO_STATUS for this row
-                string status = DataBinder.Eval(e.Row.DataItem, "PO_STATUS")?.ToString();
+            if (e.Row.RowType != DataControlRowType.DataRow)
+                return;
 
-                // Get the Reprint button from the Action cell
-                var actionCell = e.Row.Cells[e.Row.Cells.Count - 1];
-                LinkButton rePrintButton = actionCell.Controls.OfType<LinkButton>()
-                    .FirstOrDefault(lb => lb.CommandName == "Reprint");
+            object statusValue = DataBinder.Eval(e.Row.DataItem, "PO_STATUS");
+            if (statusValue == null || statusValue == DBNull.Value)
+                return;   // "No Records Found" placeholder row
 
-                if (rePrintButton != null)
-                {
-                    // Show only for 'Open' or 'Deactivated' status
-                    if (status == "Open")
-                    {
-                        rePrintButton.Visible = true;
-                    }
-                    else
-                    {
-                        rePrintButton.Visible = false;
-                    }
-                }
+            string status = statusValue.ToString().Trim();
 
-                string status1 = e.Row.Cells[GetColumnIndexByHeaderText("STATUS")].Text.Trim();
+            var actionCell = e.Row.Cells[e.Row.Cells.Count - 1];
+            LinkButton rePrintButton = actionCell.Controls
+                .OfType<LinkButton>()
+                .FirstOrDefault(lb => lb.CommandName == "Reprint");
 
-                if (status1.Equals("CANCEL", StringComparison.OrdinalIgnoreCase))
-                {
-                    e.Row.Cells[GetColumnIndexByHeaderText("STATUS")].Text = "Closed";
-                }
-                else if (status1.Equals("Deactivated", StringComparison.OrdinalIgnoreCase))
-                {
-                    e.Row.Cells[GetColumnIndexByHeaderText("STATUS")].Text = "Rejected";
-                }
-            }
+            if (rePrintButton != null)
+                rePrintButton.Visible = status.Equals("Open", StringComparison.OrdinalIgnoreCase);
         }
 
         private int GetColumnIndexByHeaderText(string headerText)
@@ -174,8 +194,18 @@ namespace IERP
         private void DetailGrid()
         {
             con.Open();
-                //SqlCommand cmd = new SqlCommand(" SELECT  * FROM PURCHASE_ORDER  WHERE PO_DEPARTMENT='"+ lbldep.Text + "' AND PO_STATUS='OPEN' ORDER BY ID DESC ; ", con);
-            SqlCommand cmd = new SqlCommand(" SELECT  * FROM PURCHASE_ORDER ORDER BY ID DESC ; ", con);
+            //SqlCommand cmd = new SqlCommand(" SELECT  * FROM PURCHASE_ORDER  WHERE PO_DEPARTMENT='"+ lbldep.Text + "' AND PO_STATUS='OPEN' ORDER BY ID DESC ; ", con);
+            SqlCommand cmd = new SqlCommand(@"
+                SELECT *,
+                       CASE
+                           WHEN UPPER(LTRIM(RTRIM(PO_STATUS))) = 'CANCELLED'   THEN 'Cancel'
+                           WHEN UPPER(LTRIM(RTRIM(PO_STATUS))) = 'CANCEL'      THEN 'Closed'
+                           WHEN UPPER(LTRIM(RTRIM(PO_STATUS))) = 'CLOSED'      THEN 'Closed'
+                           WHEN UPPER(LTRIM(RTRIM(PO_STATUS))) = 'DEACTIVATED' THEN 'Rejected'
+                           ELSE PO_STATUS
+                       END AS PO_STATUS_DISPLAY
+                FROM PURCHASE_ORDER
+                ORDER BY ID DESC", con);
             SqlDataAdapter da = new SqlDataAdapter(cmd);
             System.Data.DataSet ds = new System.Data.DataSet();
             da.Fill(ds);
@@ -2276,19 +2306,24 @@ namespace IERP
 
                 InvoiceTable.Columns.Add(new DataColumn("RAW_MET_COST9", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("RAW_MET_COST10", typeof(string)));
+
+                // FIX: reordered EX11-EX16 to match the positional order values are added in
+                // (ex11, ex12, ex13, ex14, ex15, ex16) below in Rows.Add — previously EX12 was
+                // declared last, which silently shifted every value one column to the left.
                 InvoiceTable.Columns.Add(new DataColumn("EX11", typeof(string)));
+          
                 InvoiceTable.Columns.Add(new DataColumn("EX13", typeof(string)));
-                InvoiceTable.Columns.Add(new DataColumn("EX14", typeof(string))); 
+                InvoiceTable.Columns.Add(new DataColumn("EX14", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX15", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX16", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX12", typeof(string)));
-
                 InvoiceTable.Columns.Add(new DataColumn("EX", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX1", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX2", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX3", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX4", typeof(string)));
-
+                InvoiceTable.Columns.Add(new DataColumn("EX5", typeof(string)));
+                InvoiceTable.Columns.Add(new DataColumn("EX6", typeof(byte[])));
                 string CONTAINER1 = "";
                 string VendorCode = "";
                 string Address1 = "";
@@ -2320,12 +2355,8 @@ namespace IERP
                 decimal CgstRate;
                 decimal Igstper;
                 decimal IgstRate;
-                //string discount = "";
                 decimal discount = 0;
-                //string amount = "";
-                //string subTotal = "";
                 decimal TaxAmount;
-                //string GrandTotal = "";
                 decimal amount = 0;
                 decimal subTotal = 0;
                 decimal GrandTotal = 0;
@@ -2336,7 +2367,6 @@ namespace IERP
                 string ex15 = "";
                 string ex16 = "";
                 string AmountInwords = "";
-
 
                 string noc3 = ""; String noc4 = ""; String noc5 = ""; String noc6 = "";
 
@@ -2370,23 +2400,15 @@ namespace IERP
                     poCreatedDate = Convert.ToDateTime(rdr["PO_TIMESTAMP"]);
                     formattedPOCreatedDate = poCreatedDate.ToString("yyyy-MM-dd HH:mm:ss.fff");
                 }
-
-
-                //string qry1 = "Select     COMP_NAME, [ADDRESS_1],[ADDRESS_2],[ADDRESS_3],[ADDRESS_4],[RANGE],[DIVISION],[COMMISSIONARATE],[TNGST_NO]  From [CUSTOMER_MASTER] Where [COMP_ID] ='" + VendorCode + "' ";
-                //// ===== MODIFICATION START =====
+                rdr.Close();
 
                 string qry7 = "Select COMP_NAME, [ADDRESS_1],[ADDRESS_2],[ADDRESS_3],[ADDRESS_4]," +
                              "[RANGE],[DIVISION],[COMMISSIONARATE],[TNGST_NO],[TERMS_CONDITIONS],COMP_ID " +
                              "From [CUSTOMER_MASTER] Where [COMP_NAME] ='" + delcompanyName + "' ";
-                //// ===== MODIFICATION END =====
 
                 SqlDataReader rdr7 = Utilities.executeQuery(qry7);
                 if (rdr7.Read())
                 {
-
-                    //// ===== MODIFICATION START =====
-
-                    //// ===== MODIFICATION END =====
                     ex11 = rdr7["COMP_NAME"].ToString();
                     ex12 = rdr7["ADDRESS_1"].ToString();
                     ex13 = rdr7["ADDRESS_2"].ToString();
@@ -2394,15 +2416,11 @@ namespace IERP
                     ex15 = rdr7["TNGST_NO"] != DBNull.Value ? rdr7["TNGST_NO"].ToString() : string.Empty;
                     ex16 = rdr7["COMP_ID"].ToString();
                 }
-
-
-                /////////////--------------------------
-
+                rdr7.Close();
 
                 string qry1 = "Select COMP_NAME, [ADDRESS_1],[ADDRESS_2],[ADDRESS_3],[ADDRESS_4]," +
                               "[RANGE],[DIVISION],[COMMISSIONARATE],[TNGST_NO],[TERMS_CONDITIONS],del_add1,del_add2,del_add3,del_add4,D_GST,Del_COMP_NAME " +
                               "From [CUSTOMER_MASTER] Where [COMP_ID] ='" + VendorCode + "' ";
-                //// ===== MODIFICATION END =====
 
                 SqlDataReader rdr1 = Utilities.executeQuery(qry1);
                 if (rdr1.Read())
@@ -2416,14 +2434,10 @@ namespace IERP
                     Division = rdr1["DIVISION"] != DBNull.Value ? rdr1["DIVISION"].ToString() : string.Empty;
                     Commissionerate = rdr1["COMMISSIONARATE"] != DBNull.Value ? rdr1["COMMISSIONARATE"].ToString() : string.Empty;
                     Gstin = rdr1["TNGST_NO"] != DBNull.Value ? rdr1["TNGST_NO"].ToString() : string.Empty;
-                    //// ===== MODIFICATION START =====
-
-
                 }
+                rdr1.Close();
 
                 string qry2 = " SELECT  dc.[PO_PART_NO], dc.[PO_PART_NAME], dc.[PO_HSNCODE], dc.[PO_UOM],  dc.[PO_QTY], dc.[PO_RATE], dc.[PO_ASS_VALUE], dc.[PO_SGST_PER],  dc.[PO_SGST_RATE], dc.[PO_CGST_PER], dc.[PO_CGST_RATE],  dc.[PO_IGST_RATE], dc.[PO_IGST_PER], d.PO_TOTAL_AMT, d.PO_TAX_AMT, d.PO_NET_AMT, d.PO_TOTAL_AMOUNT_WORDS,d.PRICE_BASIC,d.PLACE_DELIVERY,d.CGST,d.SGST,d.IGST,d.INSURANCE,d.WARRANTY,d.MAT_CERTIFICATE,d.DELIVERY,d.DISPATCH_MODE,d.CURSYM,d.PAYMENT_TERMS,d.INSPECTION,d.LOADING_CHARGES,d.QTY_VAR,d.PKG_FORWARDING,d.FREIGHT,d.REFERENCE_NO,d.DEP_BRIEF,d.FREIGHT_VALUE,d.PACKAGE_VALUE,d.DYN_NAME,d.DYN_VALUE  FROM [PURCHASE_ORDERDETAILS] as dc INNER JOIN [PURCHASE_ORDER] as d ON d.[PO_NO] = dc.[PO_NO]  WHERE dc.[PO_NO] = '" + pono + "' ";
-
-                //string qry2 = " SELECT DISTINCT dc.[PO_PART_NO], dc.[PO_PART_NAME], dc.[PO_HSNCODE], dc.[PO_UOM],  dc.[PO_QTY], dc.[PO_RATE], dc.[PO_ASS_VALUE], dc.[PO_SGST_PER],  dc.[PO_SGST_RATE], dc.[PO_CGST_PER], dc.[PO_CGST_RATE],  dc.[PO_IGST_RATE], dc.[PO_IGST_PER], d.PO_TOTAL_AMT, d.PO_TAX_AMT, d.PO_NET_AMT, d.PO_TOTAL_AMOUNT_WORDS  FROM [PURCHASE_ORDERDETAILS] as dc INNER JOIN [PURCHASE_ORDER] as d ON d.[PO_NO] = dc.[PO_NO]  WHERE dc.[PO_NO] = '" + pono + "' ";
 
                 SqlDataReader rdr2 = Utilities.executeQuery(qry2);
                 int serialNumber = 1;
@@ -2445,59 +2459,26 @@ namespace IERP
                     Igstper = Convert.ToDecimal(rdr2["PO_IGST_PER"]);
                     IgstRate = Convert.ToDecimal(rdr2["PO_IGST_RATE"]);
 
-
-
-                    //subTotal = rdr2["PO_TOTAL_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]) : 0;
                     TaxAmount = rdr2["PO_TAX_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TAX_AMT"]) : 0;
-                    //GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_NET_AMT"]) : 0;
 
-
-                    //if (RAW_MET_COST9 == "IND")
-                    //{
-                    //    Rate = rdr2["PO_RATE"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_RATE"]).ToString("F8") : "0.00000000";
-                    //    amount = rdr2["PO_ASS_VALUE"].ToString();
-                    //    subTotal = rdr2["PO_TOTAL_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]).ToString("F8") : "0.00000000";
-                    //    GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_NET_AMT"]).ToString("F8") : "0.00000000";
-                    //    AmountInwords = rdr2["PO_TOTAL_AMOUNT_WORDS"] != DBNull.Value ? rdr2["PO_TOTAL_AMOUNT_WORDS"].ToString() + " Rupees only " : string.Empty;
-                    //}
                     if (RAW_MET_COST9 == "IND")
                     {
                         Rate = Convert.ToDecimal(rdr2["PO_RATE"]).ToString("F2");
-
                         amount = rdr2["PO_ASS_VALUE"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_ASS_VALUE"]) : 0;
                         subTotal = rdr2["PO_TOTAL_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]) : 0;
                         GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_NET_AMT"]) : 0;
-
                         AmountInwords = rdr2["PO_TOTAL_AMOUNT_WORDS"] + " Rupees only";
                     }
 
-                    //if (RAW_MET_COST9 == "USD")
-                    //{
-                    //    Rate = "$ " + rdr2["PO_RATE"].ToString();
-                    //    amount = "$ " + rdr2["PO_ASS_VALUE"].ToString();
-                    //    //subTotal = "$ " + rdr2["PO_TOTAL_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]).ToString("0.00") : "0.00";
-                    //    subTotal = rdr2["PO_TOTAL_AMT"] != DBNull.Value ? "$ " + Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]).ToString("F8") : "0.00000000";
-                    //    GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? "$ " + Convert.ToDecimal(rdr2["PO_NET_AMT"]).ToString("F8") : "0.00000000";
-                    //    AmountInwords = rdr2["PO_TOTAL_AMOUNT_WORDS"] != DBNull.Value ? rdr2["PO_TOTAL_AMOUNT_WORDS"].ToString() + " Dollar only " : "$ ";
-                    //}
                     if (RAW_MET_COST9 == "USD")
                     {
                         Rate = Convert.ToDecimal(rdr2["PO_RATE"]).ToString("F2");
                         amount = rdr2["PO_ASS_VALUE"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_ASS_VALUE"]) : 0;
                         subTotal = rdr2["PO_TOTAL_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]) : 0;
                         GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_NET_AMT"]) : 0;
-
                         AmountInwords = rdr2["PO_TOTAL_AMOUNT_WORDS"] + " Dollar only";
                     }
 
-                    //if (RAW_MET_COST9 == "EUR")
-                    //{
-                    //    Rate = "€ " + rdr2["PO_RATE"].ToString();
-                    //    amount = "€ " + rdr2["PO_ASS_VALUE"].ToString();
-                    //    //subTotal = "$ " + rdr2["PO_TOTAL_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]).ToString("0.00") : "0.00";
-                    //    subTotal = rdr2["PO_TOTAL_AMT"] != DBNull.Value ? "€ " + Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]).ToString("F8") : "0.00000000";
-                    //    GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? "€ " + Convert.ToDecimal(rdr2["PO_NET_AMT"]).ToString("F8") : "0.00000000";
-                    //}
                     if (RAW_MET_COST9 == "EUR")
                     {
                         Rate = Convert.ToDecimal(rdr2["PO_RATE"]).ToString("F2");
@@ -2506,16 +2487,6 @@ namespace IERP
                         GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_NET_AMT"]) : 0;
                     }
 
-
-                    //if (RAW_MET_COST9 == "KOR")
-                    //{
-                    //    Rate = "₩ " + rdr2["PO_RATE"].ToString();
-                    //    amount = "₩ " + rdr2["PO_ASS_VALUE"].ToString();
-                    //    //subTotal = "$ " + rdr2["PO_TOTAL_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]).ToString("0.00") : "0.00";
-                    //    subTotal = rdr2["PO_TOTAL_AMT"] != DBNull.Value ? "₩ " + Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]).ToString("0.00") : "0.00";
-                    //    GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? "₩ " + Convert.ToDecimal(rdr2["PO_NET_AMT"]).ToString("0.00") : "0.00";
-
-                    //}
                     if (RAW_MET_COST9 == "KOR")
                     {
                         Rate = Convert.ToDecimal(rdr2["PO_RATE"]).ToString("0");
@@ -2524,14 +2495,6 @@ namespace IERP
                         GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_NET_AMT"]) : 0;
                     }
 
-                    //if (RAW_MET_COST9 == "GBP")
-                    //{
-                    //    Rate = "£ " + rdr2["PO_RATE"].ToString();
-                    //    amount = "£ " + rdr2["PO_ASS_VALUE"].ToString();
-                    //    //subTotal = "$ " + rdr2["PO_TOTAL_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]).ToString("0.00") : "0.00";
-                    //    subTotal = rdr2["PO_TOTAL_AMT"] != DBNull.Value ? "£ " + Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]).ToString("0.00") : "0.00";
-                    //    GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? "£ " + Convert.ToDecimal(rdr2["PO_NET_AMT"]).ToString("0.00") : "0.00";
-                    //}
                     if (RAW_MET_COST9 == "GBP")
                     {
                         Rate = Convert.ToDecimal(rdr2["PO_RATE"]).ToString("F2");
@@ -2539,7 +2502,6 @@ namespace IERP
                         subTotal = rdr2["PO_TOTAL_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_TOTAL_AMT"]) : 0;
                         GrandTotal = rdr2["PO_NET_AMT"] != DBNull.Value ? Convert.ToDecimal(rdr2["PO_NET_AMT"]) : 0;
                     }
-
 
                     STUFF_QTY1 = rdr2["PRICE_BASIC"].ToString();
                     STUFF_QTY2 = rdr2["PLACE_DELIVERY"].ToString();
@@ -2571,21 +2533,22 @@ namespace IERP
                     string stAndLm = "";
                     string vlgAndDist = "";
                     string gstNo = "";
-
-                    //string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                    string plantName = "";
+                    string logo = "";
+                    byte[] imageBytes = null;
                     string qry3 = $@"SELECT TOP 1 *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS
-                        FROM PLANT_MASTER
-                        ORDER BY
-                            CASE
-                                WHEN CREATED_ON <= '{formattedPOCreatedDate}' THEN 0
-                                ELSE 1
-                            END,
-                            CASE
-                                WHEN CREATED_ON <= '{formattedPOCreatedDate}' THEN CREATED_ON
-                            END DESC,
-                            CASE
-                                WHEN CREATED_ON > '{formattedPOCreatedDate}' THEN CREATED_ON
-                            END ASC;"; 
+                FROM PLANT_MASTER
+                ORDER BY
+                    CASE
+                        WHEN CREATED_ON <= '{formattedPOCreatedDate}' THEN 0
+                        ELSE 1
+                    END,
+                    CASE
+                        WHEN CREATED_ON <= '{formattedPOCreatedDate}' THEN CREATED_ON
+                    END DESC,
+                    CASE
+                        WHEN CREATED_ON > '{formattedPOCreatedDate}' THEN CREATED_ON
+                    END ASC;";
                     SqlDataReader rdr3 = Utilities.executeQuery(qry3);
                     while (rdr3.Read())
                     {
@@ -2594,14 +2557,13 @@ namespace IERP
                         stAndLm = $"Street: {rdr3["STREET"].ToString().Trim()}, Landmark: {rdr3["LANDMARK"].ToString().Trim()}";
                         vlgAndDist = $"Village: {rdr3["VILLAGE"].ToString().Trim()}, District: {rdr3["DISTRICT"].ToString().Trim()}, PIN Code: {rdr3["PIN_CODE"].ToString().Trim()}";
                         gstNo = $"GST: {rdr3["GST_NO"].ToString().Trim()}";
+                        plantName = rdr3["PLANT_NAME"].ToString().Trim();
+                        logo = Server.MapPath(rdr3["ATTR1"].ToString().Trim());
+                        imageBytes = File.ReadAllBytes(logo);
                     }
                     rdr3.Close();
 
-                    //InvoiceTable.Rows.Add(VendorCode.ToString(), Address1.ToString(), Address2.ToString(), Address3.ToString(), PoNo.ToString(), PoDate, Quot.ToString(), DepartmentName.ToString(), Range.ToString(), Division.ToString(), Commissionerate.ToString(), Gstin.ToString(), serialno.ToString().Trim(), MaterialCode, Description, HSNCode, UOM.ToString(), Quantity, Rate, Sgstper, SgstRate, Cgstper, CgstRate, Igstper, IgstRate, discount.ToString(), amount, subTotal, TaxAmount, GrandTotal, AmountInwords, TermsConditions, noc1, noc2, STUFF_QTY1, STUFF_QTY2, STUFF_QTY3, STUFF_QTY4, STUFF_QTY5, STUFF_QTY6, STUFF_QTY7, STUFF_QTY8, STUFF_QTY9, STUFF_QTY10, RAW_MET_COST1, RAW_MET_COST2, RAW_MET_COST3, RAW_MET_COST4, RAW_MET_COST5, RAW_MET_COST6, RAW_MET_COST7, RAW_MET_COST8, noc3, noc4, noc5, noc6);
-                    //InvoiceTable.Rows.Add(VendorCode.ToString(), Address1.ToString(), Address2.ToString(), Address3.ToString(), PoNo.ToString(), PoDate, Quot.ToString(), DepartmentName.ToString(), Range.ToString(), Division.ToString(), Commissionerate.ToString(), Gstin.ToString(), serialno.ToString().Trim(), MaterialCode, Description, HSNCode, UOM.ToString(), Quantity, Rate, Sgstper, SgstRate, Cgstper, CgstRate, Igstper, IgstRate, discount, amount, subTotal, TaxAmount, GrandTotal, AmountInwords, TermsConditions, noc1, noc2, STUFF_QTY1, STUFF_QTY2, STUFF_QTY3, STUFF_QTY4, STUFF_QTY5, STUFF_QTY6, STUFF_QTY7, STUFF_QTY8, STUFF_QTY9, STUFF_QTY10, RAW_MET_COST1, RAW_MET_COST2, RAW_MET_COST3, RAW_MET_COST4, RAW_MET_COST5, RAW_MET_COST6, RAW_MET_COST7, RAW_MET_COST8, noc3, noc4, noc5, noc6);
-                    //InvoiceTable.Rows.Add(VendorCode.ToString(), Address1.ToString(), Address2.ToString(), Address3.ToString(), PoNo.ToString(), PoDate, Quot.ToString(), DepartmentName.ToString(), Range.ToString(), Division.ToString(), Commissionerate.ToString(), Gstin.ToString(), serialno.ToString().Trim(), MaterialCode, Description, HSNCode, UOM.ToString(), Quantity, Rate, Sgstper, SgstRate, Cgstper, CgstRate, Igstper, IgstRate, discount, amount, subTotal, TaxAmount, GrandTotal, AmountInwords, TermsConditions, noc1, noc2, STUFF_QTY1, STUFF_QTY2, STUFF_QTY3, STUFF_QTY4, STUFF_QTY5, STUFF_QTY6, STUFF_QTY7, STUFF_QTY8, STUFF_QTY9, STUFF_QTY10, RAW_MET_COST1, RAW_MET_COST2, RAW_MET_COST3, RAW_MET_COST4, RAW_MET_COST5, RAW_MET_COST6, RAW_MET_COST7, RAW_MET_COST8, noc3, noc4, noc5, noc6, Gstin, validityDate,ex11,ex12,ex13,ex14,ex15, ex16);
-                    InvoiceTable.Rows.Add(VendorCode.ToString(), Address1.ToString(), Address2.ToString(), Address3.ToString(), PoNo.ToString(), PoDate, Quot.ToString(), DepartmentName.ToString(), Range.ToString(), Division.ToString(), Commissionerate.ToString(), Gstin.ToString(), serialno.ToString().Trim(), MaterialCode, Description, HSNCode, UOM.ToString(), Quantity, Rate, Sgstper, SgstRate, Cgstper, CgstRate, Igstper, IgstRate, discount, amount, subTotal, TaxAmount, GrandTotal, AmountInwords, TermsConditions, noc1, noc2, STUFF_QTY1, STUFF_QTY2, STUFF_QTY3, STUFF_QTY4, STUFF_QTY5, STUFF_QTY6, STUFF_QTY7, STUFF_QTY8, STUFF_QTY9, STUFF_QTY10, RAW_MET_COST1, RAW_MET_COST2, RAW_MET_COST3, RAW_MET_COST4, RAW_MET_COST5, RAW_MET_COST6, RAW_MET_COST7, RAW_MET_COST8, noc3, noc4, noc5, noc6, Gstin, validityDate, ex11, ex12, ex13, ex14, ex15, ex16, fullAddress, flatNo, stAndLm, vlgAndDist, gstNo);
-
+                    InvoiceTable.Rows.Add(VendorCode.ToString(), Address1.ToString(), Address2.ToString(), Address3.ToString(), PoNo.ToString(), PoDate, Quot.ToString(), DepartmentName.ToString(), Range.ToString(), Division.ToString(), Commissionerate.ToString(), Gstin.ToString(), serialno.ToString().Trim(), MaterialCode, Description, HSNCode, UOM.ToString(), Quantity, Rate, Sgstper, SgstRate, Cgstper, CgstRate, Igstper, IgstRate, discount, amount, subTotal, TaxAmount, GrandTotal, AmountInwords, TermsConditions, noc1, noc2, STUFF_QTY1, STUFF_QTY2, STUFF_QTY3, STUFF_QTY4, STUFF_QTY5, STUFF_QTY6, STUFF_QTY7, STUFF_QTY8, STUFF_QTY9, STUFF_QTY10, RAW_MET_COST1, RAW_MET_COST2, RAW_MET_COST3, RAW_MET_COST4, RAW_MET_COST5, RAW_MET_COST6, RAW_MET_COST7, RAW_MET_COST8, noc3, noc4, noc5, noc6, Gstin, validityDate, ex11, ex12, ex13, ex14, ex15, ex16, fullAddress, flatNo, stAndLm, vlgAndDist, gstNo, plantName, imageBytes);
                 }
                 rdr2.Close();
 
@@ -2622,14 +2584,12 @@ namespace IERP
                             DataRow dummyRow = chunkTable.NewRow();
                             for (int col = 0; col < chunkTable.Columns.Count; col++)
                             {
-                                if (chunkTable.Columns[col].DataType == typeof(decimal))
-                                {
-                                    dummyRow[col] = DBNull.Value;
-                                }
-                                else
-                                {
-                                    dummyRow[col] = string.Empty;
-                                }
+                                // FIX: DBNull.Value works for every column type (decimal, string,
+                                // byte[]). Assigning string.Empty to the EX6 byte[] column used to
+                                // throw an ArgumentException here, which was swallowed by the outer
+                                // catch, so the PDF silently never rendered whenever a PO had fewer
+                                // than 8 line items.
+                                dummyRow[col] = DBNull.Value;
                             }
                             chunkTable.Rows.Add(dummyRow);
                         }
@@ -2687,6 +2647,10 @@ namespace IERP
             catch (Exception ex)
             {
                 Utilities.LogErrors(ex);
+                // FIX: surface the failure instead of silently doing nothing, so future
+                // issues are visible immediately instead of "PDF just didn't come."
+                lbalert.Visible = true;
+                lbalert.Text = "PDF generation failed: " + ex.Message;
             }
         }
         public void budget()

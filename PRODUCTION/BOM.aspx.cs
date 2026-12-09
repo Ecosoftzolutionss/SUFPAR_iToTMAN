@@ -16,6 +16,7 @@ using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using System.Drawing;
 using WebGrease.Activities;
+using System.Globalization;
 
 namespace IERP
 {
@@ -30,8 +31,19 @@ namespace IERP
         {
             if (Session["id"] == null)
             {
+                if (Request.HttpMethod == "POST" && Request.Form["bomAction"] == "view")
+                {
+                    WriteJson(new { success = false, sessionExpired = true, message = "Session expired. Please login again." });
+                }
                 Response.Redirect("~/Login.aspx");
             }
+
+            // BOM popup AJAX request: return JSON and stop
+            if (Request.HttpMethod == "POST" && Request.Form["bomAction"] == "view")
+            {
+                WriteJson(GetBomView(Request.Form["fg"], Request.Form["bom"]));
+            }
+
             lbusername.Text = Session["disname"].ToString();
 
             if (!IsPostBack)
@@ -49,6 +61,8 @@ namespace IERP
 
                 ViewState["GridData1"] = dt1; // Store in ViewState
                 BindGrid1(dt1); // Bind to GridView
+
+                DetailGrid();
 
                 string _userId = Session["id"]?.ToString();
                 if (!string.IsNullOrEmpty(_userId))
@@ -72,7 +86,7 @@ namespace IERP
             btn_SaveTransport.Visible = false;
             btn_clear.Visible = false;
 
-            DetailGrid();
+            //DetailGrid();
         }
 
 
@@ -127,55 +141,108 @@ namespace IERP
 
         }
 
+        //    private void DetailGrid()
+        //    {
+        //        con.Open();
+        //        SqlCommand cmd = new SqlCommand(@"
+        //SELECT BOM_NO,
+        //       MAX(PROCESS) AS PROCESS,
+        //       MAX(FGINPART_NO) AS FGINPART_NO,
+        //       MAX(FGINPART_NAME) AS FGINPART_NAME,
+        //       MAX(INPART_NO) AS INPART_NO,
+        //       MAX(INPART_NAME) AS INPART_NAME,
+        //       MAX(INPUT_TYPE) AS INPUT_TYPE,
+        //       MAX(USAGE) AS USAGE,
+        //       MAX(CAVITY) AS CAVITY,
+        //       MAX(OUTPUT_TYPE) AS OUTPUT_TYPE,
+        //       MAX(OUTPART_NO) AS OUTPART_NO,
+        //       MAX(OUTPART_NAME) AS OUTPART_NAME,
+        //       MAX(STATUS) AS STATUS,
+        //       MAX(USER_STAMP) AS USER_STAMP,
+        //       MAX(TIME_STAMP) AS TIME_STAMP,
+        //      MAX(CAST(FGQC AS INT)) AS FGQC
+        //FROM BOM
+        //GROUP BY BOM_NO
+        //ORDER BY MAX(ID) DESC", con);
+
+        //        SqlDataAdapter da = new SqlDataAdapter(cmd);
+        //        System.Data.DataSet ds = new System.Data.DataSet();
+        //        da.Fill(ds);
+        //        con.Close();
+
+        //        if (ds.Tables[0].Rows.Count > 0)
+        //        {
+        //            GridDetail.DataSource = ds;
+        //            GridDetail.DataBind();
+        //            GridDetail.Visible = true;
+        //        }
+        //        else
+        //        {
+        //            ds.Tables[0].Rows.Add(ds.Tables[0].NewRow());
+        //            GridDetail.DataSource = ds;
+        //            GridDetail.DataBind();
+        //            int columncount = GridDetail.Rows[0].Cells.Count;
+        //            GridDetail.Rows[0].Cells.Clear();
+        //            GridDetail.Rows[0].Cells.Add(new TableCell());
+        //            GridDetail.Rows[0].Cells[0].ColumnSpan = columncount;
+        //            GridDetail.Rows[0].Cells[0].Text = "No Records Found";
+        //        }
+        //        GridDetail.UseAccessibleHeader = true;
+        //        GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
+        //        return;
+        //    }
+
         private void DetailGrid()
         {
-            con.Open();
-            SqlCommand cmd = new SqlCommand(@"
-    SELECT BOM_NO,
-           MAX(PROCESS) AS PROCESS,
-           MAX(FGINPART_NO) AS FGINPART_NO,
-           MAX(FGINPART_NAME) AS FGINPART_NAME,
-           MAX(INPART_NO) AS INPART_NO,
-           MAX(INPART_NAME) AS INPART_NAME,
-           MAX(INPUT_TYPE) AS INPUT_TYPE,
-           MAX(USAGE) AS USAGE,
-           MAX(CAVITY) AS CAVITY,
-           MAX(OUTPUT_TYPE) AS OUTPUT_TYPE,
-           MAX(OUTPART_NO) AS OUTPART_NO,
-           MAX(OUTPART_NAME) AS OUTPART_NAME,
-           MAX(STATUS) AS STATUS,
-           MAX(USER_STAMP) AS USER_STAMP,
-           MAX(TIME_STAMP) AS TIME_STAMP,
-          MAX(CAST(FGQC AS INT)) AS FGQC
-    FROM BOM
-    GROUP BY BOM_NO
-    ORDER BY MAX(ID) DESC", con);
+            string query = @"
+        SELECT
+            BOM_NO,
+            MAX(PROCESS) AS PROCESS,
+            MAX(FGINPART_NO) AS FGINPART_NO,
+            MAX(FGINPART_NAME) AS FGINPART_NAME,
+            MAX(CAST(FGQC AS INT)) AS FGQC
+        FROM BOM
+        GROUP BY BOM_NO
+        ORDER BY MAX(ID) DESC";
 
-            SqlDataAdapter da = new SqlDataAdapter(cmd);
-            System.Data.DataSet ds = new System.Data.DataSet();
-            da.Fill(ds);
-            con.Close();
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand(query, conn))
+            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+            {
+                DataTable dt = new DataTable();
+                da.Fill(dt);
 
-            if (ds.Tables[0].Rows.Count > 0)
-            {
-                GridDetail.DataSource = ds;
-                GridDetail.DataBind();
-                GridDetail.Visible = true;
+                if (dt.Rows.Count > 0)
+                {
+                    GridDetail.DataSource = dt;
+                    GridDetail.DataBind();
+                    GridDetail.Visible = true;
+                }
+                else
+                {
+                    dt.Rows.Add(dt.NewRow());
+
+                    GridDetail.DataSource = dt;
+                    GridDetail.DataBind();
+
+                    int columnCount = GridDetail.Rows[0].Cells.Count;
+
+                    GridDetail.Rows[0].Cells.Clear();
+                    GridDetail.Rows[0].Cells.Add(new TableCell());
+
+                    GridDetail.Rows[0].Cells[0].ColumnSpan = columnCount;
+                    GridDetail.Rows[0].Cells[0].Text = "No Records Found";
+
+                    GridDetail.Visible = true;
+                }
             }
-            else
-            {
-                ds.Tables[0].Rows.Add(ds.Tables[0].NewRow());
-                GridDetail.DataSource = ds;
-                GridDetail.DataBind();
-                int columncount = GridDetail.Rows[0].Cells.Count;
-                GridDetail.Rows[0].Cells.Clear();
-                GridDetail.Rows[0].Cells.Add(new TableCell());
-                GridDetail.Rows[0].Cells[0].ColumnSpan = columncount;
-                GridDetail.Rows[0].Cells[0].Text = "No Records Found";
-            }
+
             GridDetail.UseAccessibleHeader = true;
-            GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
-            return;
+
+            if (GridDetail.HeaderRow != null)
+            {
+                GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
+            }
         }
         public void fgpart()
         {
@@ -330,12 +397,68 @@ namespace IERP
             {
                 dt1.Columns.Add("Bom_Value", typeof(string));
             }
+            //string partno = ddlpartno.SelectedItem.Text;
+            //string usage = txtusage.Text;
+            //string bomval = bomvalue.Text; // ★ NEW: BOM Value from TextBox
+            //String[] str = ddlpartno.SelectedItem.ToString().Split('|');
+            //string partno1 = str[0].Trim(); //company id
+            //string partname = str[1].Trim(); //name
             string partno = ddlpartno.SelectedItem.Text;
             string usage = txtusage.Text;
-            string bomval = bomvalue.Text; // ★ NEW: BOM Value from TextBox
+
             String[] str = ddlpartno.SelectedItem.ToString().Split('|');
-            string partno1 = str[0].Trim(); //company id
-            string partname = str[1].Trim(); //name
+
+            string partno1 = str[0].Trim();
+            string partname = str[1].Trim();
+
+            // Calculate BOM Value using Part Master Basic Rate × Usage
+            decimal basicRate;
+            decimal usageValue;
+            decimal calculatedBomValue;
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+
+                string query = @"
+        SELECT TOP 1 TRY_CONVERT(DECIMAL(18,6), BASIC)
+        FROM PART_MASTER
+        WHERE PART_NO = @PartNo";
+
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@PartNo", partno1);
+
+                    object result = cmd.ExecuteScalar();
+
+                    if (result == null || result == DBNull.Value)
+                    {
+                        lbalert.Visible = true;
+                        lbalert.Text = "Basic Rate not found for selected part.";
+                        return;
+                    }
+
+                    basicRate = Convert.ToDecimal(result);
+                }
+            }
+
+            if (!decimal.TryParse(
+                usage,
+                NumberStyles.Any,
+                CultureInfo.InvariantCulture,
+                out usageValue))
+            {
+                lbalert.Visible = true;
+                lbalert.Text = "Please enter valid Usage.";
+                return;
+            }
+
+            calculatedBomValue = basicRate * usageValue;
+
+            string bomval = calculatedBomValue.ToString(
+                CultureInfo.InvariantCulture);
+
+            bomvalue.Text = bomval;
             bool exists = dt1.AsEnumerable().Any(row => row["Input_Part"].ToString() == partno1);
             if (exists)
             {
@@ -424,7 +547,7 @@ namespace IERP
             string inpart = "";
             string inname = "";
             string usage = "";
-            string bomval = ""; // ★ NEW: BOM Value
+            /*string bomval = "";*/ // ★ NEW: BOM Value
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
                 conn.Open();
@@ -455,16 +578,23 @@ namespace IERP
                             inpart = item.InputPart;
                             inname = item.InputName;
                             usage = item.Usage;
-                            bomval = item.BomValue; // ★ NEW: Get BOM Value per item
-                                                    //if (inpart == oppart)
-                                                    //{
-                                                    // lbalert.Visible = true;
-                                                    // lbalert.Text = "Input Part And Output Part Should Not Be Same ";
-                                                    // btn_SaveTransport.Visible = true;
-                                                    // btn_clear.Visible = true;
-                                                    // return;
-                                                    //}
-                                                    //string query1 = "INSERT INTO BOM (BOM_NO,FGINPART_NO,FGINPART_NAME,PROCESS,INPART_NO,INPART_NAME,USAGE,USER_STAMP,TIME_STAMP) VALUES (@BOMNumber, @FGPart, @FGName, @Process, @InpartNo, @InpartName, @Usage, @Userstamp, @Timestamp)";
+                            /*bomval = item.BomValue; */// ★ NEW: Get BOM Value per item
+                                                        //if (inpart == oppart)
+                                                        //{
+                                                        // lbalert.Visible = true;
+                                                        // lbalert.Text = "Input Part And Output Part Should Not Be Same ";
+                                                        // btn_SaveTransport.Visible = true;
+                                                        // btn_clear.Visible = true;
+                                                        // return;
+                                                        //}
+                                                        //string query1 = "INSERT INTO BOM (BOM_NO,FGINPART_NO,FGINPART_NAME,PROCESS,INPART_NO,INPART_NAME,USAGE,USER_STAMP,TIME_STAMP) VALUES (@BOMNumber, @FGPart, @FGName, @Process, @InpartNo, @InpartName, @Usage, @Userstamp, @Timestamp)";
+                            decimal calculatedBomValue = CalculateBOMValue(
+                                conn,
+                                transaction,
+                                item.InputPart,
+                                item.Usage
+                            );
+
                             string query1 = @"INSERT INTO BOM (
  BOM_NO,
  FGINPART_NO,
@@ -505,7 +635,10 @@ VALUES (
                                 cmd1.Parameters.AddWithValue("@Userstamp", lbusername.Text);
                                 cmd1.Parameters.AddWithValue("@Timestamp", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff")); // ★ FIXED: HH for 24-hour format
                                 cmd1.Parameters.AddWithValue("@FGQC", fgqc ? 1 : 0);
-                                cmd1.Parameters.AddWithValue("@BomValue", string.IsNullOrWhiteSpace(item.BomValue) ? (object)DBNull.Value : decimal.Parse(item.BomValue)); // ★ NEW: Add BOM_VALUE parameter
+                                //cmd1.Parameters.AddWithValue("@BomValue", string.IsNullOrWhiteSpace(item.BomValue) ? (object)DBNull.Value : decimal.Parse(item.BomValue)); // ★ NEW: Add BOM_VALUE parameter
+                                cmd1.Parameters.Add("@BomValue", SqlDbType.Decimal).Value = calculatedBomValue;
+                                cmd1.Parameters["@BomValue"].Precision = 18;
+                                cmd1.Parameters["@BomValue"].Scale = 6;
                                 cmd1.ExecuteNonQuery();
                             }
                         }
@@ -728,7 +861,36 @@ VALUES (
         private DataTable GetBomDetails(string fgInPartNo, string bom)
         {
             // Example database query to fetch BOM details
-            string query = "SELECT * FROM BOM WHERE FGINPART_NO = @FgInPartNo and BOM_NO =@bomno ";
+            //string query = "SELECT * FROM BOM WHERE FGINPART_NO = @FgInPartNo and BOM_NO =@bomno ";
+
+            string query = @"
+    SELECT
+        B.ID,
+        B.BOM_NO,
+        B.PROCESS,
+        B.FGINPART_NO,
+        B.FGINPART_NAME,
+        B.INPART_NO,
+        B.INPART_NAME,
+        B.USAGE,
+        B.FGQC,
+
+        CAST(
+            TRY_CONVERT(DECIMAL(18,6), P.BASIC) *
+            TRY_CONVERT(DECIMAL(18,6), B.USAGE)
+            AS DECIMAL(18,6)
+        ) AS BOM_VALUE,
+
+        B.USER_STAMP,
+        B.TIME_STAMP
+
+    FROM BOM B
+
+    LEFT JOIN PART_MASTER P
+        ON P.PART_NO = B.INPART_NO
+
+    WHERE B.FGINPART_NO = @FgInPartNo
+      AND B.BOM_NO = @bomno";
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
                 using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -1239,21 +1401,48 @@ VALUES (
         }
         private DataTable GetAllBomDetails()
         {
+            //    string query = @"
+            //SELECT 
+            //    BOM_NO,
+            //    PROCESS,
+            //    FGINPART_NO,
+            //    FGINPART_NAME,
+            //    INPART_NO,
+            //    INPART_NAME,
+            //    USAGE,
+            //    FGQC,
+            //    BOM_VALUE,
+            //    USER_STAMP,
+            //    TIME_STAMP
+            //FROM BOM
+            //ORDER BY BOM_NO, ID";
+
             string query = @"
-        SELECT 
-            BOM_NO,
-            PROCESS,
-            FGINPART_NO,
-            FGINPART_NAME,
-            INPART_NO,
-            INPART_NAME,
-            USAGE,
-            FGQC,
-            BOM_VALUE,
-            USER_STAMP,
-            TIME_STAMP
-        FROM BOM
-        ORDER BY BOM_NO, ID";
+    SELECT
+        B.BOM_NO,
+        B.PROCESS,
+        B.FGINPART_NO,
+        B.FGINPART_NAME,
+        B.INPART_NO,
+        B.INPART_NAME,
+        B.USAGE,
+        B.FGQC,
+
+        CAST(
+            TRY_CONVERT(DECIMAL(18,6), P.BASIC) *
+            TRY_CONVERT(DECIMAL(18,6), B.USAGE)
+            AS DECIMAL(18,6)
+        ) AS BOM_VALUE,
+
+        B.USER_STAMP,
+        B.TIME_STAMP
+
+    FROM BOM B
+
+    LEFT JOIN PART_MASTER P
+        ON P.PART_NO = B.INPART_NO
+
+    ORDER BY B.BOM_NO, B.ID";
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -1263,6 +1452,137 @@ VALUES (
                 da.Fill(dt);
                 return dt;
             }
+        }
+
+
+        private decimal CalculateBOMValue(
+    SqlConnection conn,
+    SqlTransaction transaction,
+    string partNo,
+    string usage)
+        {
+            if (!decimal.TryParse(
+                usage,
+                NumberStyles.Any,
+                CultureInfo.InvariantCulture,
+                out decimal usageValue))
+            {
+                throw new Exception("Invalid BOM Usage.");
+            }
+
+            string query = @"
+        SELECT TOP 1
+            TRY_CONVERT(DECIMAL(18,6), BASIC)
+        FROM PART_MASTER
+        WHERE PART_NO = @PartNo";
+
+            using (SqlCommand cmd = new SqlCommand(query, conn, transaction))
+            {
+                cmd.Parameters.AddWithValue("@PartNo", partNo);
+
+                object result = cmd.ExecuteScalar();
+
+                if (result == null || result == DBNull.Value)
+                {
+                    throw new Exception(
+                        "Basic Rate not found for Part No: " + partNo);
+                }
+
+                decimal basicRate = Convert.ToDecimal(result);
+
+                return basicRate * usageValue;
+            }
+        }
+
+
+        public static object GetBomView(string fgPartNo, string bomNo)
+        {
+            if (HttpContext.Current.Session == null || HttpContext.Current.Session["id"] == null)
+                return new { success = false, sessionExpired = true, message = "Session expired. Please login again." };
+
+            if (string.IsNullOrWhiteSpace(fgPartNo) || string.IsNullOrWhiteSpace(bomNo))
+                return new { success = false, message = "Invalid BOM details." };
+
+            try
+            {
+                const string sql = @"
+            SELECT B.BOM_NO, B.PROCESS, B.FGINPART_NO, B.FGINPART_NAME,
+                   B.INPART_NO, B.INPART_NAME, B.USAGE, B.FGQC, B.USER_STAMP,
+                   CAST(TRY_CONVERT(DECIMAL(18,6), P.BASIC) *
+                        TRY_CONVERT(DECIMAL(18,6), B.USAGE) AS DECIMAL(18,6)) AS BOM_VALUE
+            FROM BOM B
+            LEFT JOIN PART_MASTER P ON P.PART_NO = B.INPART_NO
+            WHERE B.FGINPART_NO = @Fg AND B.BOM_NO = @Bom
+            ORDER BY B.ID";
+
+                string connStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
+                var items = new List<object>();
+                string pBom = "", pFgNo = "", pFgName = "", pProcess = "", pUser = "", pFgqc = "Inactive";
+                bool first = true;
+
+                using (var conn = new SqlConnection(connStr))
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Fg", fgPartNo);
+                    cmd.Parameters.AddWithValue("@Bom", bomNo);
+                    conn.Open();
+
+                    using (SqlDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            if (first)
+                            {
+                                pBom = Convert.ToString(r["BOM_NO"]);
+                                pFgNo = Convert.ToString(r["FGINPART_NO"]);
+                                pFgName = Convert.ToString(r["FGINPART_NAME"]);
+                                pProcess = Convert.ToString(r["PROCESS"]);
+                                pUser = Convert.ToString(r["USER_STAMP"]);
+                                pFgqc = (r["FGQC"] != DBNull.Value && Convert.ToInt32(r["FGQC"]) == 1)
+                                            ? "Active" : "Inactive";
+                                first = false;
+                            }
+
+                            items.Add(new
+                            {
+                                partNo = Convert.ToString(r["INPART_NO"]),
+                                partName = Convert.ToString(r["INPART_NAME"]),
+                                usage = Convert.ToString(r["USAGE"]),
+                                bomValue = r["BOM_VALUE"] == DBNull.Value ? "" : Convert.ToString(r["BOM_VALUE"])
+                            });
+                        }
+                    }
+                }
+
+                if (items.Count == 0)
+                    return new { success = false, message = "No BOM records found." };
+
+                return new
+                {
+                    success = true,
+                    bomNo = pBom,
+                    fgPartNo = pFgNo,
+                    fgPartName = pFgName,
+                    process = pProcess,
+                    fgqc = pFgqc,
+                    createdBy = pUser,
+                    items = items
+                };
+            }
+            catch (Exception ex)
+            {
+                Utilities.LogErrors(ex);
+                return new { success = false, message = "Unable to load BOM details. Please try again." };
+            }
+        }
+
+        private void WriteJson(object obj)
+        {
+            Response.Clear();
+            Response.ContentType = "application/json";
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.Write(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(obj));
+            Response.End();
         }
 
     }

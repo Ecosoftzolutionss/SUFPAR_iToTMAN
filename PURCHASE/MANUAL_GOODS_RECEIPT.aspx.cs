@@ -2499,50 +2499,75 @@ ORDER BY gr.ID DESC;
                     cmd.Parameters.AddWithValue("@grno", grno);
                     cmd.Parameters.AddWithValue("@partno", part_no);
                     con.Open();
-                    SqlDataReader rdr1 = cmd.ExecuteReader();
-
-                    while (rdr1.Read())
+                    using (SqlDataReader rdr1 = cmd.ExecuteReader())
                     {
-                        AddLabelRow(InvoiceTable, rdr1);
+                        while (rdr1.Read())
+                        {
+                            AddLabelRow(InvoiceTable, rdr1);
+                        }
                     }
-
-                    rdr1.Close();
                 }
 
-                // Prepare PDFs as before...
                 List<byte[]> pdfList = new List<byte[]>();
                 string rdlcPath = Server.MapPath("~/Account/GRLabel.rdlc");
 
                 foreach (DataRow row in InvoiceTable.Rows)
                 {
-                    LocalReport rpt = new LocalReport();
-                    rpt.ReportPath = rdlcPath;
-                    rpt.DataSources.Clear();
+                    using (LocalReport rpt = new LocalReport())
+                    {
+                        rpt.ReportPath = rdlcPath;
+                        rpt.DataSources.Clear();
 
-                    DataTable tempTable = InvoiceTable.Clone();
-                    tempTable.ImportRow(row);
-                    rpt.DataSources.Add(new ReportDataSource("MUL_INV_HMI", tempTable));
-                    pdfList.Add(rpt.Render("PDF"));
+                        DataTable tempTable = InvoiceTable.Clone();
+                        tempTable.ImportRow(row);
+                        rpt.DataSources.Add(new ReportDataSource("MUL_INV_HMI", tempTable));
+                        pdfList.Add(rpt.Render("PDF"));
+                    }
                 }
 
+                // Memory lo merge (file ledu)
+                byte[] mergedPdf = MergePDFsToBytes(pdfList);
+
                 string fileName = $"GRLabel_{grno}_{DateTime.Now:yyyyMMddHHmmssfff}.pdf";
-                string tempFolder = Server.MapPath("~/TempDownloads");
-                if (!Directory.Exists(tempFolder)) Directory.CreateDirectory(tempFolder);
-                string filePath = Path.Combine(tempFolder, fileName);
 
-                MergePDFs(pdfList, filePath);
-
-                string fileUrl = ResolveUrl("~/TempDownloads/" + fileName);
-                string script = $"var fileUrls = ['{fileUrl}']; previewFile();";
-                ScriptManager.RegisterStartupScript(this, GetType(), "previewFile", script, true);
+                Response.Clear();
+                Response.ContentType = "application/pdf";
+                Response.AddHeader("Content-Disposition", "inline; filename=" + fileName);
+                Response.AddHeader("Content-Length", mergedPdf.Length.ToString());
+                Response.BinaryWrite(mergedPdf);
+                Response.Flush();
+                Response.SuppressContent = true;
+                HttpContext.Current.ApplicationInstance.CompleteRequest();
             }
             catch (Exception ex)
             {
                 LogErrors(ex);
-                ScriptManager.RegisterStartupScript(this, GetType(), "alert", $"alert('❌ Error: {ex.Message}');", true);
+                ScriptManager.RegisterStartupScript(this, GetType(), "alert",
+                    $"alert('❌ Error: {HttpUtility.JavaScriptStringEncode(ex.Message)}');", true);
             }
         }
+        private byte[] MergePDFsToBytes(List<byte[]> pdfList)
+        {
+            using (MemoryStream ms = new MemoryStream())
+            {
+                Document doc = new Document();
+                PdfCopy copy = new PdfCopy(doc, ms);
+                doc.Open();
 
+                foreach (byte[] pdf in pdfList)
+                {
+                    PdfReader reader = new PdfReader(pdf);
+                    for (int i = 1; i <= reader.NumberOfPages; i++)
+                    {
+                        copy.AddPage(copy.GetImportedPage(reader, i));
+                    }
+                    reader.Close();
+                }
+
+                doc.Close();
+                return ms.ToArray();
+            }
+        }
         private void AddLabelRow(DataTable table, SqlDataReader rdr)
         {
             DataRow dr = table.NewRow();
@@ -2765,10 +2790,56 @@ ORDER BY gr.ID DESC;
                 }
             }
         }
-       
 
-        
-        
-        
+
+        protected void Add_Confirm_Click(object sender, EventArgs e)
+        {
+            DataTable beforeDt = ViewState["GridData"] as DataTable;
+            int rowsBefore = beforeDt != null ? beforeDt.Rows.Count : 0;
+
+            Add_Click(sender, e);   // existing logic, unchanged
+
+            DataTable afterDt = ViewState["GridData"] as DataTable;
+            int rowsAfter = afterDt != null ? afterDt.Rows.Count : 0;
+
+            // Success = no alert raised by Add_Click and at least one new row added
+            if (!lbalert.Visible && rowsAfter > rowsBefore)
+            {
+                ViewState["LastAddCount"] = rowsAfter - rowsBefore;
+                ScriptManager.RegisterStartupScript(this, GetType(), "confirmGR",
+                    "window.addEventListener('load', function () { showConfirmGR(); });", true);
+            }
+        }
+
+        protected void btnEditPopup_Click(object sender, EventArgs e)
+        {
+            DataTable dt = ViewState["GridData"] as DataTable ?? CreateDataTable();
+            DataTable dt1 = ViewState["GridData1"] as DataTable ?? CreateDataTable1();
+            int n = ViewState["LastAddCount"] != null ? (int)ViewState["LastAddCount"] : 0;
+
+            // Undo only the rows added by the last Add click (nothing was saved to DB)
+            for (int i = 0; i < n; i++)
+            {
+                if (dt.Rows.Count > 0) dt.Rows.RemoveAt(dt.Rows.Count - 1);
+                if (dt1.Rows.Count > 0) dt1.Rows.RemoveAt(dt1.Rows.Count - 1);
+            }
+            ViewState["LastAddCount"] = 0;
+            ViewState["GridData"] = dt;
+            ViewState["GridData1"] = dt1;
+            BindGrid(dt);
+            BindGrid1(dt1);
+
+            bool hasRows = dt.Rows.Count > 0;
+            Save.Visible = hasRows;
+            StoreSection.Visible = hasRows;
+            qualitySection.Visible = hasRows;
+            cbqtychk.Visible = hasRows;
+            ddlStore.Visible = hasRows;
+            ddlcomidname.Enabled = !hasRows;   // supplier unlocks only if nothing is added
+            Add.Visible = true;
+            clear.Visible = true;
+        }
+
+
     }
 }

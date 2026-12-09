@@ -1,0 +1,1 @@
+﻿<%@ WebHandler Language="C#" CodeBehind="WorkOrderCancelHandler.ashx.cs" Class="IERP.WorkOrderCancelHandler" %>

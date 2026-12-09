@@ -22,9 +22,6 @@
             color: white;
             font-weight: 600;
         }
-        .MOT td {
-            padding: 12px;
-        }
         .SaveButton {
             background: #005BAC;
             color: white;
@@ -57,6 +54,15 @@
             font-weight: 600;
             color: #333;
             margin-bottom: 15px;
+        }
+
+        /* Saved packing grid: fixed header, scrolling body that fills the screen */
+        #packingPanel .dataTables_wrapper .dataTables_scrollBody {
+            border-bottom: 1px solid #111;
+        }
+        #packingPanel .dataTables_wrapper .dataTables_scrollHead th {
+            background: #005BAC;
+            color: white;
         }
     </style>
 
@@ -100,7 +106,7 @@
    
                 <div class="x_panel">
                     <asp:GridView ID="GridDetail" runat="server" AutoGenerateColumns="false"
-                        DataKeyNames="ID" CssClass="table table-striped MOT" Style="width: 100%;">
+                        DataKeyNames="ID" CssClass="mydatagrid MOT" Style="width: 100%;">
                         <Columns>
                             <asp:TemplateField HeaderText="S.No" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                 <ItemTemplate>
@@ -109,8 +115,8 @@
                             </asp:TemplateField>
                             <asp:BoundField DataField="PART_NO" HeaderText="PART NO" />
                             <asp:BoundField DataField="PART_NAME" HeaderText="PART NAME" />
-                            <asp:BoundField DataField="STUFFING_QTY" HeaderText="STUFFING QTY" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="SCANNED_QTY" HeaderText="SCANNED QTY" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="STUFFING_QTY" HeaderText="STUFFING QTY" />
+                            <asp:BoundField DataField="SCANNED_QTY" HeaderText="SCANNED QTY" />
                         </Columns>
                     </asp:GridView>
                 </div>
@@ -122,36 +128,31 @@
                 <asp:Button ID="btnClear" runat="server" Text="Clear" CssClass="btn ClearButton" OnClick="btnClear_Click" />
             </div>
 
-            <!-- Saved/Packed Items Grid -->
+            <!-- Saved/Packed Items: loaded page-by-page from PackingGridHandler.ashx (server-side paging) -->
             <div class="col-lg-12">
 
-                <div class="x_panel">
-                    <asp:GridView ID="GridMain" runat="server" AutoGenerateColumns="false" DataKeyNames="ID" 
-                        CssClass="table table-striped MOT" OnRowDataBound="GridDetail_RowDataBound" 
-                        Style="width: 100%;">
-                        <Columns>
-                            <asp:TemplateField HeaderText="S.No" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                                <ItemTemplate>
-                                    <asp:Label runat="server" Text="<%#Container.DataItemIndex+1 %>" CssClass="form-label"></asp:Label>
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                            <asp:BoundField DataField="PACKING_NO" HeaderText="PACKING NO" />
-                            <asp:BoundField DataField="PART_NO" HeaderText="PART NO" />
-                            <asp:BoundField DataField="PART_NAME" HeaderText="PART NAME" />
-                            <asp:BoundField DataField="STUFF_QTY" HeaderText="STUFFING QTY" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="QTY" HeaderText="PACKED QTY" ItemStyle-HorizontalAlign="Center" />
-                            <asp:TemplateField HeaderText="ACTION" ItemStyle-HorizontalAlign="Center">
-                                <ItemTemplate>
-                                    <asp:LinkButton ID="lnkPrint" runat="server" OnCommand="Print_Command" CommandName="Print" 
-                                        CommandArgument='<%# Eval("ID") %>' ToolTip="Print" Style="padding: 10px; color: #005BAC; font-size: 16px;">
-                                        <i class="fa fa-print"></i>
-                                    </asp:LinkButton>
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                        </Columns>
-                    </asp:GridView>
+                <div class="x_panel" id="packingPanel">
+                    <table id="tblPackingMain" class="mydatagrid MOT display" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>PACKING NO</th>
+                                <th>PART NO</th>
+                                <th>PART NAME</th>
+                                <th>STUFFING QTY</th>
+                                <th>PACKED QTY</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                    </table>
                 </div>
             </div>
+
+            <!-- Hidden helpers: the print icon in the DataTable sets the ID here and triggers this postback.
+                 It reuses the existing Print_Command (PDF streamed to a new tab). -->
+            <asp:HiddenField ID="hfPrintId" runat="server" />
+            <asp:LinkButton ID="btnHiddenPrint" runat="server" OnClick="btnHiddenPrint_Click"
+                CausesValidation="false" Style="display: none;">print</asp:LinkButton>
         </div>
 
         <!-- PDF Modal -->
@@ -177,9 +178,23 @@
     </div>
 
     <script type="text/javascript">
+        // Set from the server: true only if the user has the print privilege
+        var CAN_PRINT = <%= CanPrint ? "true" : "false" %>;
+
+        // ---- Fill-the-screen sizing for the saved packing grid ----
+        // 190 ≈ space used by the search bar + paging bar + footer. Increase it if a page scrollbar
+        // appears, decrease it if blank space remains at the bottom.
+        var GRID_RESERVED_PX = 190;
+        var GRID_ROW_PX = 39;   // approximate height of one row
+
+        function availableGridHeight() {
+            var top = $('#packingPanel').offset().top;
+            return Math.max(250, window.innerHeight - top - GRID_RESERVED_PX);
+        }
+
         $(function () {
-            // Initialize DataTables for grids
-            $("[id*=GridDetail], [id*=GridMain]").each(function () {
+            // Scanned items grid - small, stays client-side
+            $("[id*=GridDetail]").each(function () {
                 if ($(this).is("table")) {
                     try {
                         $(this).DataTable({
@@ -193,6 +208,71 @@
                         // DataTable already initialized
                     }
                 }
+            });
+
+            // Rows that fit in the available height, so the grid fills the screen
+            var fitRows = Math.max(10, Math.floor(availableGridHeight() / GRID_ROW_PX));
+            var lengthOptions = [10, 15, 25, 50, 100];
+            if (lengthOptions.indexOf(fitRows) === -1) lengthOptions.push(fitRows);
+            lengthOptions.sort(function (a, b) { return a - b; });
+
+            // Saved packing list - server-side: only one page of rows is fetched at a time
+            var packingTable = $('#tblPackingMain').DataTable({
+                serverSide: true,
+                processing: true,
+                searchDelay: 400,
+                pageLength: fitRows,
+                lengthMenu: lengthOptions,
+                scrollY: availableGridHeight() + 'px',
+                scrollCollapse: false,
+                order: [],
+                ajax: {
+                    url: '<%= ResolveUrl("~/PackingGridHandler.ashx") %>',
+                    type: 'POST',
+                    data: { all: 1 }   // this page shows full history (no date window)
+                },
+                columns: [
+                    {
+                        data: null, orderable: false, className: 'text-center',
+                        render: function (d, t, r, meta) {
+                            return meta.row + meta.settings._iDisplayStart + 1;
+                        }
+                    },
+                    { data: 1 },
+                    { data: 2 },
+                    { data: 3 },
+                    { data: 4 },
+                    { data: 5 },
+                    {
+                        data: 0, orderable: false, className: 'text-center',
+                        render: function (id) {
+                            if (!CAN_PRINT) return '';
+                            return '<a href="javascript:;" class="btnPrintManual" data-id="' + id + '" title="Print Label" ' +
+                                   'style="padding:6px 14px;color:#28a745;font-size:16px;cursor:pointer;display:inline-block;">' +
+                                   '<i class="fa fa-print" aria-hidden="true"></i></a>';
+                        }
+                    }
+                ]
+            });
+
+            // Keep the grid filling the screen when the window is resized
+            $(window).on('resize', function () {
+                $('#packingPanel .dataTables_scrollBody').css('height', availableGridHeight() + 'px');
+                packingTable.columns.adjust();
+            });
+
+            // Print: put the ID in the hidden field and postback to a new tab (existing Print_Command logic)
+            $(document).on('click', '.btnPrintManual', function (e) {
+                e.preventDefault();
+                if (!CAN_PRINT) {
+                    alert('You do not have permission to print.');
+                    return;
+                }
+                $('#<%= hfPrintId.ClientID %>').val($(this).attr('data-id'));
+                var f = document.forms[0];
+                f.target = '_blank';
+                __doPostBack('<%= btnHiddenPrint.UniqueID %>', '');
+                setTimeout(function () { f.target = ''; }, 1000);
             });
         });
 
@@ -232,4 +312,3 @@
     </script>
 
 </asp:Content>
-

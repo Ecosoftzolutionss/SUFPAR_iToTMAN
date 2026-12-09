@@ -1646,7 +1646,12 @@ namespace IERP
                 InvoiceTable.Columns.Add(new DataColumn("EX2", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX3", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX4", typeof(string)));
-
+                InvoiceTable.Columns.Add(new DataColumn("EX5", typeof(string)));
+                // 👈 FIX: EX6 was typeof(string) — imageBytes (a byte[]) was being added into a
+                // string column in Rows.Add below, so the logo image never rendered correctly
+                // in the Credit/Debit note PDF (PO - Copy.rdlc). Doc1 (PO.rdlc) already has this
+                // as byte[], which is why the image works there. Matching that here fixes it.
+                InvoiceTable.Columns.Add(new DataColumn("EX6", typeof(byte[])));
                 // Variables declaration (same as before)
                 string InvoiceNo = "";
                 string CONTAINER1 = "";
@@ -1704,11 +1709,11 @@ namespace IERP
 
                     // ---- Header from DB_CR_NOTE ----
                     string qry = @"
-                SELECT DB_CR_NO, DB_CR_DATE, DB_CR_PREFIX, COMP_ID, COMP_NAME, INV_DATE,
-                       TOTAL_QTY, TOTAL_PRICE_AMT, TOTAL_ASSESSABLE, SGST_RATE, CGST_RATE, IGST_RATE,
-                       TOTAL_TAX_AMOUNT, TOTAL_NET_AMOUNT, USER_STAMP, TIME_STAMP, NOTE_TYPE, REASON,
-                       FREIGHT_AMOUNT, MANPOWER_AMOUNT
-                FROM DB_CR_NOTE WHERE DB_CR_NO = @pono";
+            SELECT DB_CR_NO, DB_CR_DATE, DB_CR_PREFIX, COMP_ID, COMP_NAME, INV_DATE,
+                   TOTAL_QTY, TOTAL_PRICE_AMT, TOTAL_ASSESSABLE, SGST_RATE, CGST_RATE, IGST_RATE,
+                   TOTAL_TAX_AMOUNT, TOTAL_NET_AMOUNT, USER_STAMP, TIME_STAMP, NOTE_TYPE, REASON,
+                   FREIGHT_AMOUNT, MANPOWER_AMOUNT
+            FROM DB_CR_NOTE WHERE DB_CR_NO = @pono";
 
                     using (SqlCommand cmd = new SqlCommand(qry, conn))
                     {
@@ -1723,7 +1728,7 @@ namespace IERP
                                 // DepartmentName - not directly available, maybe use NOTE_TYPE or leave empty
                                 DepartmentName = ""; // or extract from NOTE_TYPE if needed
                                 noc2 = rdr["REASON"].ToString(); // PO_REMARKS -> REASON
-                                //validityDate = Convert.ToDateTime(rdr["INV_DATE"]).ToString("dd-MM-yyyy"); // using INV_DATE as expiry? adjust if needed
+                                                                 //validityDate = Convert.ToDateTime(rdr["INV_DATE"]).ToString("dd-MM-yyyy"); // using INV_DATE as expiry? adjust if needed
                                 RAW_MET_COST5 = rdr["MANPOWER_AMOUNT"].ToString();
                                 RAW_MET_COST6 = rdr["FREIGHT_AMOUNT"].ToString();
                                 GrandTotal = rdr["TOTAL_NET_AMOUNT"] != DBNull.Value ? Convert.ToDecimal(rdr["TOTAL_NET_AMOUNT"]) : 0;
@@ -1749,51 +1754,23 @@ namespace IERP
                     }
 
                     // ---- Customer details from CUSTOMER_MASTER (same DB) ----
-                    //    string qry1 = @"
-                    //SELECT COMP_NAME, ADDRESS_1, ADDRESS_2, ADDRESS_3, ADDRESS_4,
-                    //       RANGE, DIVISION, COMMISSIONARATE, TNGST_NO, TERMS_CONDITIONS
-                    //FROM CUSTOMER_MASTER WHERE COMP_NAME = @compId";
-
-                    //    using (SqlCommand cmd = new SqlCommand(qry1, conn))
-                    //    {
-                    //        cmd.Parameters.AddWithValue("@compId", CompName);
-                    //        using (SqlDataReader rdr1 = cmd.ExecuteReader())
-                    //        {
-                    //            if (rdr1.Read())
-                    //            {
-                    //                noc1 = rdr1["COMP_NAME"].ToString();
-                    //                Address1 = rdr1["ADDRESS_1"].ToString();
-                    //                Address2 = rdr1["ADDRESS_2"].ToString();
-                    //                Address3 = rdr1["ADDRESS_3"].ToString() + " " + rdr1["ADDRESS_4"].ToString();
-                    //                Range = rdr1["RANGE"] != DBNull.Value ? rdr1["RANGE"].ToString() : "";
-                    //                Division = rdr1["DIVISION"] != DBNull.Value ? rdr1["DIVISION"].ToString() : "";
-                    //                Commissionerate = rdr1["COMMISSIONARATE"] != DBNull.Value ? rdr1["COMMISSIONARATE"].ToString() : "";
-                    //                Gstin = rdr1["TNGST_NO"] != DBNull.Value ? rdr1["TNGST_NO"].ToString() : "";
-                    //                string TermsConditions = rdr1["TERMS_CONDITIONS"] != DBNull.Value ? rdr1["TERMS_CONDITIONS"].ToString() : "";
-                    //                // TermsConditions can be assigned to EX30 or another variable if needed
-                    //            }
-                    //        }
-                    //    }
-
-
-
                     string qry1 = "";
 
                     if (transType == "Purchase")
                     {
                         qry1 = @"
-    SELECT COMP_NAME, ADDRESS_1, ADDRESS_2, ADDRESS_3, ADDRESS_4,
-           RANGE, DIVISION, COMMISSIONARATE, TNGST_NO, TERMS_CONDITIONS
-    FROM CUSTOMER_MASTER 
-    WHERE COMP_NAME = @compId";
+SELECT COMP_NAME, ADDRESS_1, ADDRESS_2, ADDRESS_3, ADDRESS_4,
+       RANGE, DIVISION, COMMISSIONARATE, TNGST_NO, TERMS_CONDITIONS
+FROM CUSTOMER_MASTER 
+WHERE COMP_NAME = @compId";
                     }
                     else
                     {
                         qry1 = @"
-    SELECT CLIENT_NAME AS COMP_NAME, ADDRESS_1, ADDRESS_2, ADDRESS_3, ADDRESS_4,
-           RANGE, DIVISION, COMMISSIONARATE, TNGST_NO, '' AS TERMS_CONDITIONS
-    FROM [CLIENT_MASTER]
-    WHERE CLIENT_NAME = @compId";
+SELECT CLIENT_NAME AS COMP_NAME, ADDRESS_1, ADDRESS_2, ADDRESS_3, ADDRESS_4,
+       RANGE, DIVISION, COMMISSIONARATE, TNGST_NO, '' AS TERMS_CONDITIONS
+FROM [CLIENT_MASTER]
+WHERE CLIENT_NAME = @compId";
                     }
 
                     using (SqlCommand cmd = new SqlCommand(qry1, conn))
@@ -1823,10 +1800,10 @@ namespace IERP
 
                     // ---- Details from DB_CR_NOTE_DETAILS ----
                     string qry2 = @"
-                SELECT PART_NO, PART_NAME, DESCRIPTION, HSN_CODE, UOM, QTY, NEW_RATE,
-                       SGST_PER, CGST_PER, IGST_PER, SGST_RATE, CGST_RATE, IGST_RATE,
-                       TOTAL_PRICE, TOTAL_TAX_AMOUNT, TOTAL_AMOUNT,INV_NO
-                FROM DB_CR_NOTE_DETAILS WHERE DB_CR_NO = @pono";
+            SELECT PART_NO, PART_NAME, DESCRIPTION, HSN_CODE, UOM, QTY, NEW_RATE,
+                   SGST_PER, CGST_PER, IGST_PER, SGST_RATE, CGST_RATE, IGST_RATE,
+                   TOTAL_PRICE, TOTAL_TAX_AMOUNT, TOTAL_AMOUNT,INV_NO
+            FROM DB_CR_NOTE_DETAILS WHERE DB_CR_NO = @pono";
 
                     using (SqlCommand cmd = new SqlCommand(qry2, conn))
                     {
@@ -1855,13 +1832,8 @@ namespace IERP
                                 // InvoiceNo not in details, maybe from header or leave blank
                                 InvoiceNo = rdr2["INV_NO"].ToString();
 
-                                // TaxAmount – already have TOTAL_TAX_AMOUNT
-                                // TaxAmount = rdr2["TOTAL_TAX_AMOUNT"] != DBNull.Value ? Convert.ToDecimal(rdr2["TOTAL_TAX_AMOUNT"]) : 0;
-
                                 // Amount calculations – use TOTAL_PRICE, TOTAL_AMOUNT etc.
                                 amount = rdr2["TOTAL_PRICE"] != DBNull.Value ? Convert.ToDecimal(rdr2["TOTAL_PRICE"]) : 0;
-                            
-                        
 
                                 // Rate formatting based on currency (RAW_MET_COST9)
                                 if (RAW_MET_COST9 == "IND")
@@ -1889,21 +1861,22 @@ namespace IERP
                                 string stAndLm = "";
                                 string vlgAndDist = "";
                                 string gstNo = "";
-
-                                //string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
+                                string plantName = "";
+                                string logo = "";
+                                byte[] imageBytes = null;
                                 string qry3 = $@"SELECT TOP 1 *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS
-                                    FROM PLANT_MASTER
-                                    ORDER BY
-                                        CASE
-                                            WHEN CREATED_ON <= '{cndnCreatedDate}' THEN 0
-                                            ELSE 1
-                                        END,
-                                        CASE
-                                            WHEN CREATED_ON <= '{cndnCreatedDate}' THEN CREATED_ON
-                                        END DESC,
-                                        CASE
-                                            WHEN CREATED_ON > '{cndnCreatedDate}' THEN CREATED_ON
-                                        END ASC;";
+                                FROM PLANT_MASTER
+                                ORDER BY
+                                    CASE
+                                        WHEN CREATED_ON <= '{cndnCreatedDate}' THEN 0
+                                        ELSE 1
+                                    END,
+                                    CASE
+                                        WHEN CREATED_ON <= '{cndnCreatedDate}' THEN CREATED_ON
+                                    END DESC,
+                                    CASE
+                                        WHEN CREATED_ON > '{cndnCreatedDate}' THEN CREATED_ON
+                                    END ASC;";
                                 SqlDataReader rdr3 = Utilities.executeQuery(qry3);
                                 while (rdr3.Read())
                                 {
@@ -1912,6 +1885,9 @@ namespace IERP
                                     stAndLm = $"Street: {rdr3["STREET"].ToString().Trim()}, Landmark: {rdr3["LANDMARK"].ToString().Trim()}";
                                     vlgAndDist = $"Village: {rdr3["VILLAGE"].ToString().Trim()}, District: {rdr3["DISTRICT"].ToString().Trim()}, PIN Code: {rdr3["PIN_CODE"].ToString().Trim()}";
                                     gstNo = $"GST: {rdr3["GST_NO"].ToString().Trim()}";
+                                    plantName = rdr3["PLANT_NAME"].ToString().Trim();
+                                    logo = Server.MapPath(rdr3["ATTR1"].ToString().Trim());
+                                    imageBytes = File.ReadAllBytes(logo);
                                 }
                                 rdr3.Close();
 
@@ -1928,7 +1904,7 @@ namespace IERP
                                     RAW_MET_COST1, RAW_MET_COST2, RAW_MET_COST3, RAW_MET_COST4,
                                     RAW_MET_COST5, RAW_MET_COST6, RAW_MET_COST7, RAW_MET_COST8,
                                     noc3, noc4, noc5, noc6, Gstin, validityDate, InvoiceNo,
-                                    MainHeading, subHeading, subHeadingDate, fullAddress, flatNo, stAndLm, vlgAndDist, gstNo
+                                    MainHeading, subHeading, subHeadingDate, fullAddress, flatNo, stAndLm, vlgAndDist, gstNo, plantName, imageBytes
                                 );
                             }
                         }

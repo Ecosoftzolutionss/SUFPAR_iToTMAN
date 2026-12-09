@@ -34,12 +34,80 @@
     background: #4f52568f;
     color: white;
 }
+
+        .dt-toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+.dt-left { display:flex; align-items:center; gap:15px; }
+.dt-len select { display:inline-block; width:70px; height:30px; margin:0 5px; }
+.dt-search { display:inline-block; width:200px; margin-left:6px; }
+.dt-footer { display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; }
+.dt-pager { text-align:right; }
+.dt-pager a { display:inline-block; padding:6px 12px; margin-left:4px; background:#ddd; color:#333;
+              border-radius:2px; text-decoration:none; cursor:pointer; }
+.dt-pager a:hover { background:#ccc; }
+.dt-pager a.aspNetDisabled { color:#999; cursor:default; background:#e8e8e8; }
+.dt-pager a.active { background:#aaa; color:#000; font-weight:600; }
+/* Fixed-height scroll area (same as Stock Ledger) */
+.grid-wrap {
+    width: 100%;
+    height: 430px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    border: 1px solid #d9d9d9;
+}
+
+/* Make the table fill the full width */
+.grid-wrap .mydatagrid {
+    width: 100% !important;
+    min-width: 100% !important;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* Header */
+.grid-wrap .mydatagrid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #005BAC;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: normal;
+    padding: 8px 4px !important;
+}
+
+/* Cells */
+.grid-wrap .mydatagrid th,
+.grid-wrap .mydatagrid td {
+    box-sizing: border-box;
+    border: 1px solid #000;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    text-align: center;
+    vertical-align: middle;
+    padding: 7px 4px !important;
+    font-size: 13px;
+}
+
+/* Column widths (8 columns = 100%) */
+.grid-wrap .mydatagrid th:nth-child(1), .grid-wrap .mydatagrid td:nth-child(1) { width: 5%; }   /* S.NO */
+.grid-wrap .mydatagrid th:nth-child(2), .grid-wrap .mydatagrid td:nth-child(2) { width: 28%; text-align: left; }  /* Customer */
+.grid-wrap .mydatagrid th:nth-child(3), .grid-wrap .mydatagrid td:nth-child(3) { width: 17%; }  /* Part No */
+.grid-wrap .mydatagrid th:nth-child(4), .grid-wrap .mydatagrid td:nth-child(4) { width: 9%; }   /* Quantity */
+.grid-wrap .mydatagrid th:nth-child(5), .grid-wrap .mydatagrid td:nth-child(5) { width: 9%; }   /* PPC Plan */
+.grid-wrap .mydatagrid th:nth-child(6), .grid-wrap .mydatagrid td:nth-child(6) { width: 10%; }  /* Revision Plan */
+.grid-wrap .mydatagrid th:nth-child(7), .grid-wrap .mydatagrid td:nth-child(7) { width: 13%; }  /* Time Stamp */
+.grid-wrap .mydatagrid th:nth-child(8), .grid-wrap .mydatagrid td:nth-child(8) { width: 9%; }   /* User Name */
+.dt-pager a.ellipsis { background: none; }
     </style>
     <div class="top_nav">
         <div class="nav_menu">
             <div class="nav toggle">
                 <a id="menu_toggle"><i class="fa fa-bars"></i></a>
             </div>
+              <asp:ScriptManager ID="ScriptManager1" runat="server" />
             <nav class="nav navbar-nav">
                 <ul class="navbar-right" style="text-align: center">
                     <span style="font-size: 20px; text-align: center; font-weight: 600;">PLAN UPDATE</span>
@@ -124,7 +192,7 @@
                                 <asp:Label runat="server" ID="lbalert" Style="font-size:20px" CssClass="blinking-text"></asp:Label>
                             </div>
                         </div>
-                        <asp:GridView ID="GridView1" runat="server" CssClass="mydatagrid MOT" AutoGenerateColumns="False">
+                        <%--<asp:GridView ID="GridView1" runat="server" CssClass="mydatagrid MOT" AutoGenerateColumns="False">
                             <Columns>
                                <asp:TemplateField HeaderText="S.NO" SortExpression="" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                         <ItemTemplate>
@@ -146,7 +214,66 @@
 </asp:TemplateField>
                                 <asp:BoundField DataField="USERNAME" HeaderText="User Name" />
                             </Columns>
-                        </asp:GridView>
+                        </asp:GridView>--%>
+                        <asp:UpdatePanel ID="upPlan" runat="server" UpdateMode="Conditional">
+    <ContentTemplate>
+
+        <div class="dt-toolbar">
+            <div class="dt-left">
+                <span class="dt-len">Show
+                    <asp:DropDownList ID="ddlPageSize" runat="server" CssClass="form-control" AutoPostBack="true" autocomplete="off"
+    OnSelectedIndexChanged="ddlPageSize_SelectedIndexChanged">
+                        <asp:ListItem Text="10" Value="10" />
+                        <asp:ListItem Text="All" Value="0" />
+                    </asp:DropDownList> entries
+                </span>
+            </div>
+            <div>Search:
+                <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control dt-search"
+                    AutoPostBack="true" OnTextChanged="txtSearch_TextChanged"></asp:TextBox>
+            </div>
+        </div>
+        <div class="grid-wrap">
+        <asp:GridView ID="GridView1" runat="server" CssClass="mydatagrid MOT" AutoGenerateColumns="False"
+            EmptyDataText="No Records Found" EmptyDataRowStyle-HorizontalAlign="Center">
+            <Columns>
+                <asp:TemplateField HeaderText="S.NO" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                    <ItemTemplate>
+                        <asp:Label runat="server" Text='<%# (CurrentPage * PageSizeRows) + Container.DataItemIndex + 1 %>' CssClass="form-label"></asp:Label>
+                    </ItemTemplate>
+                </asp:TemplateField>
+                <asp:BoundField DataField="CUSTOMER_NAME" HeaderText="Customer Name" />
+                <asp:BoundField DataField="PART_NO" HeaderText="Part No" />
+                <asp:BoundField DataField="QTY" HeaderText="Quantity" />
+                <asp:BoundField DataField="PPC_PLAN" HeaderText="PPC Plan" />
+                <asp:BoundField DataField="REVISION_PLAN" HeaderText="Revision Plan" />
+                <asp:TemplateField HeaderText="Time Stamp">
+                    <ItemTemplate>
+                        <%# Eval("TIMESTAMP") != DBNull.Value
+                            ? Convert.ToDateTime(Eval("TIMESTAMP")).ToString("dd-MMM-yyyy HH:mm:ss")
+                            : "" %>
+                    </ItemTemplate>
+                    <ItemStyle HorizontalAlign="Center" />
+                </asp:TemplateField>
+                <asp:BoundField DataField="USERNAME" HeaderText="User Name" />
+            </Columns>
+        </asp:GridView>
+            </div>
+        <div class="dt-footer">
+            <asp:Label ID="lblInfo" runat="server"></asp:Label>
+            <asp:Repeater ID="rptPager" runat="server" OnItemCommand="rptPager_ItemCommand">
+                <HeaderTemplate><div class="dt-pager"></HeaderTemplate>
+                <ItemTemplate>
+                    <asp:LinkButton runat="server" Text='<%# Eval("Text") %>'
+                        CommandArgument='<%# Eval("Page") %>' Enabled='<%# Eval("Enabled") %>'
+                        CssClass='<%# Eval("Css") %>' CausesValidation="false" />
+                </ItemTemplate>
+                <FooterTemplate></div></FooterTemplate>
+            </asp:Repeater>
+        </div>
+
+    </ContentTemplate>
+</asp:UpdatePanel>
                     </div>
                 </div>
             </div>
@@ -170,7 +297,7 @@
                             /*allowClear: true*/
                         });
                     </script>
-         <script type="text/javascript">
+         <%--<script type="text/javascript">
              $(function () {
                  $("[id*=GridView1]").DataTable(
                      {
@@ -181,5 +308,5 @@
                          bPaginate: true
                      });
              });
-         </script>
+         </script>--%>
 </asp:Content>

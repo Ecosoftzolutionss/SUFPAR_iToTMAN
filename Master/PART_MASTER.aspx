@@ -672,7 +672,7 @@
                              <asp:BoundField DataField="ACTIVATE_STATE" HeaderText="Supplier Id" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="PART_NO" HeaderText="Part No" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="PART_NAME" HeaderText="Part Name" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="DESCRIPTION" HeaderText="Description" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="DESCRIPTION" HeaderText="Description" ItemStyle-HorizontalAlign="Center" Visible="false"/>
                             <asp:BoundField DataField="SPECIFICATION" HeaderText="Specification" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="type" HeaderText="Part Type" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="CHAPTER_HEADING" HeaderText="HSN/SAP Code" ItemStyle-HorizontalAlign="Center" />

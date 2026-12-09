@@ -75,11 +75,13 @@ namespace IERP
                     L.WO_QTY,
                     L.PRODUCED_QTY,
                     L.REJE_QTY,
+  ISNULL(L.OK_QTY, 0) AS OK_QTY,
                     L.LOG_TYPE,
                     L.USERSTAMP,
                     L.[TIMESTAMP] AS Log_DateTime,
                     L.STATUS,
                     D.PROCESS,
+D.MACHINE_NAME,
                     WO.[TimeStamp] AS WO_Date     -- ← This is the Work Order Date you want
                 FROM WORKORDER_PRODUCTION_LOG L
                 INNER JOIN WORKORDER_DETAILS D ON L.WO_NO = D.WO_NO

@@ -1,0 +1,1 @@
+﻿<%@ WebHandler Language="C#" CodeBehind="POCancelHandler.ashx.cs" Class="IERP.CancelPages.POCancelHandler" %>

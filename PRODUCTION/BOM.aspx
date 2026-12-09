@@ -1,7 +1,9 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="BOM.aspx.cs" Inherits="IERP.BOM" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<asp:Panel ID="pnlBOMMaster" runat="server">
+
+   <%-- <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
@@ -16,7 +18,34 @@
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>--%>
+
+    <!-- jQuery - Load only once -->
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+            integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
+            crossorigin="anonymous"></script>
+
+        <!-- Bootstrap - Load only once -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct"
+            crossorigin="anonymous"></script>
+
+        <!-- Select2 - Load only once -->
+        <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
+            rel="stylesheet" />
+
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+        <!-- DataTables - Load only once -->
+        <link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css"
+            rel="stylesheet" />
+
+        <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+
+        <!-- Font Awesome -->
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+            crossorigin="anonymous" />
     <script type="text/javascript">
         $(document).ready(function () {
             setTimeout(function () {
@@ -68,6 +97,42 @@
             background:#000;
     color:white;
 }
+/* Stop the template's JS from forcing a tall min-height on this page */
+.right_col.bom-master {
+    min-height: 0 !important;
+    height: auto !important;
+    padding-bottom: 20px;
+}
+
+/* DataTables wrapper should never add extra height */
+.dataTables_wrapper {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 0;
+}
+
+/* BOM view popup */
+#bomViewModal .bom-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+#bomViewModal .bom-info-item { min-width: 0; overflow-wrap: anywhere; }
+#bomViewModal .bom-info-item label { display: block; margin: 0; font-weight: 600; color: #666; }
+.bom-popup-grid thead th { background: #005BAC; color: #fff; }
+
+@media (max-width: 768px) {
+    #bomViewModal .bom-info { grid-template-columns: 1fr; }
+}
+
+/* Print only the popup */
+@media print {
+    body * { visibility: hidden !important; }
+    #bomViewModal, #bomViewModal * { visibility: visible !important; }
+    #bomViewModal { position: absolute; left: 0; top: 0; width: 100%; overflow: visible; }
+    #bomViewModal .modal-footer, #bomViewModal .close { display: none !important; }
+}
     </style>
     <style>
 .modal-overlay {
@@ -101,8 +166,8 @@
             </nav>
         </div>
     </div>
-    <div class="right_col" role="main">
-        <dv class="row">
+    <div class="right_col bom-master" role="main">
+    <div class="row">
             <div class="col-md-12">
                 <div class="x_panel">
                     <div class="x_content">
@@ -182,8 +247,13 @@
     <div class="col-lg-2 col-md-4 col-sm-6 col-12">
         <div class="form-group">
             <label class="required">BOM Value</label>
-            <asp:TextBox ID="bomvalue" runat="server"
-                CssClass="form-control"></asp:TextBox>
+            <%--<asp:TextBox ID="bomvalue" runat="server"
+                CssClass="form-control"></asp:TextBox>--%>
+            <asp:TextBox ID="bomvalue"
+            runat="server"
+            CssClass="form-control"
+            ReadOnly="true">
+        </asp:TextBox>
         </div>
     </div>
 
@@ -226,9 +296,7 @@
     </div>
 </div>
                             </div>--%>
-                                                <div class="col-md-12" style="display: flex
-;
-    padding-left: 580px;">
+                            <div class="col-md-12" style="display:flex; justify-content:center; gap:10px;">
                             <asp:Button runat="server" Text="Add" ID="Add" class="btn SaveButton btn1" TabIndex="13" OnClick="Add_Click" />
 <%--                            <asp:Button ID="Button1" runat="server" Text="Clear" TabIndex="9" CssClass="btn ClearButton btn1" OnClick="Clear_Normal_Text"/>--%>
                     <asp:Button ID="Button1" runat="server" Text="Clear" TabIndex="9" CssClass="btn ClearButton btn1" OnClick="Clear_Normal_Text" />
@@ -337,12 +405,37 @@
 
 <asp:TemplateField HeaderText="ACTION" ItemStyle-HorizontalAlign="Center">
     <ItemTemplate>
-        <!-- Existing Print Button -->
+     <%--   <!-- Existing Print Button -->
         <asp:LinkButton runat="server" CommandName="Download" OnCommand="Download_Command" 
             CommandArgument='<%# Eval("FGINPART_NO") + "|" + Eval("BOM_NO") %>' 
             ToolTip="Print" Style="padding: 10px; color: green;">
             <i class="fa fa-print" aria-hidden="true"></i>
-        </asp:LinkButton>
+        </asp:LinkButton>--%>
+
+        <!-- View BOM Button -->
+          <%--  <asp:HyperLink
+                ID="btnViewBOM"
+                runat="server"
+                NavigateUrl='<%# ResolveUrl("~/Production/BOM.aspx") +
+                    "?view=1&fgPartNo=" +
+                    Server.UrlEncode(Eval("FGINPART_NO").ToString()) +
+                    "&bomNo=" +
+                    Server.UrlEncode(Eval("BOM_NO").ToString()) %>'
+                Target="_blank"
+                ToolTip="View BOM"
+                Style="padding: 10px; color: #005BAC;">
+
+                <i class="fa fa-eye" aria-hidden="true"></i>
+
+            </asp:HyperLink>--%>
+
+        <!-- View BOM Button (opens popup) -->
+<a href="javascript:;" class="bom-view-btn" title="View BOM"
+   data-fg='<%# Server.HtmlEncode(Convert.ToString(Eval("FGINPART_NO"))) %>'
+   data-bom='<%# Server.HtmlEncode(Convert.ToString(Eval("BOM_NO"))) %>'
+   style="padding: 10px; color: #005BAC;">
+    <i class="fa fa-eye" aria-hidden="true"></i>
+</a>
 
         <!-- New Delete Button -->
         <asp:LinkButton runat="server" CommandName="DeleteBOM" OnClientClick='<%# "return confirmDelete(\"" + Eval("BOM_NO") + "\", \"" + Eval("FGINPART_NO") + "\");" %>' 
@@ -365,8 +458,54 @@
                 </div>
             </div>
     </div>
-    <!-- Modal Popupd -->
+   
+      <!-- BOM VIEW POPUP -->
+    <div class="modal fade" id="bomViewModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header" style="background:#005BAC; color:white;">
+                    <h5 class="modal-title">BOM Details</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:white;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
 
+                <div class="modal-body">
+                    <div id="bomViewError" style="color:red; display:none;"></div>
+                    <div id="bomViewLoading" class="text-center" style="display:none;">Loading...</div>
+
+                    <div id="bomViewBody" style="display:none;">
+                        <div class="bom-info">
+                            <div class="bom-info-item"><label>BOM Number</label><span id="vBomNo"></span></div>
+                            <div class="bom-info-item"><label>FG Part Number</label><span id="vFgNo"></span></div>
+                            <div class="bom-info-item"><label>FG Part Name</label><span id="vFgName"></span></div>
+                            <div class="bom-info-item"><label>Process</label><span id="vProcess"></span></div>
+                            <div class="bom-info-item"><label>FG QC</label><span id="vFgqc"></span></div>
+                            <div class="bom-info-item"><label>Created By</label><span id="vUser"></span></div>
+                        </div>
+
+                        <h6 style="color:#005BAC; font-weight:600;">BOM Component Details</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm text-center bom-popup-grid">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th><th>Input Part No</th><th>Input Part Name</th><th>Usage</th><th>BOM Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vItems"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</asp:Panel>
 
 
 
@@ -464,7 +603,7 @@ function confirmUpload() {
       </script>
 
 
-    <script type="text/javascript">
+  <%--  <script type="text/javascript">
         $(function () {
             $("[id*=GridDetail]").DataTable(
                 {
@@ -475,6 +614,61 @@ function confirmUpload() {
                     bPaginate: true
                 });
         });
+    </script>--%>
+
+ <%--       <script type="text/javascript">
+            $(document).ready(function () {
+
+                // Get only the actual GridDetail table
+                var table = document.getElementById('<%= GridDetail.ClientID %>');
+
+            // Initialize only if the element exists and is a TABLE
+            if (table && table.tagName.toLowerCase() === "table") {
+
+                if ($.fn.DataTable &&
+                    !$.fn.DataTable.isDataTable(table)) {
+
+                    $(table).DataTable({
+                        lengthChange: true,
+                        lengthMenu: [[10, 15, -1], [10, 15, "All"]],
+                        searching: true,
+                        ordering: true,
+                        paging: true
+                    });
+                }
+            }
+
+        });
+    </script>--%>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            var table = document.getElementById('<%= GridDetail.ClientID %>');
+        if (!table) { return; }
+
+        if ($.fn.DataTable.isDataTable(table)) {
+            $(table).DataTable().destroy();
+        }
+
+        var dt = $(table).DataTable({
+            lengthChange: true,
+            lengthMenu: [[10, 15, -1], [10, 15, "All"]],
+            searching: true,
+            ordering: true,
+            paging: true,
+            scrollY: "420px",
+            scrollX: true,
+            scrollCollapse: true,
+            autoWidth: false,
+            responsive: false
+        });
+
+        // Re-align header/body widths once everything has loaded
+        $(window).on('load', function () {
+            dt.columns.adjust();
+        });
+    });
     </script>
 
     <script>
@@ -515,4 +709,58 @@ function confirmUpload() {
             return isValid;  // Only submit if all fields are valid
         }
     </script>
+
+    <script type="text/javascript">
+        function bomEsc(v) {
+            return $('<div/>').text(v == null ? '' : String(v)).html();
+        }
+
+        $(document).on('click', '.bom-view-btn', function () {
+            var fg = $(this).attr('data-fg');
+            var bom = $(this).attr('data-bom');
+
+            $('#bomViewError').hide().text('');
+            $('#bomViewBody').hide();
+            $('#bomViewLoading').show();
+            $('#bomViewModal').modal('show');
+
+            $.ajax({
+                url: window.location.pathname,   // posts to the same page, works with friendly URLs
+                type: 'POST',
+                dataType: 'json',
+                data: { bomAction: 'view', fg: fg, bom: bom }
+            }).done(function (r) {
+                $('#bomViewLoading').hide();
+
+                if (r && r.sessionExpired) {
+                    window.location.href = '<%= ResolveUrl("~/Login.aspx") %>';
+                return;
+            }
+            if (!r || !r.success) {
+                $('#bomViewError').text((r && r.message) || 'Unable to load BOM details.').show();
+                return;
+            }
+
+            $('#vBomNo').text(r.bomNo);
+            $('#vFgNo').text(r.fgPartNo);
+            $('#vFgName').text(r.fgPartName);
+            $('#vProcess').text(r.process);
+            $('#vFgqc').text(r.fgqc);
+            $('#vUser').text(r.createdBy);
+
+            var html = '';
+            $.each(r.items, function (i, x) {
+                html += '<tr><td>' + (i + 1) + '</td><td>' + bomEsc(x.partNo) + '</td><td>' +
+                    bomEsc(x.partName) + '</td><td>' + bomEsc(x.usage) + '</td><td>' +
+                    bomEsc(x.bomValue) + '</td></tr>';
+            });
+            $('#vItems').html(html);
+            $('#bomViewBody').show();
+        }).fail(function () {
+            $('#bomViewLoading').hide();
+            $('#bomViewError').text('Could not reach the server. Please try again.').show();
+        });
+    });
+    </script>
+
 </asp:Content>

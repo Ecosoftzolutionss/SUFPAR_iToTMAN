@@ -2,6 +2,7 @@
 using OfficeOpenXml;
 using OfficeOpenXml;
 using OfficeOpenXml.Drawing;
+using OfficeOpenXml.Style;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ using System.Web;
 using System.Web.Services;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using System.Drawing;
 
 namespace IERP
 {
@@ -2110,26 +2112,47 @@ namespace IERP
 
         protected void btnDownloadTemplate_Click(object sender, EventArgs e)
         {
-            Response.Clear();
-            Response.Buffer = true;
-            Response.AddHeader("Content-Disposition", "attachment;filename=Part_Master_Template.csv");
-            Response.ContentType = "text/csv";
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 
-            StringBuilder sb = new StringBuilder();
+            using (ExcelPackage package = new ExcelPackage())
+            {
+                var ws = package.Workbook.Worksheets.Add("Part Master Template");
 
-            // HEADER (SINGLE LINE – PERFECT)
-            sb.AppendLine(
-                "Supplier ID,Part Number,Part Name,Description,Specification,Part Type,HSN Code," +
-                "Thickness,Width,Length,RM Weight (Kg),Scrap Weight (Kg),Stuff Quantity,Yield Quantity," +
-                "Basic Rate,UOM,Model,Vendor Code,Plant,Plant 1,Gate No,Gate No 1,Shop,Shop 1," +
-                "Shop Code,Shop Code 1,Gravity,GEN"
-            );
+                string[] headers = new string[]
+                {
+            "Supplier ID","Part Number","Part Name","Description","Specification","Part Type","HSN Code",
+            "Thickness","Width","Length","RM Weight (Kg)","Scrap Weight (Kg)","Stuff Quantity","Yield Quantity",
+            "Basic Rate","UOM","Model","Vendor Code","Plant","Plant 1","Gate No","Gate No 1","Shop","Shop 1",
+            "Shop Code","Shop Code 1","Gravity","GEN"
+                };
 
-            // EMPTY ROW
-            sb.AppendLine(new string(',', 27));
+                for (int i = 0; i < headers.Length; i++)
+                {
+                    ws.Cells[1, i + 1].Value = headers[i];
+                }
 
-            Response.Write(sb.ToString());
-            Response.End();
+                using (var range = ws.Cells[1, 1, 1, headers.Length])
+                {
+                    range.Style.Font.Bold = true;
+                    range.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    range.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+                    range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                }
+
+                // Empty data row so users see where to start typing
+                ws.Cells[2, 1, 2, headers.Length].Value = "";
+
+                ws.Cells[ws.Dimension.Address].AutoFitColumns();
+
+                string fileName = "Part_Master_Template.xlsx";
+                var excelData = package.GetAsByteArray();
+
+                Response.Clear();
+                Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                Response.AddHeader("content-disposition", $"attachment; filename={fileName}");
+                Response.BinaryWrite(excelData);
+                Response.End();
+            }
         }
 
 
@@ -2162,7 +2185,6 @@ namespace IERP
                     return;
                 }
 
-                // Store temporarily & validate + save
                 Session["UploadedPartData"] = dt;
                 ValidateAndSaveBulk(dt);
             }
@@ -2177,30 +2199,50 @@ namespace IERP
         {
             DataTable dt = new DataTable();
 
-            using (var workbook = new XLWorkbook(stream))
-            {
-                var ws = workbook.Worksheet(1);
-                var headerRow = ws.Row(1);
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 
-                // Read headers
-                foreach (var cell in headerRow.CellsUsed())
+            using (ExcelPackage package = new ExcelPackage(stream))
+            {
+                ExcelWorksheet ws = package.Workbook.Worksheets[0];
+
+                int colCount = ws.Dimension?.Columns ?? 0;
+                int rowCount = ws.Dimension?.Rows ?? 0;
+
+                if (colCount == 0 || rowCount == 0)
+                    return dt;
+
+                // Read headers from row 1
+                for (int col = 1; col <= colCount; col++)
                 {
-                    string header = cell.GetString().Trim();
+                    string header = ws.Cells[1, col].Value?.ToString().Trim();
                     if (!string.IsNullOrEmpty(header))
                         dt.Columns.Add(header);
                 }
 
-                // Read data rows
-                foreach (var row in ws.RowsUsed().Skip(1))
+                // Read data rows starting at row 2
+                for (int row = 2; row <= rowCount; row++)
                 {
-                    DataRow dr = dt.NewRow();
-                    for (int i = 0; i < dt.Columns.Count; i++)
+                    // Skip fully blank rows
+                    bool isBlank = true;
+                    for (int col = 1; col <= dt.Columns.Count; col++)
                     {
-                        dr[i] = row.Cell(i + 1).GetString();
+                        if (!string.IsNullOrWhiteSpace(ws.Cells[row, col].Value?.ToString()))
+                        {
+                            isBlank = false;
+                            break;
+                        }
+                    }
+                    if (isBlank) continue;
+
+                    DataRow dr = dt.NewRow();
+                    for (int col = 1; col <= dt.Columns.Count; col++)
+                    {
+                        dr[col - 1] = ws.Cells[row, col].Value?.ToString() ?? "";
                     }
                     dt.Rows.Add(dr);
                 }
             }
+
             return dt;
         }
 

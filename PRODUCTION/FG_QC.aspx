@@ -47,6 +47,10 @@
         .MOT td, .MOT th {
             position: relative !important;
         }
+        .remaining-badge {
+            font-weight: 700;
+            color: #005BAC;
+        }
     </style>
 
     <!-- TOP HEADER -->
@@ -116,22 +120,41 @@
                             <asp:BoundField DataField="PRODUCED_QTY" HeaderText="PRODUCED QTY"
                                 ItemStyle-Font-Bold="true" ItemStyle-ForeColor="Blue" />
 
-                            <%-- Rejected Qty + Hidden Fields (hfID & hfLogID) --%>
+                            <%-- REMAINING QTY (cumulative: PRODUCED - (REJE_QTY so far + OK_QTY so far)) --%>
+                            <asp:TemplateField HeaderText="REMAINING QTY">
+                                <ItemTemplate>
+                                    <asp:Label ID="lblRemaining" runat="server" CssClass="remaining-badge"
+                                        Text='<%# Eval("REMAINING_QTY") %>'></asp:Label>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <%-- Rejected Qty (this session) + Hidden Fields (hfID & hfLogID) --%>
                             <asp:TemplateField HeaderText="Rejected Qty">
                                 <ItemTemplate>
                                     <asp:TextBox ID="txtRejectedQty" runat="server"
                                         CssClass="form-control text-center"
-                                        Width="120px" placeholder="0"
-                                        data-max='<%# Eval("PRODUCED_QTY") %>'
+                                        Width="110px" placeholder="0"
+                                        data-remaining='<%# Eval("REMAINING_QTY") %>'
                                         onkeypress="return isNumberKey(event)"
-                                        oninput="validateRejectedQty(this)"
-                                        Text='<%# Eval("REJECT_QTY") %>' />
+                                        oninput="validateQty(this)" />
 
                                     <%-- Hidden: Work Order ID --%>
                                     <asp:HiddenField ID="hfID" runat="server" Value='<%# Eval("ID") %>' />
 
-                                    <%-- Hidden: LOG_ID (invisible, used for REJE_QTY update) --%>
+                                    <%-- Hidden: LOG_ID (used for cumulative REJE_QTY / OK_QTY update) --%>
                                     <asp:HiddenField ID="hfLogID" runat="server" Value='<%# Eval("LOG_ID") %>' />
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <%-- OK Qty (this session, accepted qty entered by QC user) --%>
+                            <asp:TemplateField HeaderText="OK Qty">
+                                <ItemTemplate>
+                                    <asp:TextBox ID="txtOkQty" runat="server"
+                                        CssClass="form-control text-center"
+                                        Width="110px" placeholder="0"
+                                        data-remaining='<%# Eval("REMAINING_QTY") %>'
+                                        onkeypress="return isNumberKey(event)"
+                                        oninput="validateQty(this)" />
                                 </ItemTemplate>
                             </asp:TemplateField>
 
@@ -215,7 +238,9 @@
                 null, // FG PART NAME
                 null, // WO QTY
                 null, // PRODUCED QTY
+                null, // REMAINING QTY
                 null, // Rejected Qty
+                null, // OK Qty
                 null, // QC Remarks
                 null  // Image Upload
             ],
@@ -239,14 +264,23 @@
             return true;
         }
 
-        function validateRejectedQty(input) {
+        // Combined check: Rejected Qty + OK Qty entered in this session cannot exceed Remaining Qty
+        function validateQty(input) {
             var $input = $(input);
-            var max = parseFloat($input.data('max')) || 0;
-            var val = parseFloat($input.val()) || 0;
-            $input.removeClass("error-highlight");
-            if (val > max && val > 0) {
+            var $row = $input.closest('tr');
+            var $reject = $row.find("input[id*='txtRejectedQty']");
+            var $ok = $row.find("input[id*='txtOkQty']");
+            var remaining = parseFloat($input.data('remaining')) || 0;
+            var rejectVal = parseFloat($reject.val()) || 0;
+            var okVal = parseFloat($ok.val()) || 0;
+            var total = rejectVal + okVal;
+
+            $reject.removeClass("error-highlight");
+            $ok.removeClass("error-highlight");
+
+            if (total > remaining) {
                 $("#<%= lbalert.ClientID %>")
-                    .html("Rejected Qty cannot exceed <strong>Produced Qty (" + max + ")</strong>")
+                    .html("Rejected + OK Qty cannot exceed <strong>Remaining Qty (" + remaining + ")</strong>")
                     .addClass("blinking-text")
                     .css("color", "red")
                     .stop().fadeIn();

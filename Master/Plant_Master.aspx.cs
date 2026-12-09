@@ -1,10 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Web;
+using System.IO;
+using System.Text.RegularExpressions;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -12,35 +11,38 @@ namespace IERP.Master
 {
     public partial class Plant_Master : System.Web.UI.Page
     {
-        SqlConnection connStr = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString);
-        string conStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
-        string connectionString = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
+        private const int MaxImageBytes = 5 * 1024 * 1024; // 5 MB
+
+        private readonly string conStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
 
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["id"] == null)
             {
                 Response.Redirect("~/Login.aspx");
+                return;
             }
-            lbusername.Text = Session["username"].ToString();
+
+            lbusername.Text = Convert.ToString(Session["username"]);
+
+            // File upload does not work in an async (UpdatePanel) postback,
+            // so force a full postback for the Save button.
+            ScriptManager sm = ScriptManager.GetCurrent(this);
+            if (sm != null)
+            {
+                sm.RegisterPostBackControl(Save);
+            }
 
             BindGrid();
-
-            //bool doesExist = DoesRecordExist();
-            //if (doesExist == true)
-            //{
-            //    inputfields.Visible = false;
-            //}
-            //else
-            //{
-            //    inputfields.Visible = true;
-            //}
         }
 
+        // ---------------------------------------------------------------
+        // SAVE / UPDATE
+        // ---------------------------------------------------------------
         protected void Save_Click(object sender, EventArgs e)
         {
-            if (
-                string.IsNullOrWhiteSpace(txtPlantName.Text) ||
+            // 1. Mandatory fields
+            if (string.IsNullOrWhiteSpace(txtPlantName.Text) ||
                 string.IsNullOrWhiteSpace(txtFlatNo.Text) ||
                 string.IsNullOrWhiteSpace(txtStreet.Text) ||
                 string.IsNullOrWhiteSpace(txtLandmark.Text) ||
@@ -50,163 +52,62 @@ namespace IERP.Master
                 string.IsNullOrWhiteSpace(txtPinCode.Text) ||
                 string.IsNullOrWhiteSpace(txtGstNo.Text) ||
                 string.IsNullOrWhiteSpace(txtPanNo.Text) ||
-                string.IsNullOrWhiteSpace(txtCinNo.Text) ||
                 string.IsNullOrWhiteSpace(txtRange.Text) ||
                 string.IsNullOrWhiteSpace(txtDivision.Text) ||
-                string.IsNullOrWhiteSpace(txtCommissionerate.Text)
-               )
+                string.IsNullOrWhiteSpace(txtCommissionerate.Text))
             {
-                lbalert.Text = "All fields are mandatory!";
-                lbalert.ForeColor = System.Drawing.Color.Red;
-                lbalert.Visible = true;
-
-                // Call JS to clear after 30 sec
-                ScriptManager.RegisterStartupScript(this, GetType(), "clearMsg", "clearMessage();", true);
-
-                inputfields.Visible = true;
-
+                ShowError("All fields are mandatory!");
                 return;
             }
 
-            lbalert.Text = "";
-
-            if (Save.Text == "Save")
+            // 2. GST format
+            string gstinPattern = @"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$";
+            if (!Regex.IsMatch(txtGstNo.Text.Trim().ToUpper(), gstinPattern))
             {
-                //string query = $@"
-                //INSERT INTO PLANT_MASTER
-                //(PLANT_NAME, FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE, PIN_CODE,
-                // GST_NO, PAN_NO, CIN_NO, [RANGE], DIVISION, COMMISSIONERATE,
-                // CREATED_ON, CREATED_BY, ATTR1, ATTR2, ATTR3)
-                //VALUES
-                //(
-                //    '{txtPlantName.Text}',
-                //    '{txtFlatNo.Text}',
-                //    '{txtStreet.Text}',
-                //    '{txtLandmark.Text}',
-                //    '{txtVillage.Text}',
-                //    '{txtDistrict.Text}',
-                //    '{txtState.Text}',
-                //    '{txtPinCode.Text}',
-                //    '{txtGstNo.Text}',
-                //    '{txtPanNo.Text}',
-                //    '{txtCinNo.Text}',
-                //    '{txtRange.Text}',
-                //    '{txtDivision.Text}',
-                //    '{txtCommissionerate.Text}',
-                //    GETDATE(),
-                //    '{Session["UserName"]}',
-                //    '',
-                //    '',
-                //    ''
-                //)";
-
-                //using (SqlConnection con = new SqlConnection(conStr))
-                //{
-                //    using (SqlCommand cmd = new SqlCommand(query, con))
-                //    {
-                //        try
-                //        {
-                //            con.Open();
-                //            int rows = cmd.ExecuteNonQuery(); // Executes INSERT
-
-                //            if (rows > 0)
-                //            {
-                //                lbalert.Text = "Saved successfully!";
-                //                lbalert.ForeColor = System.Drawing.Color.Green;
-                //                ClearFields();
-                //            }
-                //            else
-                //            {
-                //                lbalert.Text = "Insert failed!";
-                //                lbalert.ForeColor = System.Drawing.Color.Red;
-                //                ClearFields();
-                //            }
-                //        }
-                //        catch (Exception ex)
-                //        {
-                //            lbalert.Text = ex.Message;
-                //            lbalert.ForeColor = System.Drawing.Color.Red;
-                //        }
-                //    }
-                //}
-
-                //bool doesExist = DoesRecordExist();
-                //if (doesExist == true)
-                //{
-                //    inputfields.Visible = false;
-                //}
-                //else
-                //{
-                //    inputfields.Visible = true;
-                //}
-
-                InsertData();
+                ShowError("GST Number is not in correct format");
+                txtGstNo.Focus();
+                return;
             }
-            else if (Save.Text == "Update")
+
+            // 3. PAN format
+            string panNoPattern = @"^[A-Z]{5}[0-9]{4}[A-Z]{1}$";
+            if (!Regex.IsMatch(txtPanNo.Text.Trim().ToUpper(), panNoPattern))
             {
-                //string query = $@"
-                //    UPDATE PLANT_MASTER
-                //    SET
-                //        PLANT_NAME = '{txtPlantName.Text}',
-                //        FLAT_NO = '{txtFlatNo.Text}',
-                //        STREET = '{txtStreet.Text}',
-                //        LANDMARK = '{txtLandmark.Text}',
-                //        VILLAGE = '{txtVillage.Text}',
-                //        DISTRICT = '{txtDistrict.Text}',
-                //        STATE = '{txtState.Text}',
-                //        PIN_CODE = '{txtPinCode.Text}',
-                //        GST_NO = '{txtGstNo.Text}',
-                //        PAN_NO = '{txtPanNo.Text}',
-                //        CIN_NO = '{txtCinNo.Text}',
-                //        [RANGE] = '{txtRange.Text}',
-                //        DIVISION = '{txtDivision.Text}',
-                //        COMMISSIONERATE = '{txtCommissionerate.Text}',
-                //        UPDATED_ON = GETDATE(),
-                //        UPDATED_BY = '{Session["UserName"]}',
-                //        ATTR1 = '',
-                //        ATTR2 = '',
-                //        ATTR3 = ''
-                //    WHERE ID = '{hfRecordID.Value}'
-                //    ";
+                ShowError("PAN Number is not in correct format");
+                txtPanNo.Focus();
+                return;
+            }
 
-                //using (SqlConnection con = new SqlConnection(conStr))
-                //{
-                //    using (SqlCommand cmd = new SqlCommand(query, con))
-                //    {
-                //        try
-                //        {
-                //            con.Open();
-                //            int rows = cmd.ExecuteNonQuery(); // Executes INSERT
+            // 4. Image
+            bool isInsert = (Save.Text == "Save");
+            string imageDataUri = null;
 
-                //            if (rows > 0)
-                //            {
-                //                lbalert.Text = "Updated successfully!";
-                //                lbalert.ForeColor = System.Drawing.Color.Green;
-                //                lbalert.Visible = true;
-                //                ClearFields();
-                //            }
-                //            else
-                //            {
-                //                lbalert.Text = "Update failed!";
-                //                lbalert.ForeColor = System.Drawing.Color.Red;
-                //                lbalert.Visible = true;
-                //                ClearFields();
-                //            }
-                //        }
-                //        catch (Exception ex)
-                //        {
-                //            lbalert.Text = ex.Message;
-                //            lbalert.ForeColor = System.Drawing.Color.Red;
-                //            lbalert.Visible = true;
-                //        }
-                //    }
-                //}
+            if (fuImage.HasFile)
+            {
+                string imgError;
+                if (!TryGetImageData(out imageDataUri, out imgError))
+                {
+                    ShowError(imgError);
+                    fuImage.Focus();
+                    return;
+                }
+            }
+            else if (isInsert)
+            {
+                // Image is compulsory for a new record; optional while updating
+                ShowError("Please select an image (PNG/JPG, max 5 MB)");
+                fuImage.Focus();
+                return;
+            }
 
-                InsertData();
-
-                Save.Text = "Save";
-
-                //inputfields.Visible = false;
+            // 5. Save
+            if (isInsert)
+            {
+                InsertData(imageDataUri);
+            }
+            else
+            {
+                UpdateData(imageDataUri);
             }
 
             BindGrid();
@@ -217,67 +118,195 @@ namespace IERP.Master
             ClearFields();
         }
 
-        public void InsertData()
+        // ---------------------------------------------------------------
+        // IMAGE HELPERS
+        // ---------------------------------------------------------------
+        // Validates size / type / real file signature and converts to Base64 data URI
+        private bool TryGetImageData(out string dataUri, out string error)
         {
-            string query = $@"
+            dataUri = null;
+            error = null;
+
+            int length = fuImage.PostedFile.ContentLength;
+
+            if (length <= 0)
+            {
+                error = "Selected image is empty.";
+                return false;
+            }
+
+            if (length > MaxImageBytes)
+            {
+                double mb = length / (1024.0 * 1024.0);
+                error = "Image size is " + mb.ToString("0.00") + " MB. Maximum allowed size is 5 MB.";
+                return false;
+            }
+
+            string ext = Path.GetExtension(fuImage.FileName).ToLowerInvariant();
+            byte[] bytes = fuImage.FileBytes;
+
+            bool isPng = bytes.Length >= 8 &&
+                         bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47;
+            bool isJpg = bytes.Length >= 3 &&
+                         bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
+
+            bool valid = (ext == ".png" && isPng) ||
+                         ((ext == ".jpg" || ext == ".jpeg") && isJpg);
+
+            if (!valid)
+            {
+                error = "Only valid PNG or JPG images are allowed.";
+                return false;
+            }
+
+            string mime = isPng ? "image/png" : "image/jpeg";
+            dataUri = "data:" + mime + ";base64," + Convert.ToBase64String(bytes);
+            return true;
+        }
+
+        private void ShowImagePreview(string stored)
+        {
+            if (string.IsNullOrWhiteSpace(stored))
+            {
+                imgPreview.Src = "";
+                imgPreview.Style["display"] = "none";
+                return;
+            }
+
+            if (!stored.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            {
+                stored = "data:image/png;base64," + stored;
+            }
+
+            imgPreview.Src = stored;
+            imgPreview.Style["display"] = "block";
+        }
+
+        // ---------------------------------------------------------------
+        // INSERT
+        // ---------------------------------------------------------------
+        private void InsertData(string imageDataUri)
+        {
+            string query = @"
                 INSERT INTO PLANT_MASTER
                 (PLANT_NAME, FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE, PIN_CODE,
-                 GST_NO, PAN_NO, CIN_NO, [RANGE], DIVISION, COMMISSIONERATE,
-                 CREATED_ON, CREATED_BY, ATTR1, ATTR2, ATTR3)
+                 GST_NO, PAN_NO, [RANGE], DIVISION, COMMISSIONERATE,
+                 CREATED_ON, CREATED_BY, ATTR1, ATTR2, ATTR3, IMAGE_BASE64)
                 VALUES
-                (
-                    '{txtPlantName.Text}',
-                    '{txtFlatNo.Text}',
-                    '{txtStreet.Text}',
-                    '{txtLandmark.Text}',
-                    '{txtVillage.Text}',
-                    '{txtDistrict.Text}',
-                    '{txtState.Text}',
-                    '{txtPinCode.Text}',
-                    '{txtGstNo.Text}',
-                    '{txtPanNo.Text}',
-                    '{txtCinNo.Text}',
-                    '{txtRange.Text}',
-                    '{txtDivision.Text}',
-                    '{txtCommissionerate.Text}',
-                    GETDATE(),
-                    '{Session["UserName"]}',
-                    '',
-                    '',
-                    ''
-                )";
+                (@PLANT_NAME, @FLAT_NO, @STREET, @LANDMARK, @VILLAGE, @DISTRICT, @STATE, @PIN_CODE,
+                 @GST_NO, @PAN_NO, @RANGE, @DIVISION, @COMMISSIONERATE,
+                 GETDATE(), @CREATED_BY, @ATTR1, '', '', @IMAGE_BASE64)";
 
             using (SqlConnection con = new SqlConnection(conStr))
+            using (SqlCommand cmd = new SqlCommand(query, con))
             {
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    try
-                    {
-                        con.Open();
-                        int rows = cmd.ExecuteNonQuery(); // Executes INSERT
+                AddCommonParameters(cmd);
+                cmd.Parameters.AddWithValue("@CREATED_BY", Convert.ToString(Session["UserName"]));
+                cmd.Parameters.AddWithValue("@ATTR1", "~/UploadedLogos/SUFPAR LOGO.png");
+                cmd.Parameters.Add("@IMAGE_BASE64", SqlDbType.NVarChar, -1).Value =
+                    (object)imageDataUri ?? DBNull.Value;
 
-                        if (rows > 0)
-                        {
-                            lbalert.Text = "Saved successfully!";
-                            lbalert.ForeColor = System.Drawing.Color.Green;
-                            ClearFields();
-                        }
-                        else
-                        {
-                            lbalert.Text = "Insert failed!";
-                            lbalert.ForeColor = System.Drawing.Color.Red;
-                            ClearFields();
-                        }
-                    }
-                    catch (Exception ex)
+                try
+                {
+                    con.Open();
+                    int rows = cmd.ExecuteNonQuery();
+
+                    if (rows > 0)
                     {
-                        lbalert.Text = ex.Message;
-                        lbalert.ForeColor = System.Drawing.Color.Red;
+                        ClearFields();
+                        ShowSuccess("Saved successfully!");
                     }
+                    else
+                    {
+                        ShowError("Insert failed!");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ShowError(ex.Message);
                 }
             }
         }
 
+        // ---------------------------------------------------------------
+        // UPDATE  (image is changed only if a new file was chosen)
+        // ---------------------------------------------------------------
+        private void UpdateData(string imageDataUri)
+        {
+            string query = @"
+                UPDATE PLANT_MASTER
+                SET PLANT_NAME = @PLANT_NAME,
+                    FLAT_NO = @FLAT_NO,
+                    STREET = @STREET,
+                    LANDMARK = @LANDMARK,
+                    VILLAGE = @VILLAGE,
+                    DISTRICT = @DISTRICT,
+                    STATE = @STATE,
+                    PIN_CODE = @PIN_CODE,
+                    GST_NO = @GST_NO,
+                    PAN_NO = @PAN_NO,
+                    [RANGE] = @RANGE,
+                    DIVISION = @DIVISION,
+                    COMMISSIONERATE = @COMMISSIONERATE,
+                    UPDATED_ON = GETDATE(),
+                    UPDATED_BY = @UPDATED_BY"
+                + (imageDataUri != null ? ", IMAGE_BASE64 = @IMAGE_BASE64" : "") + @"
+                WHERE ID = @ID";
+
+            using (SqlConnection con = new SqlConnection(conStr))
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                AddCommonParameters(cmd);
+                cmd.Parameters.AddWithValue("@UPDATED_BY", Convert.ToString(Session["UserName"]));
+                cmd.Parameters.AddWithValue("@ID", Convert.ToInt32(hfRecordID.Value));
+
+                if (imageDataUri != null)
+                {
+                    cmd.Parameters.Add("@IMAGE_BASE64", SqlDbType.NVarChar, -1).Value = imageDataUri;
+                }
+
+                try
+                {
+                    con.Open();
+                    int rows = cmd.ExecuteNonQuery();
+
+                    if (rows > 0)
+                    {
+                        ClearFields();
+                        ShowSuccess("Updated successfully!");
+                    }
+                    else
+                    {
+                        ShowError("Update failed!");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ShowError(ex.Message);
+                }
+            }
+        }
+
+        private void AddCommonParameters(SqlCommand cmd)
+        {
+            cmd.Parameters.AddWithValue("@PLANT_NAME", txtPlantName.Text.Trim());
+            cmd.Parameters.AddWithValue("@FLAT_NO", txtFlatNo.Text.Trim());
+            cmd.Parameters.AddWithValue("@STREET", txtStreet.Text.Trim());
+            cmd.Parameters.AddWithValue("@LANDMARK", txtLandmark.Text.Trim());
+            cmd.Parameters.AddWithValue("@VILLAGE", txtVillage.Text.Trim());
+            cmd.Parameters.AddWithValue("@DISTRICT", txtDistrict.Text.Trim());
+            cmd.Parameters.AddWithValue("@STATE", txtState.Text.Trim());
+            cmd.Parameters.AddWithValue("@PIN_CODE", txtPinCode.Text.Trim());
+            cmd.Parameters.AddWithValue("@GST_NO", txtGstNo.Text.Trim().ToUpper());
+            cmd.Parameters.AddWithValue("@PAN_NO", txtPanNo.Text.Trim().ToUpper());
+            cmd.Parameters.AddWithValue("@RANGE", txtRange.Text.Trim());
+            cmd.Parameters.AddWithValue("@DIVISION", txtDivision.Text.Trim());
+            cmd.Parameters.AddWithValue("@COMMISSIONERATE", txtCommissionerate.Text.Trim());
+        }
+
+        // ---------------------------------------------------------------
+        // CLEAR
+        // ---------------------------------------------------------------
         public void ClearFields()
         {
             txtPlantName.Text = "";
@@ -290,167 +319,144 @@ namespace IERP.Master
             txtPinCode.Text = "";
             txtGstNo.Text = "";
             txtPanNo.Text = "";
-            txtCinNo.Text = "";
             txtRange.Text = "";
             txtDivision.Text = "";
             txtCommissionerate.Text = "";
+            hfRecordID.Value = "";
+
+            ShowImagePreview(null);
 
             Save.Text = "Save";
-
-            //bool doesExist = DoesRecordExist();
-            //if (doesExist == true)
-            //{
-            //    inputfields.Visible = false;
-            //}
-            //else
-            //{
-            //    inputfields.Visible = true;
-            //}
 
             BindGrid();
         }
 
+        // ---------------------------------------------------------------
+        // EDIT
+        // ---------------------------------------------------------------
         protected void edit_Command(object sender, CommandEventArgs e)
         {
-            int i = Convert.ToInt32(e.CommandArgument);
-            connStr.Open();
-            SqlCommand cmd = new SqlCommand("SELECT * FROM PLANT_MASTER WHERE ID = @ID", connStr);
-            cmd.Parameters.AddWithValue("@ID", i);
-            SqlDataReader reader = cmd.ExecuteReader();
-            if (reader.Read())
-            {
-                txtPlantName.Text = reader["PLANT_NAME"].ToString().Trim();
-                txtVillage.Text = reader["VILLAGE"].ToString().Trim();
-                txtGstNo.Text = reader["GST_NO"].ToString().Trim();
-                txtDivision.Text = reader["DIVISION"].ToString().Trim();
-                txtFlatNo.Text = reader["FLAT_NO"].ToString().Trim();
-                txtDistrict.Text = reader["DISTRICT"].ToString().Trim();
-                txtPanNo.Text = reader["PAN_NO"].ToString().Trim();
-                txtCommissionerate.Text = reader["COMMISSIONERATE"].ToString().Trim();
-                txtStreet.Text = reader["STREET"].ToString().Trim();
-                txtState.Text = reader["STATE"].ToString().Trim();
-                txtCinNo.Text = reader["CIN_NO"].ToString().Trim();
-                txtLandmark.Text = reader["LANDMARK"].ToString().Trim();
-                txtPinCode.Text = reader["PIN_CODE"].ToString().Trim();
-                txtRange.Text = reader["RANGE"].ToString().Trim();
+            int id = Convert.ToInt32(e.CommandArgument);
 
-                hfRecordID.Value = reader["ID"].ToString().Trim();
+            using (SqlConnection con = new SqlConnection(conStr))
+            using (SqlCommand cmd = new SqlCommand("SELECT * FROM PLANT_MASTER WHERE ID = @ID", con))
+            {
+                cmd.Parameters.AddWithValue("@ID", id);
+                con.Open();
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        txtPlantName.Text = reader["PLANT_NAME"].ToString().Trim();
+                        txtVillage.Text = reader["VILLAGE"].ToString().Trim();
+                        txtGstNo.Text = reader["GST_NO"].ToString().Trim();
+                        txtDivision.Text = reader["DIVISION"].ToString().Trim();
+                        txtFlatNo.Text = reader["FLAT_NO"].ToString().Trim();
+                        txtDistrict.Text = reader["DISTRICT"].ToString().Trim();
+                        txtPanNo.Text = reader["PAN_NO"].ToString().Trim();
+                        txtCommissionerate.Text = reader["COMMISSIONERATE"].ToString().Trim();
+                        txtStreet.Text = reader["STREET"].ToString().Trim();
+                        txtState.Text = reader["STATE"].ToString().Trim();
+                        txtLandmark.Text = reader["LANDMARK"].ToString().Trim();
+                        txtPinCode.Text = reader["PIN_CODE"].ToString().Trim();
+                        txtRange.Text = reader["RANGE"].ToString().Trim();
+
+                        hfRecordID.Value = reader["ID"].ToString().Trim();
+
+                        ShowImagePreview(reader["IMAGE_BASE64"].ToString());
+                    }
+                }
             }
-            connStr.Close();
 
             inputfields.Visible = true;
+            Save.Text = "Update";
+            lbalert.Text = "";
 
             BindGrid();
-
-            Save.Text = "Update";
-
-            lbalert.Visible = false;
-            lbalert.Text = "";
         }
 
+        // ---------------------------------------------------------------
+        // DELETE
+        // ---------------------------------------------------------------
         protected void delete_Command(object sender, CommandEventArgs e)
         {
-            int i = Convert.ToInt32(e.CommandArgument);
-            connStr.Open();
-            SqlCommand cmd = new SqlCommand("DELETE FROM PLANT_MASTER WHERE ID = @ID", connStr);
-            cmd.Parameters.AddWithValue("@ID", i);
-            cmd.ExecuteNonQuery();
-            connStr.Close();
+            int id = Convert.ToInt32(e.CommandArgument);
+
+            using (SqlConnection con = new SqlConnection(conStr))
+            using (SqlCommand cmd = new SqlCommand("DELETE FROM PLANT_MASTER WHERE ID = @ID", con))
+            {
+                cmd.Parameters.AddWithValue("@ID", id);
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+
             ClearFields();
-            lbalert.Visible = true;
-            lbalert.Text = "Deleted successfully!";
-            //BindDraftGrid();
-            BindGrid();
-
-            //bool doesExist = DoesRecordExist();
-            //if (doesExist == true)
-            //{
-            //    inputfields.Visible = false;
-            //}
-            //else
-            //{
-            //    inputfields.Visible = true;
-            //}
-
-            Save.Text = "Save";
+            ShowSuccess("Deleted successfully!");
         }
 
+        // ---------------------------------------------------------------
+        // GRID
+        // ---------------------------------------------------------------
         private void BindGrid()
         {
-            string query = @"SELECT 
+            string query = @"SELECT
                     ID,
                     PLANT_NAME,
-                    CONCAT_WS(', ',
-                        FLAT_NO,
-                        STREET,
-                        LANDMARK,
-                        VILLAGE,
-                        DISTRICT,
-                        STATE
-                    ) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS,
+                    CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE)
+                        + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS,
                     GST_NO,
                     PAN_NO
                 FROM PLANT_MASTER
                 ORDER BY CREATED_ON DESC;";
 
             using (SqlConnection con = new SqlConnection(conStr))
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            using (SqlDataAdapter da = new SqlDataAdapter(cmd))
             {
-                using (SqlCommand cmd = new SqlCommand(query, con))
+                DataSet ds = new DataSet();
+                da.Fill(ds);
+
+                if (ds.Tables[0].Rows.Count > 0)
                 {
-                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
-                    {
-                        DataSet ds = new DataSet();
-                        da.Fill(ds);
-
-                        if (ds.Tables[0].Rows.Count > 0)
-                        {
-                            GridDetail.DataSource = ds;
-                            GridDetail.DataBind();
-                            GridDetail.Visible = true;
-                        }
-                        else
-                        {
-                            ds.Tables[0].Rows.Add(ds.Tables[0].NewRow());
-                            GridDetail.DataSource = ds;
-                            GridDetail.DataBind();
-                            int columncount = GridDetail.Rows[0].Cells.Count;
-                            GridDetail.Rows[0].Cells.Clear();
-                            GridDetail.Rows[0].Cells.Add(new TableCell());
-                            GridDetail.Rows[0].Cells[0].ColumnSpan = columncount;
-                            GridDetail.Rows[0].Cells[0].Text = "No Records Found";
-                            GridDetail.Rows[0].Cells[0].HorizontalAlign = HorizontalAlign.Center;
-                        }
-
-                        GridDetail.UseAccessibleHeader = true;
-                        GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
-                    }
+                    GridDetail.DataSource = ds;
+                    GridDetail.DataBind();
+                    GridDetail.Visible = true;
                 }
+                else
+                {
+                    ds.Tables[0].Rows.Add(ds.Tables[0].NewRow());
+                    GridDetail.DataSource = ds;
+                    GridDetail.DataBind();
+                    int columnCount = GridDetail.Rows[0].Cells.Count;
+                    GridDetail.Rows[0].Cells.Clear();
+                    GridDetail.Rows[0].Cells.Add(new TableCell());
+                    GridDetail.Rows[0].Cells[0].ColumnSpan = columnCount;
+                    GridDetail.Rows[0].Cells[0].Text = "No Records Found";
+                    GridDetail.Rows[0].Cells[0].HorizontalAlign = HorizontalAlign.Center;
+                }
+
+                GridDetail.UseAccessibleHeader = true;
+                GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
             }
         }
 
-        private bool DoesRecordExist()
+        // ---------------------------------------------------------------
+        // MESSAGES
+        // ---------------------------------------------------------------
+        private void ShowError(string message)
         {
-            int rowCount = 0;
+            lbalert.Text = message;
+            lbalert.ForeColor = System.Drawing.Color.Red;
+            lbalert.Visible = true;
+            inputfields.Visible = true;
+        }
 
-            using (SqlConnection con = new SqlConnection(conStr))
-            {
-                using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM PLANT_MASTER", con))
-                {
-                    con.Open();
-                    rowCount = Convert.ToInt32(cmd.ExecuteScalar());
-                }
-            }
-
-            if (rowCount == 0)
-            {
-                return false;
-            }
-            else if (rowCount == 1)
-            {
-                return true;
-            }
-
-            return false;
+        private void ShowSuccess(string message)
+        {
+            lbalert.Text = message;
+            lbalert.ForeColor = System.Drawing.Color.Green;
+            lbalert.Visible = true;
         }
     }
 }

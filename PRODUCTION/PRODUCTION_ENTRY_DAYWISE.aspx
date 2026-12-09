@@ -55,6 +55,36 @@
             background:#000;
     color:white;
 }
+/* 👈 CHANGED: switched from Bootstrap row/col (flex) to CSS Grid.
+   With Bootstrap's flex row, removing/hiding one column can still
+   cause the remaining columns to visually repack/shift (as seen -
+   Machine jumping far right with a big gap). CSS Grid with a fixed
+   6-column template guarantees every field always sits in its own
+   named cell, no matter what happens to the others. */
+.entry-form-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    column-gap: 20px;
+    row-gap: 15px;
+    padding-bottom: 15px;
+}
+.field-slot {
+    min-width: 0; /* prevents grid blowout with long dropdown text */
+}
+.field-slot label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+}
+/* 👈 NEW: used instead of server-side Visible=false for pnlLine/pnlMachine
+   so the grid cell keeps its reserved space (no reflow of other fields) */
+.hidden-slot {
+    visibility: hidden;
+}
+/* Remarks spans 2 cells on row 2 */
+.span-2 {
+    grid-column: span 2;
+}
 </style>
 <div class="top_nav">
     <div class="nav_menu">
@@ -79,73 +109,59 @@
         <div class="col-md-12">
             <div class="x_panel">
                 <div class="x_content">
-                    <div class="row" style="padding-bottom:10px;">
-                        <div class="col-lg-3" style="gap:10px">
-                            <div class="form-group row">
-                                <label for="txtMachineName" class="col-sm-3 col-form-label required">Date</label>
-                                <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtDate" TabIndex="1" TextMode="Date" ReadOnly="true"></asp:TextBox>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="ddlMachineType" class="col-sm-3 col-form-label required">Part Name/No</label>
-                                <div class="col-sm-8">
-                                    <asp:DropDownList runat="server" class="form-control" ID="ddlPartNameNo" TabIndex="4">
-                                    </asp:DropDownList>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="txtDescription" class="col-sm-3 col-form-label">Remarks</label>
-                                <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtRemarks" TextMode="MultiLine" TabIndex="8"></asp:TextBox>
-                                </div>
-                            </div>
+                    <%-- 👈 CHANGED: CSS Grid (not Bootstrap row/col) - 6 fixed columns.
+                         ROW 1 = cells 1-6, ROW 2 = cells 7-12.
+                         Line (cell 5) and Machine (cell 6) ALWAYS occupy the same grid
+                         cell. Hiding one only makes it invisible (visibility:hidden) -
+                         it never leaves the grid, so nothing else can shift or repack. --%>
+                    <div class="entry-form-grid">
+                        <!-- Cell 1 -->
+                        <div class="field-slot">
+                            <label for="txtDate" class="required">Date</label>
+                            <asp:TextBox runat="server" class="form-control" ID="txtDate" TabIndex="1" TextMode="Date"></asp:TextBox>
                         </div>
-                        <div class="col-lg-3">
-                            <div class="form-group row">
-                                <label for="ddlMachineType" class="col-sm-3 col-form-label required">Department</label>
-                                <div class="col-sm-8">
-                                    <asp:DropDownList runat="server" class="form-control" ID="ddlDept" TabIndex="4" AutoPostBack="true" OnSelectedIndexChanged="ddlDept_SelectedIndexChanged">
-                                    </asp:DropDownList>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="txtManufacturer" class="col-sm-3 col-form-label required">Production Quantity</label>
-                                <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtProdQty" TabIndex="7" TextMode="Number"></asp:TextBox>
-                                </div>
-                            </div>
+                        <!-- Cell 2 -->
+                        <div class="field-slot">
+                            <label for="ddlPartNameNo" class="required">Part Name/No</label>
+                            <asp:DropDownList runat="server" class="form-control" ID="ddlPartNameNo" TabIndex="4"></asp:DropDownList>
                         </div>
-                        <div class="col-lg-3">
-                            <div class="form-group row">
-                                <label for="ddlMachineType" class="col-sm-3 col-form-label required">Line</label>
-                                <div class="col-sm-8">
-                                    <asp:DropDownList runat="server" class="form-control" ID="ddlLine" TabIndex="4">
-                                    </asp:DropDownList>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="txtManufacturer" class="col-sm-3 col-form-label required">Start Time</label>
-                                <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtStartTime" TabIndex="7" TextMode="Time"></asp:TextBox>
-                                </div>
-                            </div>
+                        <!-- Cell 3 -->
+                        <div class="field-slot">
+                            <label for="ddlDept" class="required">Department</label>
+                            <asp:DropDownList runat="server" class="form-control" ID="ddlDept" TabIndex="4" AutoPostBack="true" OnSelectedIndexChanged="ddlDept_SelectedIndexChanged"></asp:DropDownList>
                         </div>
-                        <div class="col-lg-3">
-                        <div class="form-group row">
-                                <label for="ddlMachineType" class="col-sm-3 col-form-label required">Machine</label>
-                                <div class="col-sm-8">
-                                    <asp:DropDownList runat="server" class="form-control" ID="ddlMachine" TabIndex="4">
-                                    </asp:DropDownList>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="txtManufacturer" class="col-sm-3 col-form-label required">End Time</label>
-                                <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtEndTime" TabIndex="7" TextMode="Time"></asp:TextBox>
-                                </div>
-                            </div>
+                        <!-- Cell 4 -->
+                        <div class="field-slot">
+                            <label for="txtProdQty" class="required">Production Quantity</label>
+                            <asp:TextBox runat="server" class="form-control" ID="txtProdQty" TabIndex="7" TextMode="Number"></asp:TextBox>
                         </div>
+                        <!-- Cell 5 - Line (fixed cell, visibility toggled via CSS, never removed) -->
+                        <asp:Panel ID="pnlLine" runat="server" CssClass="field-slot">
+                            <label for="ddlLine">Line</label>
+                            <asp:DropDownList runat="server" class="form-control" ID="ddlLine" TabIndex="4"></asp:DropDownList>
+                        </asp:Panel>
+                        <!-- Cell 6 - Machine (fixed cell, visibility toggled via CSS, never removed) -->
+                        <asp:Panel ID="pnlMachine" runat="server" CssClass="field-slot">
+                            <label for="ddlMachine">Machine</label>
+                            <asp:DropDownList runat="server" class="form-control" ID="ddlMachine" TabIndex="4"></asp:DropDownList>
+                        </asp:Panel>
+
+                        <!-- Cell 7 -->
+                        <div class="field-slot">
+                            <label for="txtStartTime">Start Time</label>
+                            <asp:TextBox runat="server" class="form-control" ID="txtStartTime" TabIndex="7" TextMode="Time"></asp:TextBox>
+                        </div>
+                        <!-- Cell 8 -->
+                        <div class="field-slot">
+                            <label for="txtEndTime">End Time</label>
+                            <asp:TextBox runat="server" class="form-control" ID="txtEndTime" TabIndex="7" TextMode="Time"></asp:TextBox>
+                        </div>
+                        <!-- Cells 9-10 (Remarks spans 2 cells) -->
+                        <div class="field-slot span-2">
+                            <label for="txtRemarks">Remarks</label>
+                            <asp:TextBox runat="server" class="form-control" ID="txtRemarks" TextMode="MultiLine" TabIndex="8"></asp:TextBox>
+                        </div>
+                        <!-- Cells 11-12 left empty on purpose, keeps the 6-column grid balanced -->
                     </div>
                     <div class="row">
                         <div class="col-md-5" style="text-align:center">
@@ -185,7 +201,7 @@
                         <asp:BoundField DataField="PRODUCTION_QTY" HeaderText="QUANTITY" ItemStyle-HorizontalAlign="Center" />
                         <asp:BoundField DataField="START_TIME" HeaderText="START TIME" ItemStyle-HorizontalAlign="Center" />
                         <asp:BoundField DataField="END_TIME" HeaderText="END TIME" ItemStyle-HorizontalAlign="Center" />
-                        <asp:BoundField DataField="REMARKS" HeaderText="REMARKS" ItemStyle-HorizontalAlign="Center" />
+                        <asp:BoundField DataField="REMARKS" HeaderText="REMARKS" ItemStyle-HorizontalAlign="Center"/>
                         <asp:TemplateField HeaderText="Action">
                             <ItemTemplate>
                                 <asp:LinkButton runat="server" OnCommand="edit_Draft_Command" CommandName="Ed" CommandArgument='<%# Eval("ID") %>' ToolTip="Edit" Style="padding: 10px; color: blue"><i class="fa fa-edit" aria-hidden="true"></i></asp:LinkButton>
@@ -229,7 +245,7 @@
                         <asp:BoundField DataField="PRODUCTION_QTY" HeaderText="QUANTITY" ItemStyle-HorizontalAlign="Center" />
                         <asp:BoundField DataField="START_TIME" HeaderText="START TIME" ItemStyle-HorizontalAlign="Center" />
                         <asp:BoundField DataField="END_TIME" HeaderText="END TIME" ItemStyle-HorizontalAlign="Center" />
-                        <asp:BoundField DataField="REMARKS" HeaderText="REMARKS" ItemStyle-HorizontalAlign="Center" />
+                        <asp:BoundField DataField="REMARKS" HeaderText="REMARKS" ItemStyle-HorizontalAlign="Center" Visible="false"/>
                         <asp:TemplateField HeaderText="Action">
                             <ItemTemplate>
                                 <asp:LinkButton runat="server" OnCommand="edit_Command" CommandName="Ed" CommandArgument='<%# Eval("ID") %>' ToolTip="Edit" Style="padding: 10px; color: blue"><i class="fa fa-edit" aria-hidden="true"></i></asp:LinkButton>

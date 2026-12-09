@@ -1,0 +1,45 @@
+
+Log Time: 18-08-2026 16:33:18
+--------------------------------------------------
+Exception: INSERT INTO STOCK (PART_ID, QTY, QTY_KG, F_STATUS, F_USER_STAMP, F_TIME_STAMP) VALUES (@PART_NO, @QTY, @QTYKG, 'NEW', @USER, @NOW)
+--------------------------------------------------
+
+Log Time: 18-08-2026 16:35:23
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @QTY, QTY_KG = @QTYKG, F_USER_STAMP = @USER, F_TIME_STAMP = @NOW WHERE PART_ID = @PART_NO
+--------------------------------------------------
+
+Log Time: 18-08-2026 17:09:51
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @QTY, QTY_KG = @QTYKG, F_USER_STAMP = @USER, F_TIME_STAMP = @NOW WHERE PART_ID = @PART_NO
+--------------------------------------------------
+
+Log Time: 18-08-2026 17:13:56
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @QTY, QTY_KG = @QTYKG, F_USER_STAMP = @USER, F_TIME_STAMP = @NOW WHERE PART_ID = @PART_NO
+--------------------------------------------------
+
+Log Time: 18-08-2026 17:13:57
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @QTY, QTY_KG = @QTYKG, F_USER_STAMP = @USER, F_TIME_STAMP = @NOW WHERE PART_ID = @PART_NO
+--------------------------------------------------
+
+Log Time: 12-09-2026 16:28:33
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @QTY, QTY_KG = @QTYKG, F_USER_STAMP = @USER, F_TIME_STAMP = @NOW WHERE PART_ID = @PART_NO
+--------------------------------------------------
+
+Log Time: 12-09-2026 16:29:02
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @QTY, QTY_KG = @QTYKG, F_USER_STAMP = @USER, F_TIME_STAMP = @NOW WHERE PART_ID = @PART_NO
+--------------------------------------------------
+
+Log Time: 03-12-2026 16:58:24
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @QTY, QTY_KG = @QTYKG, F_USER_STAMP = @USER, F_TIME_STAMP = @NOW WHERE PART_ID = @PART_NO
+--------------------------------------------------
+
+Log Time: 03-12-2026 17:35:47
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @QTY, QTY_KG = @QTYKG, F_USER_STAMP = @USER, F_TIME_STAMP = @NOW WHERE PART_ID = @PART_NO
+--------------------------------------------------

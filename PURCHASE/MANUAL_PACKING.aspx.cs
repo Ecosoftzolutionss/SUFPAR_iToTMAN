@@ -15,12 +15,20 @@ namespace IERP
 {
     public partial class MANUAL_PACKING : System.Web.UI.Page
     {
+        // true only if the logged-in user has the print/save privilege (WEBPRIVILEGE[65] == "2").
+        // Used by the aspx (CAN_PRINT) to decide whether to render the print icon.
+        protected bool CanPrint { get; private set; }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["id"] == null)
             {
                 Response.Redirect("~/Login.aspx");
+                return;
             }
+
+            CanPrint = UserHasPrintPrivilege();
+
             if (!IsPostBack)
             {
                 lbalert.Text = "";
@@ -29,7 +37,8 @@ namespace IERP
                 DataTable dt = CreateScannedDataTable();
                 ViewState["ScannedData"] = dt;
 
-                LoadMainGrid();
+                // NOTE: saved packing list is now loaded client-side by DataTables
+                // (server-side paging) from PackingGridHandler.ashx - no LoadMainGrid() here.
 
                 string _userId = Session["id"]?.ToString();
                 if (!string.IsNullOrEmpty(_userId))
@@ -62,6 +71,16 @@ namespace IERP
             return Array.Empty<string>();
         }
 
+        private bool UserHasPrintPrivilege()
+        {
+            string userId = Session["id"]?.ToString();
+            if (string.IsNullOrEmpty(userId))
+                return false;
+
+            string[] privileges = GetPrivileges(userId);
+            return privileges != null && privileges.Length > 65 && privileges[65] == "2";
+        }
+
         private void SetVisibility(string[] arr)
         {
             if (arr.Length < 80)
@@ -70,31 +89,6 @@ namespace IERP
             }
             string permission = arr[65];
             btnSave.Visible = (permission == "2");
-        }
-
-        protected void GridDetail_RowDataBound(object sender, GridViewRowEventArgs e)
-        {
-            if (e.Row.RowType != DataControlRowType.DataRow) return;
-
-            LinkButton lnkPrint = e.Row.FindControl("lnkPrint") as LinkButton;
-            if (lnkPrint == null) return;
-
-            string userId = Session["id"]?.ToString();
-            if (string.IsNullOrEmpty(userId))
-            {
-                lnkPrint.Visible = false;
-                return;
-            }
-
-            string[] privileges = GetPrivileges(userId);
-            if (privileges != null && privileges.Length > 65)
-            {
-                lnkPrint.Visible = (privileges[65] == "2");
-            }
-            else
-            {
-                lnkPrint.Visible = false;
-            }
         }
 
         private int GetAvailableStockForPart(string partNo)
@@ -173,7 +167,6 @@ namespace IERP
             {
                 lbalert.Text = "Please print all the labels first next.";
                 txtScan.Text = string.Empty;
-                LoadMainGrid();
                 txtScan.Focus();
                 return;
             }
@@ -181,7 +174,6 @@ namespace IERP
             {
                 lbalert.Text = "Please save first.";
                 txtScan.Text = string.Empty;
-                LoadMainGrid();
                 txtScan.Focus();
                 return;
             }
@@ -189,7 +181,6 @@ namespace IERP
             {
                 lbalert.Text = "❌ Please scan a valid barcode.";
                 txtScan.Text = string.Empty;
-                LoadMainGrid();
                 txtScan.Focus();
                 return;
             }
@@ -200,7 +191,6 @@ namespace IERP
                 {
                     lbalert.Text = "❌ Invalid barcode format. Minimum length is 8 characters.";
                     txtScan.Text = string.Empty;
-                    LoadMainGrid();
                     txtScan.Focus();
                     return;
                 }
@@ -214,7 +204,6 @@ namespace IERP
                 {
                     lbalert.Text = "❌ Invalid MPQ format in barcode.";
                     txtScan.Text = string.Empty;
-                    LoadMainGrid();
                     txtScan.Focus();
                     return;
                 }
@@ -225,7 +214,6 @@ namespace IERP
                 {
                     lbalert.Text = "❌ Invalid Part No. Does not exist in PART_MASTER.";
                     txtScan.Text = string.Empty;
-                    LoadMainGrid();
                     txtScan.Focus();
                     return;
                 }
@@ -246,7 +234,6 @@ namespace IERP
                 {
                     lbalert.Text = $"⚠️ Stock insufficient! Need: {stuffingQty}, Available: {availableStock}";
                     txtScan.Text = "";
-                    LoadMainGrid();
                     txtScan.Focus();
                     return;
                 }
@@ -256,7 +243,6 @@ namespace IERP
                 {
                     lbalert.Text = "⚠️ This barcode already scanned in database.";
                     txtScan.Text = "";
-                    LoadMainGrid();
                     txtScan.Focus();
                     return;
                 }
@@ -284,7 +270,6 @@ namespace IERP
                 ViewState["ScannedData"] = scannedData;
                 GridDetail.DataSource = scannedData;
                 GridDetail.DataBind();
-                LoadMainGrid();
 
                 lbalert.Text = $"✅ Scan successful! Qty: {stuffingQty}/{stuffingQty}";
                 txtScan.Text = "";
@@ -453,8 +438,8 @@ namespace IERP
 
                     string selectQuery = @"SELECT TOP 1 STUFF_QTY FROM PART_MASTER WHERE PART_NO = @PartNo";
                     string insertDetailsQuery = @"INSERT INTO PACKING_DETAILS
-                        (PACKING_NO, PART_NO, PART_NAME, QTY, F_TIME_STAMP, F_USER_STAMP, F_STATUS, STUFF_QTY)
-                        VALUES (@PackingNo, @PartNo, @PartName, @Qty, GETDATE(), @Username, 'Open', @StuffQty)";
+                        (PACKING_NO, PART_NO, PART_NAME, QTY, F_TIME_STAMP, F_USER_STAMP, F_STATUS, STUFF_QTY,PACKING_TYPE)
+                        VALUES (@PackingNo, @PartNo, @PartName, @Qty, GETDATE(), @Username, 'Open', @StuffQty,@PackingType)";
 
                     foreach (var group in groupedData)
                     {
@@ -490,6 +475,7 @@ namespace IERP
                             insertCmd.Parameters.AddWithValue("@Qty", group.TotalQty);
                             insertCmd.Parameters.AddWithValue("@Username", lbusername.Text);
                             insertCmd.Parameters.AddWithValue("@StuffQty", stuffQty);
+                            insertCmd.Parameters.AddWithValue("@PackingType", "Manual");
                             insertCmd.ExecuteNonQuery();
                         }
 
@@ -526,7 +512,7 @@ namespace IERP
                     ViewState["ScannedData"] = CreateScannedDataTable();
                     GridDetail.DataSource = null;
                     GridDetail.DataBind();
-                    LoadMainGrid();
+                    // saved packing list reloads itself via DataTables on the page refresh
                 }
                 catch (Exception ex)
                 {
@@ -586,45 +572,6 @@ namespace IERP
             lbalert.Text = "🔄 Grid cleared.";
         }
 
-        private void LoadMainGrid()
-        {
-            string connStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
-            using (SqlConnection con = new SqlConnection(connStr))
-            {
-                string query = @"SELECT ID, PACKING_NO, PART_NO, PART_NAME, STUFF_QTY, QTY
-                         FROM PACKING_DETAILS
-                         ORDER BY F_TIME_STAMP DESC";
-                using (SqlDataAdapter da = new SqlDataAdapter(query, con))
-                {
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-                    if (dt.Rows.Count > 0)
-                    {
-                        GridMain.DataSource = dt;
-                        GridMain.DataBind();
-                        GridMain.Visible = true;
-                    }
-                    else
-                    {
-                        dt.Rows.Add(dt.NewRow());
-                        GridMain.DataSource = dt;
-                        GridMain.DataBind();
-                        int columnCount = GridMain.Rows[0].Cells.Count;
-                        GridMain.Rows[0].Cells.Clear();
-                        GridMain.Rows[0].Cells.Add(new TableCell());
-                        GridMain.Rows[0].Cells[0].ColumnSpan = columnCount;
-                        GridMain.Rows[0].Cells[0].Text = "No Records Found";
-                        GridMain.Rows[0].Cells[0].HorizontalAlign = HorizontalAlign.Center;
-                    }
-
-                    if (GridMain.Rows.Count > 0)
-                    {
-                        GridMain.UseAccessibleHeader = true;
-                        GridMain.HeaderRow.TableSection = TableRowSection.TableHeader;
-                    }
-                }
-            }
-        }
         private void UpdatePackingStatusToPrint(string packingNo, string partNo)
         {
             string connectionString = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
@@ -650,6 +597,21 @@ namespace IERP
                 }
             }
         }
+
+        // Print icon in the DataTable -> JS stores the record ID in hfPrintId and posts back here.
+        // Reuses Print_Command below (PDF streamed to the new tab).
+        protected void btnHiddenPrint_Click(object sender, EventArgs e)
+        {
+            // server-side privilege check (the icon is also hidden client-side)
+            if (!CanPrint)
+            {
+                ShowError("You do not have permission to print.");
+                return;
+            }
+
+            Print_Command(sender, new CommandEventArgs("Print", hfPrintId.Value));
+        }
+
         protected void Print_Command(object sender, CommandEventArgs e)
         {
             try
@@ -711,18 +673,18 @@ namespace IERP
                 var dt = new DataTable("MUL_INV_HMI");
                 dt.Columns.AddRange(new[]
                 {
-                    new DataColumn("PART_NO", typeof(string)),
-                    new DataColumn("PART_NAME", typeof(string)),
-                    new DataColumn("QTY", typeof(string)),
-                    new DataColumn("vendor_code", typeof(string)),
-                    new DataColumn("INV_NO_1", typeof(string)),
-                    new DataColumn("INVOICE_DATE", typeof(string)),
-                    new DataColumn("COMP_NAME", typeof(string)),
-                    new DataColumn("TARIFF_HEAD", typeof(string)),
-                    new DataColumn("noc", typeof(string)),
-                    new DataColumn("noc1", typeof(string)),
-                    new DataColumn("bar_code_image1", typeof(byte[]))
-                });
+            new DataColumn("PART_NO", typeof(string)),
+            new DataColumn("PART_NAME", typeof(string)),
+            new DataColumn("QTY", typeof(string)),
+            new DataColumn("vendor_code", typeof(string)),
+            new DataColumn("INV_NO_1", typeof(string)),
+            new DataColumn("INVOICE_DATE", typeof(string)),
+            new DataColumn("COMP_NAME", typeof(string)),
+            new DataColumn("TARIFF_HEAD", typeof(string)),
+            new DataColumn("noc", typeof(string)),
+            new DataColumn("noc1", typeof(string)),
+            new DataColumn("bar_code_image1", typeof(byte[]))
+        });
 
                 var dr = dt.NewRow();
                 dr["COMP_NAME"] = packingNo;
@@ -733,13 +695,9 @@ namespace IERP
 
                 DateTime invoiceDate;
                 if (DateTime.TryParse(createdDate, out invoiceDate))
-                {
                     dr["INVOICE_DATE"] = invoiceDate.ToString("dd-MMM-yyyy");
-                }
                 else
-                {
                     dr["INVOICE_DATE"] = DBNull.Value;
-                }
 
                 dr["TARIFF_HEAD"] = string.Empty;
                 dr["noc"] = string.Empty;
@@ -750,21 +708,16 @@ namespace IERP
                 {
                     var qrCodeData = qrGenerator.CreateQrCode(qrText, QRCoder.QRCodeGenerator.ECCLevel.Q);
                     using (var qrCode = new QRCoder.QRCode(qrCodeData))
+                    using (var qrBitmap = qrCode.GetGraphic(20))
+                    using (var ms = new MemoryStream())
                     {
-                        using (var qrBitmap = qrCode.GetGraphic(20))
-                        {
-                            using (var ms = new MemoryStream())
-                            {
-                                qrBitmap.Save(ms, System.Drawing.Imaging.ImageFormat.Bmp);
-                                dr["bar_code_image1"] = ms.ToArray();
-                            }
-                        }
+                        qrBitmap.Save(ms, System.Drawing.Imaging.ImageFormat.Bmp);
+                        dr["bar_code_image1"] = ms.ToArray();
                     }
                 }
 
                 dt.Rows.Add(dr);
 
-                var report = new LocalReport();
                 string rdlcPath = Server.MapPath("~/Account/PACKING.rdlc");
                 if (!File.Exists(rdlcPath))
                 {
@@ -772,27 +725,30 @@ namespace IERP
                     return;
                 }
 
-                report.ReportPath = rdlcPath;
-                report.DataSources.Add(new ReportDataSource("MUL_INV_HMI", dt));
-
-                byte[] reportBytes = report.Render("PDF");
-                string timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
-                string fileName = $"Packing_{SanitizeFileName(packingNo)}_{SanitizeFileName(partNo)}_{timestamp}.pdf";
-                string tempFolder = Server.MapPath("~/TempDownloads");
-                if (!Directory.Exists(tempFolder))
+                byte[] reportBytes;
+                using (var report = new LocalReport())
                 {
-                    Directory.CreateDirectory(tempFolder);
+                    report.ReportPath = rdlcPath;
+                    report.DataSources.Add(new ReportDataSource("MUL_INV_HMI", dt));
+                    reportBytes = report.Render("PDF");
                 }
 
-                string filePath = Path.Combine(tempFolder, fileName);
-                File.WriteAllBytes(filePath, reportBytes);
-
-                string fileUrl = ResolveUrl($"~/TempDownloads/{fileName}");
-                string script = $@"$('#pdfModal iframe').attr('src', '{fileUrl}');
-                          $('#downloadBtn').attr('href', '{fileUrl}');
-                          $('#pdfModal').modal('show');";
+                // Update status to PRINT (before sending the response)
                 UpdatePackingStatusToPrint(packingNo, partNo);
-                ScriptManager.RegisterStartupScript(this, GetType(), "previewFile", script, true);
+
+                string timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                string fileName = $"Packing_{SanitizeFileName(packingNo)}_{SanitizeFileName(partNo)}_{timestamp}.pdf";
+
+                // No file saved - streamed straight to the browser
+                // (form target is _blank, so it opens in a new tab)
+                Response.Clear();
+                Response.ContentType = "application/pdf";
+                Response.AddHeader("Content-Disposition", "inline; filename=" + fileName);
+                Response.AddHeader("Content-Length", reportBytes.Length.ToString());
+                Response.BinaryWrite(reportBytes);
+                Response.Flush();
+                Response.SuppressContent = true;
+                HttpContext.Current.ApplicationInstance.CompleteRequest();
             }
             catch (Exception ex)
             {
@@ -800,7 +756,6 @@ namespace IERP
                 ShowError("An error occurred while generating the report. Please try again later.");
             }
         }
-
         private void ShowError(string message)
         {
             ScriptManager.RegisterStartupScript(this, GetType(), "alert", $"alert('{HttpUtility.JavaScriptStringEncode(message)}');", true);

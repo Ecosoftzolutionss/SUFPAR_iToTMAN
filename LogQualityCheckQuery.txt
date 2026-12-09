@@ -1,0 +1,108 @@
+
+Log Time: 18-07-2026 12:00:56
+--------------------------------------------------
+Exception: 
+                                INSERT INTO STOCK (PART_ID, QTY, F_STATUS, F_USER_STAMP, F_TIME_STAMP, QTY_KG)
+                                VALUES (@PartNo, @Qty, @Status, @Userstamp, @Timestamp, @QtyKg)
+--------------------------------------------------
+
+Log Time: 18-07-2026 12:00:57
+--------------------------------------------------
+Exception: 
+                                INSERT INTO STOCK (PART_ID, QTY, F_STATUS, F_USER_STAMP, F_TIME_STAMP, QTY_KG)
+                                VALUES (@PartNo, @Qty, @Status, @Userstamp, @Timestamp, @QtyKg)
+--------------------------------------------------
+
+Log Time: 18-07-2026 15:13:57
+--------------------------------------------------
+Exception: 
+                                INSERT INTO STOCK (PART_ID, QTY, F_STATUS, F_USER_STAMP, F_TIME_STAMP, QTY_KG)
+                                VALUES (@PartNo, @Qty, @Status, @Userstamp, @Timestamp, @QtyKg)
+--------------------------------------------------
+
+Log Time: 18-07-2026 15:13:57
+--------------------------------------------------
+Exception: 
+                                INSERT INTO STOCK (PART_ID, QTY, F_STATUS, F_USER_STAMP, F_TIME_STAMP, QTY_KG)
+                                VALUES (@PartNo, @Qty, @Status, @Userstamp, @Timestamp, @QtyKg)
+--------------------------------------------------
+
+Log Time: 18-07-2026 15:13:57
+--------------------------------------------------
+Exception: 
+                                INSERT INTO STOCK (PART_ID, QTY, F_STATUS, F_USER_STAMP, F_TIME_STAMP, QTY_KG)
+                                VALUES (@PartNo, @Qty, @Status, @Userstamp, @Timestamp, @QtyKg)
+--------------------------------------------------
+
+Log Time: 18-07-2026 15:15:10
+--------------------------------------------------
+Exception: 
+                                INSERT INTO STOCK (PART_ID, QTY, F_STATUS, F_USER_STAMP, F_TIME_STAMP, QTY_KG)
+                                VALUES (@PartNo, @Qty, @Status, @Userstamp, @Timestamp, @QtyKg)
+--------------------------------------------------
+
+Log Time: 18-07-2026 15:15:10
+--------------------------------------------------
+Exception: 
+                                INSERT INTO STOCK (PART_ID, QTY, F_STATUS, F_USER_STAMP, F_TIME_STAMP, QTY_KG)
+                                VALUES (@PartNo, @Qty, @Status, @Userstamp, @Timestamp, @QtyKg)
+--------------------------------------------------
+
+Log Time: 18-07-2026 15:15:11
+--------------------------------------------------
+Exception: 
+                                INSERT INTO STOCK (PART_ID, QTY, F_STATUS, F_USER_STAMP, F_TIME_STAMP, QTY_KG)
+                                VALUES (@PartNo, @Qty, @Status, @Userstamp, @Timestamp, @QtyKg)
+--------------------------------------------------
+
+Log Time: 03-12-2026 15:52:48
+--------------------------------------------------
+Exception: 
+                                INSERT INTO STOCK (PART_ID, QTY, F_STATUS, F_USER_STAMP, F_TIME_STAMP, QTY_KG)
+                                VALUES (@PartNo, @Qty, @Status, @Userstamp, @Timestamp, @QtyKg)
+--------------------------------------------------
+
+Log Time: 04-12-2026 11:28:44
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @Qty, QTY_KG = @QtyKg,F_TIME_STAMP = @Timestamp WHERE PART_ID = @PartNo
+--------------------------------------------------
+
+Log Time: 04-12-2026 11:39:04
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @Qty, QTY_KG = @QtyKg,F_TIME_STAMP = @Timestamp WHERE PART_ID = @PartNo
+--------------------------------------------------
+
+Log Time: 04-12-2026 11:51:18
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @Qty, QTY_KG = @QtyKg,F_TIME_STAMP = @Timestamp WHERE PART_ID = @PartNo
+--------------------------------------------------
+
+Log Time: 04-12-2026 11:53:50
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @Qty, QTY_KG = @QtyKg,F_TIME_STAMP = @Timestamp WHERE PART_ID = @PartNo
+--------------------------------------------------
+
+Log Time: 04-12-2026 11:55:30
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @Qty, QTY_KG = @QtyKg,F_TIME_STAMP = @Timestamp WHERE PART_ID = @PartNo
+--------------------------------------------------
+
+Log Time: 05-12-2026 17:30:52
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @Qty, QTY_KG = @QtyKg,F_TIME_STAMP = @Timestamp WHERE PART_ID = @PartNo
+--------------------------------------------------
+
+Log Time: 05-12-2026 17:30:53
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @Qty, QTY_KG = @QtyKg,F_TIME_STAMP = @Timestamp WHERE PART_ID = @PartNo
+--------------------------------------------------
+
+Log Time: 07-12-2026 16:38:17
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @Qty, QTY_KG = @QtyKg,F_TIME_STAMP = @Timestamp WHERE PART_ID = @PartNo
+--------------------------------------------------
+
+Log Time: 07-12-2026 17:36:37
+--------------------------------------------------
+Exception: UPDATE STOCK SET QTY = @Qty, QTY_KG = @QtyKg,F_TIME_STAMP = @Timestamp WHERE PART_ID = @PartNo
+--------------------------------------------------

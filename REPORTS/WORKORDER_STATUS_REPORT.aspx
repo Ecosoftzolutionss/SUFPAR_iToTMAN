@@ -154,6 +154,7 @@
 
     <asp:BoundField DataField="WO_QTY" HeaderText="Work Order QTY" ItemStyle-HorizontalAlign="Center" />
     <asp:BoundField DataField="PRODUCED_QTY" HeaderText="Produced QTY" ItemStyle-HorizontalAlign="Center" />
+                             <asp:BoundField DataField="OK_QTY" HeaderText="OK QTY" ItemStyle-HorizontalAlign="Center" />
     <asp:BoundField DataField="REJE_QTY" HeaderText="Rejected QTY" ItemStyle-HorizontalAlign="Center" />
     <asp:BoundField DataField="STATUS" HeaderText="Status" ItemStyle-HorizontalAlign="Center" Visible="false"/>
     <asp:BoundField DataField="USERSTAMP" HeaderText="User" ItemStyle-HorizontalAlign="Center" />
@@ -163,6 +164,7 @@
     
 
     <asp:BoundField DataField="PROCESS" HeaderText="Process" ItemStyle-HorizontalAlign="Center" />
+                                <asp:BoundField DataField="MACHINE_NAME" HeaderText="Mchine/Line/stroke" ItemStyle-HorizontalAlign="Center" />
                         </Columns>
 
                         <EmptyDataTemplate>

@@ -138,7 +138,7 @@
                 <asp:BoundField DataField="PO_PART_NO" HeaderText="Part No" />
                 <asp:BoundField DataField="PO_PART_NAME" HeaderText="Part Name" />
                 <asp:BoundField DataField="PO_QTY" HeaderText="Qty" />
-                   <asp:BoundField HeaderText="Rate" DataField="BASIC" />
+                   <asp:BoundField HeaderText="Rate" DataField="PO_RATE" />
             </Columns>
         </asp:GridView>
       </div>

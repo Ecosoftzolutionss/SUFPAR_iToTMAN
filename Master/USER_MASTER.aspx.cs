@@ -574,7 +574,9 @@ new { View = chkPurchaseIssue_View,   Add = chkPurchaseIssue_Add,   Edit = chkPu
         new { View = CheckBox3, Add = CheckBox20, Edit = CheckBox22, Delete = CheckBox23},
         new { View = CheckBox25, Add = CheckBox26, Edit = CheckBox29, Delete = CheckBox30},
         new { View = CheckBox32, Add = CheckBox33, Edit = CheckBox35, Delete = CheckBox38},
-        new { View = CheckBox40, Add = CheckBox41, Edit = CheckBox42, Delete = CheckBox44} 
+        new { View = CheckBox40, Add = CheckBox41, Edit = CheckBox42, Delete = CheckBox44},
+       new { View = chkDashboard_View, Add = chkDashboard_Add, Edit = chkDashboard_Edit, Delete = chkDashboard_Delete }  // 👈 NEW (192, 193, 194, 195)
+
 
     };
 
@@ -659,7 +661,9 @@ new { View = chkPurchaseIssue_View,   Add = chkPurchaseIssue_Add,   Edit = chkPu
         new { View = CheckBox3, Add = CheckBox20, Edit = CheckBox22, Delete = CheckBox23}, // 176, 177, 178, 179
         new { View = CheckBox25, Add = CheckBox26, Edit = CheckBox29, Delete = CheckBox30}, // 180, 181, 182, 183
         new { View = CheckBox32, Add = CheckBox33, Edit = CheckBox35, Delete = CheckBox38}, // 184, 185, 186, 187
-        new { View = CheckBox40, Add = CheckBox41, Edit = CheckBox42, Delete = CheckBox44} // 188, 189, 190, 191
+        new { View = CheckBox40, Add = CheckBox41, Edit = CheckBox42, Delete = CheckBox44}, // 188, 189, 190, 191
+                new { View = chkDashboard_View, Add = chkDashboard_Add, Edit = chkDashboard_Edit, Delete = chkDashboard_Delete } // 👈 NEW (192, 193, 194, 195)
+
 
     };
 

@@ -33,15 +33,6 @@ namespace IERP.REPORTS
         protected global::System.Web.UI.WebControls.TextBox txtFromDate;
 
         /// <summary>
-        /// ddlMachine control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlMachine;
-
-        /// <summary>
         /// txtToDate control.
         /// </summary>
         /// <remarks>
@@ -51,15 +42,6 @@ namespace IERP.REPORTS
         protected global::System.Web.UI.WebControls.TextBox txtToDate;
 
         /// <summary>
-        /// ddlPartNameNo control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlPartNameNo;
-
-        /// <summary>
         /// ddlDept control.
         /// </summary>
         /// <remarks>
@@ -67,33 +49,6 @@ namespace IERP.REPORTS
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.DropDownList ddlDept;
-
-        /// <summary>
-        /// txtStartTime control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtStartTime;
-
-        /// <summary>
-        /// ddlLine control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlLine;
-
-        /// <summary>
-        /// txtEndTime control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtEndTime;
 
         /// <summary>
         /// lbalert control.

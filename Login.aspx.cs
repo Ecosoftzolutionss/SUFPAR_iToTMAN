@@ -20,54 +20,117 @@ namespace HSMI_E2MS
         SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString);
         protected void Page_Load(object sender, EventArgs e)
         {
-            using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
+            if (!IsPostBack)
             {
-                string updateQuery = @"UPDATE STOCK
-SET 
-    QTY = CASE 
-            WHEN TRY_CAST(QTY AS FLOAT) < 0 THEN 0 
-            ELSE TRY_CAST(QTY AS INT) 
-          END,
-    QTY_KG = CASE 
-               WHEN TRY_CAST(QTY_KG AS FLOAT) < 0 THEN 0 
-               ELSE TRY_CAST(QTY_KG AS INT)
-             END
-WHERE TRY_CAST(QTY AS FLOAT) < 0 OR TRY_CAST(QTY_KG AS FLOAT) < 0;";
-
-                using (SqlCommand cmd1 = new SqlCommand(updateQuery, con))
-                {               
-                    con.Open();
-                    cmd1.ExecuteNonQuery();
-                    con.Close();
-                }
-            }
-
-            using (SqlConnection con1 = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
-            {
-                string updateQuery1 = @"UPDATE STORE_TRANSACTION
-SET 
-    QTY = CASE 
-            WHEN TRY_CAST(QTY AS FLOAT) < 0 THEN 0 
-            ELSE TRY_CAST(QTY AS INT) 
-          END,
-    QTYKGS = CASE 
-               WHEN TRY_CAST(QTYKGS AS FLOAT) < 0 THEN 0 
-               ELSE TRY_CAST(QTYKGS AS INT)
-             END,STATUS='CLOSE'
-WHERE TRY_CAST(QTY AS FLOAT) < 0 OR TRY_CAST(QTYKGS AS FLOAT) < 0;";
-
-                using (SqlCommand cmd2 = new SqlCommand(updateQuery1, con1))
-                {
-                    con1.Open();
-                    cmd2.ExecuteNonQuery();
-                    con1.Close();
-                }
+                LoadPlantLogo();
+                LoadPlantBackground(); // 👈 NEW
             }
 
             user.Focus();
         }
-       
 
+
+        private void LoadPlantLogo()
+        {
+            try
+            {
+                string conStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
+
+                using (SqlConnection con2 = new SqlConnection(conStr))
+                {
+                    string qry = "SELECT TOP 1 ATTR1 FROM PLANT_MASTER";
+
+                    using (SqlCommand cmd = new SqlCommand(qry, con2))
+                    {
+                        con2.Open();
+                        object result = cmd.ExecuteScalar();
+                        con2.Close();
+
+                        if (result != null && !string.IsNullOrWhiteSpace(result.ToString()))
+                        {
+
+                            string rawPath = result.ToString().Trim().Replace("\\", "/");
+
+                            if (!rawPath.StartsWith("~/") && !rawPath.StartsWith("/"))
+                            {
+                                rawPath = "~/" + rawPath.TrimStart('/');
+                            }
+
+                    
+                            string physicalPath = Server.MapPath(rawPath);
+
+                            if (System.IO.File.Exists(physicalPath))
+                            {
+                                string encodedPath = rawPath.Replace(" ", "%20"); // 👈 NEW: space fix
+
+                                imgCompanyLogo.ImageUrl = ResolveUrl(encodedPath);
+                                imgCompanyLogo.Visible = true;
+                                litNoLogo.Visible = false;
+                            }
+                            else
+                            {
+                      
+                                imgCompanyLogo.Visible = false;
+                                litNoLogo.Visible = true;
+                            }
+                        }
+                        else
+                        {
+                           
+                            imgCompanyLogo.Visible = false;
+                            litNoLogo.Visible = true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Utilities.LogErrors(ex);
+           
+                imgCompanyLogo.Visible = false;
+                litNoLogo.Visible = true;
+            }
+        }
+
+        private void LoadPlantBackground()
+        {
+            try
+            {
+                string folderVirtualPath = "~/UploadedLogos/";
+                string folderPhysicalPath = Server.MapPath(folderVirtualPath);
+
+                if (System.IO.Directory.Exists(folderPhysicalPath))
+                {
+                    string[] files = System.IO.Directory.GetFiles(folderPhysicalPath);
+
+                    string match = files.FirstOrDefault(f =>
+                        string.Equals(
+                            System.IO.Path.GetFileName(f),
+                            "sufpar_background.png",
+                            StringComparison.Ordinal)); // Ordinal = case-sensitive
+
+                    if (match != null)
+                    {
+                        ApplyBodyBackground(folderVirtualPath + "sufpar_background.png");
+                    }
+                   
+                }
+            }
+            catch (Exception ex)
+            {
+                Utilities.LogErrors(ex);
+            
+            }
+        }
+
+        private void ApplyBodyBackground(string virtualPath)
+        {
+            bodyTag.Style["background-image"] = "url('" + ResolveUrl(virtualPath) + "')";
+            bodyTag.Style["background-size"] = "cover";
+            bodyTag.Style["background-position"] = "center";
+            bodyTag.Style["background-repeat"] = "no-repeat";
+            bodyTag.Style["background-attachment"] = "fixed";
+        }
 
         public string GetSystemNoByUsername(string username)
         {
@@ -161,7 +224,27 @@ WHERE TRY_CAST(QTY AS FLOAT) < 0 OR TRY_CAST(QTYKGS AS FLOAT) < 0;";
                         Session["division"] = rdr["USER_DIV"].ToString();
                         Session["system_no"] = rdr["SYSTEM_NO"].ToString();
 
-                        Response.Redirect("MOT_DASHBOARD.aspx");
+                        // 👈 NEW: WEBPRIVILEGE read chey (redirect mundu reader close cheyyali)
+                        string webPrivilege = rdr["WEBPRIVILEGE"] == DBNull.Value
+                            ? ""
+                            : rdr["WEBPRIVILEGE"].ToString();
+
+                        rdr.Close();
+                        con.Close();
+
+                    
+                        string[] privileges = webPrivilege.Split(',');
+                        bool hasDashboardView = privileges.Length > 192 && privileges[192].Trim() == "1";
+
+                     
+                        string targetPage = hasDashboardView
+                            ? "MOT_DASHBOARD.aspx"
+                            : "~/Master/Plant_Image_View.aspx";
+
+                        // 👈 NEW: false + CompleteRequest → ThreadAbortException catch lo LogErrors ki podhu
+                        Response.Redirect(targetPage, false);
+                        Context.ApplicationInstance.CompleteRequest();
+                        return;
                     }
                     else
                     {
@@ -178,7 +261,11 @@ WHERE TRY_CAST(QTY AS FLOAT) < 0 OR TRY_CAST(QTYKGS AS FLOAT) < 0;";
             {
                 Utilities.LogErrors(ex);
             }
+            finally // 👈 NEW: exception vachina connection leak avvakunda
+            {
+                if (con.State == System.Data.ConnectionState.Open)
+                    con.Close();
+            }
         }
     }
 }
-   

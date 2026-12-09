@@ -114,6 +114,18 @@
                             </div>
                             <div class="col-lg-4">
     <div class="form-group row">
+        <label class="col-sm-4 col-form-label">Part Type</label>
+        <div class="col-sm-7">
+            <asp:DropDownList ID="ddlPartType"
+                runat="server"
+                CssClass="form-control">
+                <asp:ListItem Text="All Types" Value="" />
+            </asp:DropDownList>
+        </div>
+    </div>
+</div>
+                            <div class="col-lg-4">
+    <div class="form-group row">
         <label class="col-sm-4 col-form-label">From Date</label>
         <div class="col-sm-7">
             <asp:TextBox ID="txtFromDate" runat="server"
@@ -196,6 +208,7 @@
                             <asp:BoundField DataField="Value"
                                 HeaderText="Value"
                                 DataFormatString="{0:N2}" />
+                            <asp:BoundField DataField="TYPE" HeaderText="Type" />
                         </Columns>
                     </asp:GridView>
 

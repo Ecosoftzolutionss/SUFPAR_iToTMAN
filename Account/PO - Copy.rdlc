@@ -1089,7 +1089,7 @@
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value>SUFPAR AUTO TRIM COMPANY</Value>
+                        <Value>=Fields!EX5.Value</Value>
                         <Style>
                           <FontSize>14pt</FontSize>
                           <FontWeight>Bold</FontWeight>
@@ -1582,7 +1582,7 @@
                       <Paragraph>
                         <TextRuns>
                           <TextRun>
-                            <Value>SUFPAR AUTO TRIM COMPANY</Value>
+                            <Value>=Fields!EX5.Value</Value>
                             <Style>
                               <FontSize>9pt</FontSize>
                               <FontWeight>Bold</FontWeight>
@@ -2221,27 +2221,12 @@
                   </Border>
                 </Style>
               </Line>
-              <Image Name="Image2">
-                <Source>Embedded</Source>
-                <Value>supfer</Value>
-                <Sizing>FitProportional</Sizing>
-                <Top>0.05293in</Top>
-                <Left>0.41265in</Left>
-                <Height>0.78359in</Height>
-                <Width>1.37992in</Width>
-                <ZIndex>13</ZIndex>
-                <Style>
-                  <Border>
-                    <Style>None</Style>
-                  </Border>
-                </Style>
-              </Image>
               <Line Name="Line13">
                 <Top>2.9745in</Top>
                 <Left>0.01654cm</Left>
                 <Height>0in</Height>
                 <Width>7.98966in</Width>
-                <ZIndex>14</ZIndex>
+                <ZIndex>13</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2252,7 +2237,7 @@
                 <Top>2.87172in</Top>
                 <Height>0in</Height>
                 <Width>7.99617in</Width>
-                <ZIndex>15</ZIndex>
+                <ZIndex>14</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2264,7 +2249,7 @@
                 <Left>7.99617in</Left>
                 <Height>0.42988in</Height>
                 <Width>0in</Width>
-                <ZIndex>16</ZIndex>
+                <ZIndex>15</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2276,7 +2261,7 @@
                 <Left>2.0423in</Left>
                 <Height>0.42368in</Height>
                 <Width>0in</Width>
-                <ZIndex>17</ZIndex>
+                <ZIndex>16</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2288,7 +2273,7 @@
                 <Left>2.77763in</Left>
                 <Height>0.42988in</Height>
                 <Width>0in</Width>
-                <ZIndex>18</ZIndex>
+                <ZIndex>17</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2300,7 +2285,7 @@
                 <Left>3.26549in</Left>
                 <Height>0.44103in</Height>
                 <Width>0in</Width>
-                <ZIndex>19</ZIndex>
+                <ZIndex>18</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2312,7 +2297,7 @@
                 <Left>3.63173in</Left>
                 <Height>0.42987in</Height>
                 <Width>0in</Width>
-                <ZIndex>20</ZIndex>
+                <ZIndex>19</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2324,7 +2309,7 @@
                 <Left>5.77399in</Left>
                 <Height>0.4448in</Height>
                 <Width>0in</Width>
-                <ZIndex>21</ZIndex>
+                <ZIndex>20</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2336,7 +2321,7 @@
                 <Left>4.85587in</Left>
                 <Height>0.42738in</Height>
                 <Width>0in</Width>
-                <ZIndex>22</ZIndex>
+                <ZIndex>21</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2367,7 +2352,7 @@
                 <Left>3.30795in</Left>
                 <Height>0.31289in</Height>
                 <Width>0.32378in</Width>
-                <ZIndex>23</ZIndex>
+                <ZIndex>22</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -2402,7 +2387,7 @@
                 <Left>2.05619in</Left>
                 <Height>0.28674in</Height>
                 <Width>0.69367in</Width>
-                <ZIndex>24</ZIndex>
+                <ZIndex>23</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -2418,7 +2403,7 @@
                 <Left>4.52039in</Left>
                 <Height>0.43239in</Height>
                 <Width>0in</Width>
-                <ZIndex>25</ZIndex>
+                <ZIndex>24</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2449,7 +2434,7 @@
                 <Left>2.8193in</Left>
                 <Height>0.31897in</Height>
                 <Width>0.44619in</Width>
-                <ZIndex>26</ZIndex>
+                <ZIndex>25</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -2465,7 +2450,7 @@
                 <Left>4.06811in</Left>
                 <Height>0.42738in</Height>
                 <Width>0in</Width>
-                <ZIndex>27</ZIndex>
+                <ZIndex>26</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -2496,7 +2481,7 @@
                 <Left>0.02849in</Left>
                 <Height>0.30379in</Height>
                 <Width>0.38433in</Width>
-                <ZIndex>28</ZIndex>
+                <ZIndex>27</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -2531,7 +2516,7 @@
                 <Left>1.35601in</Left>
                 <Height>0.30898in</Height>
                 <Width>0.6724in</Width>
-                <ZIndex>29</ZIndex>
+                <ZIndex>28</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -2547,7 +2532,7 @@
                 <Left>0.50905in</Left>
                 <Height>0.46578in</Height>
                 <Width>0in</Width>
-                <ZIndex>30</ZIndex>
+                <ZIndex>29</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -3152,7 +3137,7 @@
                 <Left>0.07238cm</Left>
                 <Height>0.46488in</Height>
                 <Width>7.96767in</Width>
-                <ZIndex>31</ZIndex>
+                <ZIndex>30</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -3164,7 +3149,7 @@
                 <Left>1.32823in</Left>
                 <Height>0.46578in</Height>
                 <Width>0in</Width>
-                <ZIndex>32</ZIndex>
+                <ZIndex>31</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -3195,7 +3180,7 @@
                 <Left>0.59885in</Left>
                 <Height>0.30898in</Height>
                 <Width>0.65993in</Width>
-                <ZIndex>33</ZIndex>
+                <ZIndex>32</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3230,7 +3215,7 @@
                 <Left>3.65951in</Left>
                 <Height>0.33124in</Height>
                 <Width>0.38132in</Width>
-                <ZIndex>34</ZIndex>
+                <ZIndex>33</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3265,7 +3250,7 @@
                 <Left>4.11027in</Left>
                 <Height>0.3065in</Height>
                 <Width>0.34067in</Width>
-                <ZIndex>35</ZIndex>
+                <ZIndex>34</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3300,7 +3285,7 @@
                 <Left>4.53428in</Left>
                 <Height>0.299in</Height>
                 <Width>0.32657in</Width>
-                <ZIndex>36</ZIndex>
+                <ZIndex>35</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3335,7 +3320,7 @@
                 <Left>5.43356in</Left>
                 <Height>0.33265in</Height>
                 <Width>0.34044in</Width>
-                <ZIndex>37</ZIndex>
+                <ZIndex>36</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3370,7 +3355,7 @@
                 <Left>6.33566in</Left>
                 <Height>0.31387in</Height>
                 <Width>0.3307in</Width>
-                <ZIndex>38</ZIndex>
+                <ZIndex>37</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3386,7 +3371,7 @@
                 <Left>6.66636in</Left>
                 <Height>0.42987in</Height>
                 <Width>0in</Width>
-                <ZIndex>39</ZIndex>
+                <ZIndex>38</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -3417,7 +3402,7 @@
                 <Left>7.16081in</Left>
                 <Height>0.31637in</Height>
                 <Width>0.80759in</Width>
-                <ZIndex>40</ZIndex>
+                <ZIndex>39</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3805,7 +3790,7 @@
                 <Left>5.06772in</Left>
                 <Height>1.02756in</Height>
                 <Width>2.91879in</Width>
-                <ZIndex>41</ZIndex>
+                <ZIndex>40</ZIndex>
                 <Visibility>
                   <Hidden>=Not Parameters!IsLastPoPage.Value</Hidden>
                 </Visibility>
@@ -3837,7 +3822,7 @@
                 <Left>4.88863in</Left>
                 <Height>0.34197in</Height>
                 <Width>0.48937in</Width>
-                <ZIndex>42</ZIndex>
+                <ZIndex>41</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3853,7 +3838,7 @@
                 <Left>5.43356in</Left>
                 <Height>0.44103in</Height>
                 <Width>0in</Width>
-                <ZIndex>43</ZIndex>
+                <ZIndex>42</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -3882,7 +3867,7 @@
                 <Left>5.81566in</Left>
                 <Height>0.35156in</Height>
                 <Width>0.47834in</Width>
-                <ZIndex>44</ZIndex>
+                <ZIndex>43</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3898,7 +3883,7 @@
                 <Left>6.32177in</Left>
                 <Height>0.45095in</Height>
                 <Width>0in</Width>
-                <ZIndex>45</ZIndex>
+                <ZIndex>44</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
@@ -3927,7 +3912,7 @@
                 <Left>6.68025in</Left>
                 <Height>0.37528in</Height>
                 <Width>0.48056in</Width>
-                <ZIndex>46</ZIndex>
+                <ZIndex>45</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
@@ -3943,13 +3928,29 @@
                 <Left>7.16081in</Left>
                 <Height>0.46018in</Height>
                 <Width>0in</Width>
-                <ZIndex>47</ZIndex>
+                <ZIndex>46</ZIndex>
                 <Style>
                   <Border>
                     <Style>Solid</Style>
                   </Border>
                 </Style>
               </Line>
+              <Image Name="Image2">
+                <Source>Database</Source>
+                <Value>=Fields!EX6.Value</Value>
+                <MIMEType>image/png</MIMEType>
+                <Sizing>Fit</Sizing>
+                <Top>0.50916cm</Top>
+                <Left>0.11651cm</Left>
+                <Height>1.61559cm</Height>
+                <Width>2.8844cm</Width>
+                <ZIndex>47</ZIndex>
+                <Style>
+                  <Border>
+                    <Style>None</Style>
+                  </Border>
+                </Style>
+              </Image>
             </ReportItems>
             <KeepTogether>true</KeepTogether>
             <Top>0.00384in</Top>

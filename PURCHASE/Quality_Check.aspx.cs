@@ -16,6 +16,7 @@ namespace IERP
         string conStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
         protected void Page_Load(object sender, EventArgs e)
         {
+            Page.Form.Enctype = "multipart/form-data";
             if (!IsPostBack)
             {
                 LoadOpenQCData();
@@ -68,13 +69,46 @@ namespace IERP
             }
         }
         // Load only OPEN QC records from GOODS_RECEIPT_DETAILS
+        //private void LoadOpenQCData()
+        //{
+        //    try
+        //    {
+        //        using (SqlConnection con = new SqlConnection(conStr))
+        //        {
+        //    string query = @"
+        //        SELECT
+        //            GRD.GR_NO,
+        //            GRD.PO_NO,
+        //            GR.INV_DC_NO AS INVOICE_NO,
+        //            GRD.PART_NO AS PO_PART_NO,
+        //            GRD.PART_NAME AS PO_PART_NAME,
+        //            GRD.ACTUAL_QTY,
+        //            GRD.COMP_NAME
+        //        FROM GOODS_RECEIPT_DETAILS GRD
+        //        INNER JOIN GOODS_RECEIPT GR 
+        //            ON GRD.GR_NO = GR.GR_NO
+        //        WHERE GRD.STATUS = 'OPEN' AND GRD.GR_NO NOT LIKE 'SUFDCGRN%'
+        //        ORDER BY GRD.GR_NO DESC";
+        //            SqlDataAdapter da = new SqlDataAdapter(query, con);
+        //            DataTable dt = new DataTable();
+        //            da.Fill(dt);
+        //            Qtycheck.DataSource = dt;
+        //            Qtycheck.DataBind();
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Response.Write("Error loading data: " + ex.Message);
+        //    }
+        //}
+
         private void LoadOpenQCData()
         {
             try
             {
                 using (SqlConnection con = new SqlConnection(conStr))
                 {
-            string query = @"
+                    string query = @"
                 SELECT
                     GRD.GR_NO,
                     GRD.PO_NO,
@@ -86,13 +120,20 @@ namespace IERP
                 FROM GOODS_RECEIPT_DETAILS GRD
                 INNER JOIN GOODS_RECEIPT GR 
                     ON GRD.GR_NO = GR.GR_NO
-                WHERE GRD.STATUS = 'OPEN'
+                WHERE GRD.STATUS = 'OPEN' AND GRD.GR_NO NOT LIKE 'SUFDCGRN%'
                 ORDER BY GRD.GR_NO DESC";
+
                     SqlDataAdapter da = new SqlDataAdapter(query, con);
                     DataTable dt = new DataTable();
                     da.Fill(dt);
+
                     Qtycheck.DataSource = dt;
                     Qtycheck.DataBind();
+
+                    // ADD THESE TWO LINES (renders <thead>/<th> so the sticky header works)
+                    Qtycheck.UseAccessibleHeader = true;
+                    if (Qtycheck.HeaderRow != null)
+                        Qtycheck.HeaderRow.TableSection = TableRowSection.TableHeader;
                 }
             }
             catch (Exception ex)
@@ -151,24 +192,41 @@ namespace IERP
             {
                 using (SqlConnection con = new SqlConnection(conStr))
                 {
+                    //    string query = @"
+                    //SELECT 
+                    //    ID, 
+                    //    QC_NO, 
+                    //    GR_NO, 
+                    //    PO_NO,
+                    //    ATTR2 AS COMPANY_NAME,
+                    //    ATTR1 AS INV_DC_NO,
+                    //    PART_NO, 
+                    //    PART_NAME,
+                    //    ISNULL(TRY_CONVERT(decimal(18,2), ACTUAL_QTY), 0) AS ACTUAL_QTY,
+                    //    ISNULL(TRY_CONVERT(decimal(18,2), REJECTED_QTY), 0) AS REJECTED_QTY,
+                    //    REMARKS, 
+                    //    [TIMESTAMP], 
+                    //    IMAGE_PATH
+                    //FROM QUALITY_TRANSACTION
+                    //WHERE ISNULL(TRY_CONVERT(decimal(18,2), REJECTED_QTY), 0) > 0
+                    //ORDER BY [TIMESTAMP] DESC";
+
                     string query = @"
-                SELECT 
-                    ID, 
-                    QC_NO, 
-                    GR_NO, 
-                    PO_NO,
-                    ATTR2 AS COMPANY_NAME,
-                    ATTR1 AS INV_DC_NO,
-                    PART_NO, 
-                    PART_NAME,
-                    ISNULL(TRY_CONVERT(decimal(18,2), ACTUAL_QTY), 0) AS ACTUAL_QTY,
-                    ISNULL(TRY_CONVERT(decimal(18,2), REJECTED_QTY), 0) AS REJECTED_QTY,
-                    REMARKS, 
-                    [TIMESTAMP], 
-                    IMAGE_PATH
-                FROM QUALITY_TRANSACTION
-                WHERE ISNULL(TRY_CONVERT(decimal(18,2), REJECTED_QTY), 0) > 0
-                ORDER BY [TIMESTAMP] DESC";
+                        SELECT 
+                            QC_NO, 
+                            GR_NO, 
+                            PO_NO,
+                            ATTR2 AS COMPANY_NAME,
+                            ATTR1 AS INV_DC_NO,
+                            PART_NO, 
+                            PART_NAME,
+                            ISNULL(TRY_CONVERT(decimal(18,2), ACTUAL_QTY), 0) AS ACTUAL_QTY,
+                            ISNULL(TRY_CONVERT(decimal(18,2), REJECTED_QTY), 0) AS REJECTED_QTY,
+                            REMARKS, 
+                            [TIMESTAMP]
+                        FROM QUALITY_TRANSACTION
+                        WHERE TRY_CONVERT(decimal(18,2), REJECTED_QTY) > 0
+                        ORDER BY [TIMESTAMP] DESC";
 
                     SqlDataAdapter da = new SqlDataAdapter(query, con);
                     DataTable dt = new DataTable();
@@ -276,23 +334,55 @@ namespace IERP
                                                              // }
                                                              // }
                                                              //}
+                                                             //FileUpload fu = (FileUpload)row.FindControl("fuImage");
+                                                             //byte[] fileBytes = null; // ✅ initialize
+                                                             //if (fu != null && fu.HasFile)
+                                                             //{
+                                                             //    string extension = Path.GetExtension(fu.FileName).ToLower();
+                                                             //    string contentType = fu.PostedFile.ContentType;
+                                                             //    if (extension != ".pdf" || contentType != "application/pdf")
+                                                             //    {
+                                                             //        lbalert.Visible = true;
+                                                             //        lbalert.Text = "Only PDF files are allowed.";
+                                                             //        return;
+                                                             //    }
+                                                             //    using (BinaryReader br = new BinaryReader(fu.PostedFile.InputStream))
+                                                             //    {
+                                                             //        fileBytes = br.ReadBytes(fu.PostedFile.ContentLength);
+                                                             //    }
+                                                             // Handle PDF Upload
                         FileUpload fu = (FileUpload)row.FindControl("fuImage");
-                        byte[] fileBytes = null; // ✅ initialize
+                        byte[] fileBytes = null;
+
                         if (fu != null && fu.HasFile)
                         {
                             string extension = Path.GetExtension(fu.FileName).ToLower();
-                            string contentType = fu.PostedFile.ContentType;
-                            if (extension != ".pdf" || contentType != "application/pdf")
+
+                            if (extension != ".pdf")
                             {
                                 lbalert.Visible = true;
                                 lbalert.Text = "Only PDF files are allowed.";
+
+                                tr.Rollback();
                                 return;
                             }
+
                             using (BinaryReader br = new BinaryReader(fu.PostedFile.InputStream))
                             {
                                 fileBytes = br.ReadBytes(fu.PostedFile.ContentLength);
                             }
+
+                            if (fileBytes.Length < 5 ||
+                                System.Text.Encoding.ASCII.GetString(fileBytes, 0, 5) != "%PDF-")
+                            {
+                                lbalert.Visible = true;
+                                lbalert.Text = "Invalid PDF file.";
+
+                                tr.Rollback();
+                                return;
+                            }
                         }
+                    
                         // 1. Get GE_NO, Store, Rack, Rate for this GR+PO+PART
                         string geNo = string.Empty;
                         string storeName = string.Empty;

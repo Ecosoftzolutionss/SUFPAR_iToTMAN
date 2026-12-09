@@ -145,14 +145,60 @@ namespace IERP
             con.Close();
         }
 
+        //protected void ddlDepartment_SelectedIndexChanged(object sender, EventArgs e)
+        //{
+        //    ddlmachine.Items.Clear();
+        //    ddlmachine.Items.Insert(0, new ListItem("-- Select Machine --", ""));
+
+        //    if (!string.IsNullOrEmpty(ddlDepartment.SelectedValue))
+        //    {
+        //        BindMachine(ddlDepartment.SelectedValue);
+        //    }
+        //}
         protected void ddlDepartment_SelectedIndexChanged(object sender, EventArgs e)
         {
             ddlmachine.Items.Clear();
-            ddlmachine.Items.Insert(0, new ListItem("-- Select Machine --", ""));
 
             if (!string.IsNullOrEmpty(ddlDepartment.SelectedValue))
             {
-                BindMachine(ddlDepartment.SelectedValue);
+                // sfup: STITCHING department ki Machine dropdown badulu LINE_MASTER data vastundi
+                if (ddlDepartment.SelectedValue.Trim().Equals("STITCHING", StringComparison.OrdinalIgnoreCase))
+                {
+                    ddlmachine.Items.Insert(0, new ListItem("-- Select Line --", ""));
+                    BindLine();
+                }
+                else
+                {
+                    ddlmachine.Items.Insert(0, new ListItem("-- Select Machine --", ""));
+                    BindMachine(ddlDepartment.SelectedValue);
+                }
+            }
+            else
+            {
+                ddlmachine.Items.Insert(0, new ListItem("-- Select Machine --", ""));
+            }
+        }
+        private void BindLine()
+        {
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = @"
+            SELECT LINE_ID, LINE_NAME
+            FROM [LINE_MASTER]
+            WHERE STATUS = 'Active'
+            ORDER BY LINE_NAME";
+
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+
+                    ddlmachine.DataSource = dt;
+                    ddlmachine.DataTextField = "LINE_NAME";
+                    ddlmachine.DataValueField = "LINE_NAME"; // Save cheseppudu machinename ee value ne veltundi
+                    ddlmachine.DataBind();
+                }
             }
         }
 

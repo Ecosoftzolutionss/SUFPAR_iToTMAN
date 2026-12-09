@@ -91,6 +91,7 @@
                         <asp:BoundField DataField="CUTTING_QTY" HeaderText="Cutting Issued" />
                         <asp:BoundField DataField="PROD_QTY" HeaderText="Production Issued" />
                         <asp:BoundField DataField="FG_QTY" HeaderText="Finished Goods" />
+
                     </Columns>
 
                 </asp:GridView>

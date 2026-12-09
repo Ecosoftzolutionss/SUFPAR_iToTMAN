@@ -1923,6 +1923,42 @@ namespace IERP
         protected global::System.Web.UI.WebControls.CheckBox CheckBox44;
 
         /// <summary>
+        /// chkDashboard_View control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chkDashboard_View;
+
+        /// <summary>
+        /// chkDashboard_Add control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chkDashboard_Add;
+
+        /// <summary>
+        /// chkDashboard_Edit control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chkDashboard_Edit;
+
+        /// <summary>
+        /// chkDashboard_Delete control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chkDashboard_Delete;
+
+        /// <summary>
         /// Button2 control.
         /// </summary>
         /// <remarks>

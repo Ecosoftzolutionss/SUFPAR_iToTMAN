@@ -31,13 +31,27 @@ namespace IERP.REPORTS
                 .Where(li => li.Selected)
                 .Select(li => li.Value));
 
-            DateTime? fromDate = string.IsNullOrEmpty(txtFromDate.Text)
-                ? (DateTime?)null
-                : DateTime.Parse(txtFromDate.Text);
+            DateTime? fromDate = null;
+            DateTime? toDate = null;
 
-            DateTime? toDate = string.IsNullOrEmpty(txtToDate.Text)
-                ? (DateTime?)null
-                : DateTime.Parse(txtToDate.Text);
+            if (!string.IsNullOrWhiteSpace(txtFromDate.Text))
+            {
+                fromDate = DateTime.Parse(txtFromDate.Text).Date;
+            }
+
+            if (!string.IsNullOrWhiteSpace(txtToDate.Text))
+            {
+                toDate = DateTime.Parse(txtToDate.Text).Date;
+            }
+
+            // Validate date range
+            if (fromDate.HasValue && toDate.HasValue && fromDate.Value > toDate.Value)
+            {
+                lbalert.Text = "From Date cannot be greater than To Date.";
+                return;
+            }
+
+            lbalert.Text = "";
 
             LoadInvoiceGrid(customerIds, fromDate, toDate);
         }
@@ -77,31 +91,38 @@ SELECT
     IGST_RATE,
     SGST_AMOUNT,
     CGST_AMOUNT,
-    IGST_AMOUNT
+    IGST_AMOUNT,
+    PREFIX_INVOICE_NO AS PrefixInvoiceNo
 FROM dbo.INVOICE
 WHERE INV_STATUS <> 'REJECTED'
   AND (@FROMDATE IS NULL OR INVOICE_DATE >= @FROMDATE)
-  AND (@TODATE IS NULL OR INVOICE_DATE <= @TODATE)
+  AND (@TODATE IS NULL OR INVOICE_DATE < DATEADD(DAY, 1, @TODATE))
 ";
 
-            // 🔹 Dynamic CUSTOMER filter
             List<string> customerIdList = new List<string>();
+
             if (!string.IsNullOrEmpty(customerIds))
             {
                 customerIdList = customerIds
                     .Split(',')
                     .Select(x => x.Trim())
-                    .Where(x => x != "")
+                    .Where(x => !string.IsNullOrEmpty(x))
                     .ToList();
+
                 if (customerIdList.Count > 0)
                 {
                     sql += " AND COMP_ID IN (";
+
                     for (int i = 0; i < customerIdList.Count; i++)
                     {
                         sql += "@CUST" + i;
+
                         if (i < customerIdList.Count - 1)
+                        {
                             sql += ",";
+                        }
                     }
+
                     sql += ")";
                 }
             }
@@ -111,20 +132,31 @@ WHERE INV_STATUS <> 'REJECTED'
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand(sql, con))
             {
+                // FROM DATE
                 cmd.Parameters.Add("@FROMDATE", SqlDbType.DateTime).Value =
-                    fromDate.HasValue ? (object)fromDate.Value : DBNull.Value;
-                cmd.Parameters.Add("@TODATE", SqlDbType.DateTime).Value =
-                    toDate.HasValue ? (object)toDate.Value : DBNull.Value;
+                    fromDate.HasValue
+                        ? (object)fromDate.Value.Date
+                        : DBNull.Value;
 
-                // 🔹 Add dynamic customer parameters
+                // TO DATE
+                cmd.Parameters.Add("@TODATE", SqlDbType.DateTime).Value =
+                    toDate.HasValue
+                        ? (object)toDate.Value.Date
+                        : DBNull.Value;
+
+                // CUSTOMER PARAMETERS
                 for (int i = 0; i < customerIdList.Count; i++)
                 {
-                    cmd.Parameters.AddWithValue("@CUST" + i, customerIdList[i]);
+                    cmd.Parameters.Add("@CUST" + i, SqlDbType.VarChar).Value =
+                        customerIdList[i];
                 }
 
-                SqlDataAdapter da = new SqlDataAdapter(cmd);
                 DataTable dt = new DataTable();
-                da.Fill(dt);
+
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    da.Fill(dt);
+                }
 
                 GridDetail.ShowHeaderWhenEmpty = true;
                 GridDetail.DataSource = dt;

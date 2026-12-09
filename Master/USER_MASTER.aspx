@@ -1104,7 +1104,22 @@ input[type="password"]::-ms-clear {
                         <asp:CheckBox ID="CheckBox44" runat="server" />
                     </div>
                 </div>
-
+                <div class="row">
+                    <div class="col-md-6" style="text-align: center">
+                        <br />
+                        DASHBOARD
+                    </div>
+                    <div class="col-md-6" style="padding-left: 30px">
+                        <br />
+                        <asp:CheckBox ID="chkDashboard_View" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="chkDashboard_Add" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="chkDashboard_Edit" runat="server" />
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <asp:CheckBox ID="chkDashboard_Delete" runat="server" />
+                    </div>
+                </div> 
             </div>
             <!-- Modal footer -->
             <div class="modal-footer">

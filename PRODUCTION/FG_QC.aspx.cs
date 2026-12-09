@@ -87,7 +87,7 @@ namespace IERP.PRODUCTION
         {
             using (SqlConnection con = new SqlConnection(cs))
             {
-                // ✅ LOG_ID added to SELECT
+                // REMAINING_QTY = PRODUCED_QTY - (REJE_QTY so far + OK_QTY so far)
                 string query = @"
 SELECT
     tw.ID,
@@ -99,9 +99,11 @@ SELECT
     log.LOG_TYPE,
     log.USERSTAMP,
     log.TIMESTAMP,
-    ISNULL(wo.REJECT_QTY, 0)      AS REJECT_QTY,
+    ISNULL(log.REJE_QTY, 0)       AS REJECT_QTY,
+    ISNULL(log.OK_QTY, 0)         AS OK_QTY,
     ISNULL(wo.REJECT_REMARKS, '') AS REJECT_REMARKS,
-    log.LOG_ID                                         -- ✅ LOG_ID
+    (ISNULL(log.PRODUCED_QTY, 0) - (ISNULL(log.REJE_QTY, 0) + ISNULL(log.OK_QTY, 0))) AS REMAINING_QTY,
+    log.LOG_ID
 FROM tbl_WorkOrder tw
 LEFT JOIN WORKORDER_PRODUCTION_LOG log
     ON tw.WO_NO   = log.WO_NO
@@ -165,36 +167,65 @@ WHERE tw.FG_QC = 1
 
                     // ── Controls ──────────────────────────────────────────────
                     TextBox txtRejectedQty = (TextBox)row.FindControl("txtRejectedQty");
+                    TextBox txtOkQty = (TextBox)row.FindControl("txtOkQty");
                     TextBox txtRemarks = (TextBox)row.FindControl("txtRemarks");
                     HiddenField hfID = (HiddenField)row.FindControl("hfID");
-                    HiddenField hfLogID = (HiddenField)row.FindControl("hfLogID"); // ✅ LOG_ID
+                    HiddenField hfLogID = (HiddenField)row.FindControl("hfLogID");
                     Label lblPartNo = (Label)row.FindControl("lblPartNo");
 
                     int workOrderId = Convert.ToInt32(hfID.Value);
 
-                    // ✅ Parse LOG_ID safely
                     int logId = 0;
                     int.TryParse(hfLogID?.Value, out logId);
 
                     string woNo = row.Cells[2].Text.Trim();
                     string partNo = lblPartNo.Text.Trim();
-                    string partName = row.Cells[4].Text.Trim();
 
-                    if (!decimal.TryParse(row.Cells[5].Text.Trim(), out decimal workOrderQty))
-                        throw new Exception($"Invalid Work Qty in WO: {woNo}");
+                    decimal enteredRejectQty = 0;
+                    decimal.TryParse(txtRejectedQty.Text.Trim(), out enteredRejectQty);
 
-                    if (!decimal.TryParse(row.Cells[6].Text.Trim(), out decimal producedQty))
-                        throw new Exception($"Invalid Produced Qty in WO: {woNo}");
-
-                    decimal newRejectedQty = 0;
-                    decimal.TryParse(txtRejectedQty.Text.Trim(), out newRejectedQty);
+                    decimal enteredOkQty = 0;
+                    decimal.TryParse(txtOkQty.Text.Trim(), out enteredOkQty);
 
                     string qcRemarks = txtRemarks.Text.Trim();
 
-                    if (newRejectedQty > producedQty)
-                        throw new Exception($"Rejected Qty ({newRejectedQty}) > Produced Qty ({producedQty}) for WO: {woNo}");
+                    if (enteredRejectQty < 0 || enteredOkQty < 0)
+                        throw new Exception($"Qty cannot be negative for WO: {woNo}");
 
-                    decimal acceptedQty = producedQty - newRejectedQty;
+                    if (enteredRejectQty == 0 && enteredOkQty == 0)
+                        continue; // nothing entered for this row, skip
+
+                    // ── Fresh read of PRODUCED_QTY / REJE_QTY / OK_QTY so far (authoritative) ──
+                    decimal existingProduced = 0, existingReject = 0, existingOk = 0;
+                    if (logId > 0)
+                    {
+                        string selQuery = @"
+SELECT ISNULL(PRODUCED_QTY,0), ISNULL(REJE_QTY,0), ISNULL(OK_QTY,0)
+FROM WORKORDER_PRODUCTION_LOG WHERE LOG_ID = @LogID";
+                        using (SqlCommand cmd = new SqlCommand(selQuery, con, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@LogID", logId);
+                            using (SqlDataReader rdr = cmd.ExecuteReader())
+                            {
+                                if (rdr.Read())
+                                {
+                                    existingProduced = rdr.GetDecimal(0);
+                                    existingReject = rdr.GetDecimal(1);
+                                    existingOk = rdr.GetDecimal(2);
+                                }
+                            }
+                        }
+                    }
+
+                    decimal remainingQty = existingProduced - (existingReject + existingOk);
+
+                    if ((enteredRejectQty + enteredOkQty) > remainingQty)
+                        throw new Exception($"Rejected+OK Qty ({enteredRejectQty + enteredOkQty}) exceeds Remaining Qty ({remainingQty}) for WO: {woNo}");
+
+                    decimal newRejectTotal = existingReject + enteredRejectQty;
+                    decimal newOkTotal = existingOk + enteredOkQty;
+                    decimal newRemaining = existingProduced - (newRejectTotal + newOkTotal);
+                    string newStatus = (newRemaining <= 0) ? "Closed" : "Partial";
 
                     // ── File Upload ───────────────────────────────────────────
                     FileUpload fu = (FileUpload)row.FindControl("fuImage");
@@ -210,7 +241,7 @@ WHERE tw.FG_QC = 1
                             imageBytes = br.ReadBytes(fu.PostedFile.ContentLength);
                     }
 
-                    // ── 1. Update WORKORDER_DETAILS ───────────────────────────
+                    // ── 1. Update WORKORDER_DETAILS (scrap this session only) ─
                     string updateDetails = @"
 UPDATE WORKORDER_DETAILS
 SET SCRAP_QTY = 
@@ -221,50 +252,38 @@ SET SCRAP_QTY =
     SCRAP_REASON = @RejectRemarks,
     [TIMESTAMP]  = GETDATE(),
     USERSTAMP    = @User,
-    STATUS       = 'QC Completed'
+    STATUS       = @Status
 WHERE WO_NO = @WONo AND PART_NO = @PartNo";
 
                     using (SqlCommand cmd = new SqlCommand(updateDetails, con, transaction))
                     {
-                        cmd.Parameters.Add("@RejectQty", SqlDbType.Decimal).Value = newRejectedQty;
+                        cmd.Parameters.Add("@RejectQty", SqlDbType.Decimal).Value = enteredRejectQty;
                         cmd.Parameters.AddWithValue("@RejectRemarks", string.IsNullOrEmpty(qcRemarks) ? (object)DBNull.Value : qcRemarks);
                         cmd.Parameters.AddWithValue("@User", lbusername.Text ?? "QC_USER");
+                        cmd.Parameters.AddWithValue("@Status", newStatus == "Closed" ? "QC Completed" : "Pending");
                         cmd.Parameters.AddWithValue("@WONo", woNo);
                         cmd.Parameters.AddWithValue("@PartNo", partNo);
                         cmd.ExecuteNonQuery();
                     }
 
-                    // ── 2. Close WORKORDER_PRODUCTION_LOG by WO_NO & PART_NO ─
-//                    string updateLogStatus = @"
-//UPDATE WORKORDER_PRODUCTION_LOG
-//SET STATUS      = 'Closed',
-//    [TIMESTAMP] = GETDATE(),
-//    USERSTAMP   = @User
-//WHERE WO_NO = @WONo AND PART_NO = @PartNo";
-
-//                    using (SqlCommand cmd = new SqlCommand(updateLogStatus, con, transaction))
-//                    {
-//                        cmd.Parameters.AddWithValue("@User", lbusername.Text ?? "QC_USER");
-//                        cmd.Parameters.AddWithValue("@WONo", woNo);
-//                        cmd.Parameters.AddWithValue("@PartNo", partNo);
-//                        cmd.ExecuteNonQuery();
-//                    }
-
-                    // ── 3. ✅ Update REJE_QTY by LOG_ID ──────────────────────
+                    // ── 2. Update WORKORDER_PRODUCTION_LOG (cumulative REJE_QTY/OK_QTY + Partial/Closed) ─
                     if (logId > 0)
                     {
-                        string updateRejeQty = @"
+                        string updateLog = @"
 UPDATE WORKORDER_PRODUCTION_LOG
-SET REJE_QTY    = @RejectQty,
+SET REJE_QTY    = @RejeQty,
+    OK_QTY      = @OkQty,
     [TIMESTAMP] = GETDATE(),
     USERSTAMP   = @User,
- STATUS = 'Closed'
+    STATUS      = @Status
 WHERE LOG_ID = @LogID AND WO_NO = @WONo AND PART_NO = @PartNo";
 
-                        using (SqlCommand cmd = new SqlCommand(updateRejeQty, con, transaction))
+                        using (SqlCommand cmd = new SqlCommand(updateLog, con, transaction))
                         {
-                            cmd.Parameters.AddWithValue("@RejectQty", newRejectedQty);
+                            cmd.Parameters.AddWithValue("@RejeQty", newRejectTotal);
+                            cmd.Parameters.AddWithValue("@OkQty", newOkTotal);
                             cmd.Parameters.AddWithValue("@User", lbusername.Text ?? "QC_USER");
+                            cmd.Parameters.AddWithValue("@Status", newStatus);
                             cmd.Parameters.AddWithValue("@LogID", logId);
                             cmd.Parameters.AddWithValue("@WONo", woNo);
                             cmd.Parameters.AddWithValue("@PartNo", partNo);
@@ -272,9 +291,8 @@ WHERE LOG_ID = @LogID AND WO_NO = @WONo AND PART_NO = @PartNo";
                         }
                     }
 
-                    // ── 4. Insert FG_QUALITY_INSPECTION if rejected > 0 ──────
-                    //if (newRejectedQty > 0)
-                    if (true)
+                    // ── 3. Insert FG_QUALITY_INSPECTION for this session's rejection ──
+                    if (enteredRejectQty > 0)
                     {
                         string insertQuery = @"
                             INSERT INTO FG_QUALITY_INSPECTION
@@ -285,7 +303,7 @@ WHERE LOG_ID = @LogID AND WO_NO = @WONo AND PART_NO = @PartNo";
                         using (SqlCommand cmd = new SqlCommand(insertQuery, con, transaction))
                         {
                             cmd.Parameters.AddWithValue("@ITEM_NO", partNo);
-                            cmd.Parameters.AddWithValue("@REJECTED_QTY", newRejectedQty);
+                            cmd.Parameters.AddWithValue("@REJECTED_QTY", enteredRejectQty);
                             cmd.Parameters.AddWithValue("@USERSTAMP", Session["username"]?.ToString() ?? "SYSTEM");
                             cmd.Parameters.AddWithValue("@REMARKS", string.IsNullOrEmpty(qcRemarks) ? (object)DBNull.Value : qcRemarks);
                             cmd.Parameters.Add("@IMAGE_PATH", SqlDbType.VarBinary, -1).Value = imageBytes ?? (object)DBNull.Value;
@@ -294,10 +312,10 @@ WHERE LOG_ID = @LogID AND WO_NO = @WONo AND PART_NO = @PartNo";
                         }
                     }
 
-                    // ── 5. Update Stock & Ledger if accepted > 0 ─────────────
-                    if (acceptedQty > 0)
+                    // ── 4. Update Stock & Ledger for this session's OK Qty only ─
+                    if (enteredOkQty > 0)
                     {
-                        UpdateStockAndLedger(partNo, acceptedQty, con, transaction);
+                        UpdateStockAndLedger(partNo, enteredOkQty, con, transaction);
                     }
                 }
 
@@ -306,7 +324,7 @@ WHERE LOG_ID = @LogID AND WO_NO = @WONo AND PART_NO = @PartNo";
 
                 transaction.Commit();
 
-                lbalert.Text = "QC Completed Successfully! Stock Updated.";
+                lbalert.Text = "QC Saved Successfully! Stock Updated.";
                 lbalert.ForeColor = System.Drawing.Color.Green;
                 lbalert.CssClass = "blinking-text";
 

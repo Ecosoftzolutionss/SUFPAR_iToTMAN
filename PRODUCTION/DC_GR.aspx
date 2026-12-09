@@ -91,9 +91,23 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="x_panel">
-                    <div class="row">
+<div class="row">
     <br />
-    <!-- First: PO No -->
+    <!-- 1. Company No/Name -->
+    <div class="col-lg-3">
+        <div class="form-group row">
+            <label for="ddlcomidname" class="col-sm-5 col-form-label required">Company No/Name</label>
+            <div class="col-sm-7">
+                <asp:DropDownList ID="ddlcomidname" runat="server" CssClass="form-control" 
+                    AutoPostBack="true"
+                    OnSelectedIndexChanged="ddlcomidname_SelectedIndexChanged" 
+                    TabIndex="1">
+                </asp:DropDownList>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. PO No -->
     <div class="col-lg-3">
         <div class="form-group row">
             <label for="ddlpono" class="col-sm-5 col-form-label">PO No</label>
@@ -104,75 +118,65 @@
                     CssClass="form-control"
                     AutoPostBack="true"
                     OnSelectedIndexChanged="ddlpono_SelectedIndexChanged"
-                    TabIndex="1">
+                    TabIndex="2">
                 </asp:DropDownList>
             </div>
         </div>
     </div>
 
-    <!-- Next: Part Number/Name -->
+    <!-- 3. Part Number/Name -->
     <div class="col-lg-3">
         <div class="form-group row">
             <label for="ddlPartno_name" class="col-sm-5 col-form-label required">Part Number/Name</label>
             <div class="col-sm-7">
-                <asp:DropDownList runat="server" class="form-control" ID="ddlPartno_name" AutoPostBack="true" OnSelectedIndexChanged="ddlPartno_name_SelectedIndexChanged" TabIndex="2">
+                <asp:DropDownList runat="server" class="form-control" ID="ddlPartno_name" 
+                    AutoPostBack="true" 
+                    OnSelectedIndexChanged="ddlPartno_name_SelectedIndexChanged" 
+                    TabIndex="3">
                     <asp:ListItem Value="Select partno">Select PartNo</asp:ListItem>
                 </asp:DropDownList>
             </div>
         </div>
     </div>
 
-    <!-- Next: Vehicle No -->
+    <!-- 4. Vehicle No -->
     <div class="col-lg-3">
         <div class="form-group row">
             <label for="txtvechicleno" class="col-sm-5 col-form-label required">Vehicle No</label>
             <div class="col-sm-7">
-                <asp:TextBox runat="server" class="form-control" ID="txtvechicleno" TabIndex="3"></asp:TextBox>
-            </div>
-        </div>
-    </div>
-
-    <!-- Next: DC/Inv No -->
-    <div class="col-lg-3">
-        <div class="form-group row">
-            <label for="txtdcinvoiceno" class="col-sm-5 col-form-label required">DC/Inv No</label>
-            <div class="col-sm-7">
-                <asp:TextBox runat="server" class="form-control" ID="txtdcinvoiceno" TabIndex="4"></asp:TextBox>
+                <asp:TextBox runat="server" class="form-control" ID="txtvechicleno" TabIndex="4"></asp:TextBox>
             </div>
         </div>
     </div>
 </div>
 
 <div class="row">
-    <!-- Next: DC/Inv Date -->
+    <!-- 5. DC/Inv No -->
+    <div class="col-lg-3">
+        <div class="form-group row">
+            <label for="txtdcinvoiceno" class="col-sm-5 col-form-label required">DC/Inv No</label>
+            <div class="col-sm-7">
+                <asp:TextBox runat="server" class="form-control" ID="txtdcinvoiceno" TabIndex="5"></asp:TextBox>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. DC/Inv Date -->
     <div class="col-lg-3">
         <div class="form-group row">
             <label for="txtinvdcdate" class="col-sm-5 col-form-label required">DC/Inv Date</label>
             <div class="col-sm-7">
-                <asp:TextBox runat="server" class="form-control" ID="txtinvdcdate" TabIndex="5" TextMode="Date"></asp:TextBox>
+                <asp:TextBox runat="server" class="form-control" ID="txtinvdcdate" TabIndex="6" TextMode="Date"></asp:TextBox>
             </div>
         </div>
     </div>
 
-    <!-- Next: Company Name Dropdown -->
-    <div class="col-lg-3">
-        <div class="form-group row">
-            <label for="ddlcomidname" class="col-sm-5 col-form-label required">Company No/Name</label>
-            <div class="col-sm-7">
-                <asp:DropDownList ID="ddlcomidname" runat="server" CssClass="form-control" 
-                    AutoPostBack="true"
-    OnSelectedIndexChanged="ddlcomidname_SelectedIndexChanged" TabIndex="6">
-                </asp:DropDownList>
-            </div>
-        </div>
-    </div>
-
-    <!-- Company Name Label (display) -->
+    <!-- Company Name Label -->
     <div class="col-lg-3">
         <div class="form-group row">
             <label class="col-sm-5 col-form-label">Company Name :</label>
             <div class="col-sm-7">
-                <asp:Label ID="compname" runat="server" Text="" Style="font-size: 16px; color: #007bff;"></asp:Label>
+                <asp:Label ID="compname" runat="server" Text="" Style="font-size: 16px; color: #007bff; font-weight: 600;"></asp:Label>
             </div>
         </div>
     </div>
@@ -182,7 +186,8 @@
         <div class="form-group row" runat="server" id="execis">
             <label for="txtexcise" class="col-sm-5 col-form-label">Excise Duty</label>
             <div class="col-sm-7">
-                <asp:TextBox runat="server" class="form-control" ID="txtexcise" TabIndex="7" Text="0" onkeypress="return (event.charCode == 8 || event.charCode == 13 || event.charCode == 46) ? true : (event.charCode >= 48 && event.charCode <= 57);"></asp:TextBox>
+                <asp:TextBox runat="server" class="form-control" ID="txtexcise" TabIndex="7" Text="0"
+                    onkeypress="return (event.charCode == 8 || event.charCode == 13 || event.charCode == 46) ? true : (event.charCode >= 48 && event.charCode <= 57);"></asp:TextBox>
             </div>
         </div>
     </div>
@@ -508,6 +513,11 @@
                                  
             <asp:Label ID="lbldep" runat="server" Visible="false"></asp:Label>
             <asp:Label ID="lbldiv" runat="server" Visible="false"></asp:Label>
+                                    <script type="text/javascript">
+                                        function hideSaveButton() {
+                                            document.getElementById('<%= Save.ClientID %>').style.display = 'none';
+                                        }
+                                    </script>
                     <script>
                         function showModal() {
                             var myModal = new bootstrap.Modal(document.getElementById('boxModal'), {});
@@ -637,10 +647,6 @@
                 }
             </script>
 
-                                <script type="text/javascript">
-                                    function hideSaveButton() {
-                                        document.getElementById('<%= Save.ClientID %>').style.display = 'none';
-                                    }
-                                </script>
+
 </asp:Content>
 

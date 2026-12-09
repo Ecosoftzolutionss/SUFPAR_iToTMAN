@@ -36,6 +36,69 @@
         .nowrap {
             white-space: nowrap;
         }
+        /* Stop the template's JS from forcing a tall min-height on this page */
+        .right_col.qc-page {
+            min-height: 0 !important;
+            height: auto !important;
+            padding-bottom: 20px;
+        }
+
+        .dataTables_wrapper {
+            width: 100%;
+            max-width: 100%;
+            margin-bottom: 0;
+        }
+
+        .file-upload-wrapper {
+            width: 100%;
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .selected-file-name {
+            display: block;
+            margin-top: 5px;
+            color: #005BAC;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        /* ===== Open QC grid: scroll inside the grid only ===== */
+.qc-grid-scroll {      /* ~10 rows visible, rest scrolls */
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid #ddd;
+}
+
+.qc-grid-scroll table {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+/* Sticky header while scrolling */
+.qc-grid-scroll table th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #005BAC;
+    color: white;
+    white-space: nowrap;
+}
+
+/* ===== History grid (DataTables) ===== */
+.dataTables_scrollBody {
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+}
+
+#<%= gvQCHistory.ClientID %> {
+    width: 100% !important;
+}
     </style>
     <!-- Top Navigation - Same as GR Page -->
     <div class="top_nav">
@@ -56,10 +119,11 @@
             </nav>
         </div>
     </div>
-    <div class="right_col" role="main">
+    <%--<div class="right_col" role="main">
         <div class="row">
             <div class="col-md-12">
-                <div class="x_panel">
+                <div class="x_panel">--%>
+        <div class="right_col qc-page" role="main">
                     <div class="x_content">
                         <!-- Blinking Alert -->
                         <div class="text-center mt-3">
@@ -67,7 +131,8 @@
                         </div>
                         <br />
                         <!-- Quality Check Grid Only -->
-                        <div style="overflow-x: auto;">
+                        <%--<div style="overflow-x: auto;">--%>
+                        <div class="qc-grid-scroll">
                             <asp:GridView ID="Qtycheck" runat="server" AutoGenerateColumns="false"
                                 CssClass="mydatagrid MOT" Width="100%" HeaderStyle-CssClass="header">
                                 <Columns>
@@ -125,15 +190,23 @@
                                                 TextMode="MultiLine" Rows="2"></asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="FILE UPLOAD (PDF Only)" ItemStyle-Width="200px">
-                                        <ItemTemplate>
+                                    <asp:TemplateField HeaderText="FILE UPLOAD (PDF Only)" ItemStyle-Width="220px">
+                                    <ItemTemplate>
+                                        <div class="file-upload-wrapper">
+
                                             <asp:FileUpload ID="fuImage" runat="server"
                                                 CssClass="form-control"
-                                                accept="application/pdf"
-                                                ToolTip="Upload PDF file only" />
+                                                accept=".pdf,application/pdf"
+                                                ToolTip="Upload PDF file only"
+                                                onchange="showSelectedFileName(this)" />
+
+                                            <div class="selected-file-name"></div>
+
                                             <asp:Label ID="lblImagePath" runat="server" Visible="false"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
+
+                                        </div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
 
                                                                         <asp:TemplateField HeaderText="COMPANY NAME" ItemStyle-Width="130px">
                                         <ItemTemplate>
@@ -167,7 +240,7 @@
                         <br />
                         <%--<h4>Rejected Details / QC History</h4>--%>
                         <!-- New Table with DataTables -->
-                        <div style="overflow-x: auto;">
+                        <div <%--style="overflow-x: auto;"--%>>
                             <asp:GridView ID="gvQCHistory" runat="server"
                                 AutoGenerateColumns="False"
                                 CssClass="table table-striped table-bordered MOT nowrap"
@@ -209,9 +282,9 @@
                         <%--// --%>
                     </div>
                 </div>
-            </div>
+          <%--  </div>
         </div>
-    </div>
+    </div>--%>
 
                             <script type="text/javascript">
                                 function hideSaveButton() {
@@ -231,15 +304,143 @@
     </script>
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <link href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" rel="stylesheet" />
+  <%-- <script type="text/javascript">
+       $(document).ready(function () {
+           $('#<%= gvQCHistory.ClientID %>').DataTable({
+            lengthChange: true,
+            lengthMenu: [[10, 15, -1], [10, 15, "All"]],
+            searching: true,
+            ordering: true,
+            paging: true
+        });
+    });
+   </script>--%>
+
     <script type="text/javascript">
         $(document).ready(function () {
-            $('#<%= gvQCHistory.ClientID %>').DataTable({
-                lengthChange: true,
-                lengthMenu: [[10, 15, -1], [10, 15, "All"]],
-                searching: true,
-                ordering: true,
-                paging: true
-            });
+
+            var table = document.getElementById('<%= gvQCHistory.ClientID %>');
+        if (!table) { return; }
+
+        // Skip the "No Records Found" placeholder row
+        var firstCell = table.querySelector('tbody tr td');
+        if (firstCell && firstCell.hasAttribute('colspan')) { return; }
+
+        // Measure the real height of the first 10 rows
+        var rows = table.querySelectorAll('tbody tr');
+        var tenRowsHeight = 0;
+        for (var i = 0; i < Math.min(10, rows.length); i++) {
+            tenRowsHeight += rows[i].offsetHeight;
+        }
+
+        var dt = $(table).DataTable({
+            lengthChange: true,
+            lengthMenu: [[10, 15, -1], [10, 15, "All"]],
+            pageLength: 10,
+            searching: true,
+            ordering: true,
+            paging: true,
+            scrollY: tenRowsHeight + "px",   // exactly 10 rows tall
+            scrollX: true,
+            scrollCollapse: true,
+            autoWidth: false,
+            responsive: false
+        });
+
+        $(window).on('load', function () {
+            dt.columns.adjust();
+        });
+    });
+    </script>
+
+    <script type="text/javascript">
+        $(window).on('load', function () {
+            var wrap = document.querySelector('.qc-grid-scroll');
+            if (!wrap) { return; }
+
+            var tbl = wrap.querySelector('table');
+            if (!tbl || tbl.rows.length < 2) { return; }
+
+            var headerHeight = tbl.rows[0].offsetHeight;
+            var maxDataRows = Math.min(10, tbl.rows.length - 1);
+
+            var rowsHeight = 0;
+            for (var i = 1; i <= maxDataRows; i++) {
+                rowsHeight += tbl.rows[i].offsetHeight;
+            }
+
+            // header + 10 rows; anything beyond scrolls inside the grid
+            wrap.style.maxHeight = (headerHeight + rowsHeight + 2) + "px";
         });
     </script>
+    <%--<script type="text/javascript">
+        $(document).ready(function () {
+
+            var table = document.getElementById('<%= gvQCHistory.ClientID %>');
+        if (!table) { return; }
+
+        if ($.fn.DataTable.isDataTable(table)) {
+            $(table).DataTable().destroy();
+        }
+
+        var dt = $(table).DataTable({
+            lengthChange: true,
+            lengthMenu: [[10, 15, -1], [10, 15, "All"]],
+            searching: true,
+            ordering: true,
+            paging: true,
+            autoWidth: false
+        });
+
+        // Re-align header/body widths once everything has loaded
+        $(window).on('load', function () {
+            dt.columns.adjust();
+        });
+    });
+    </script>--%>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            var table = document.getElementById('<%= gvQCHistory.ClientID %>');
+        if (!table) { return; }
+
+        // Skip the "No Records Found" placeholder row (colspan breaks DataTables)
+        var firstCell = table.querySelector('tbody tr td');
+        if (firstCell && firstCell.hasAttribute('colspan')) { return; }
+
+        if ($.fn.DataTable.isDataTable(table)) {
+            $(table).DataTable().destroy();
+        }
+
+        var dt = $(table).DataTable({
+            lengthChange: true,
+            lengthMenu: [[10, 15, -1], [10, 15, "All"]],
+            searching: true,
+            ordering: true,
+            paging: true,
+            scrollY: "420px",
+            scrollX: true,
+            scrollCollapse: true,
+            autoWidth: false,
+            responsive: false
+        });
+
+        $(window).on('load', function () {
+            dt.columns.adjust();
+        });
+    });
+    </script>
+    <script type="text/javascript">
+        function showSelectedFileName(input) {
+
+            var fileNameDiv = input.parentElement.querySelector(".selected-file-name");
+
+            if (input.files && input.files.length > 0) {
+                fileNameDiv.textContent = input.files[0].name;
+            } else {
+                fileNameDiv.textContent = "";
+            }
+        }
+</script>
 </asp:Content>

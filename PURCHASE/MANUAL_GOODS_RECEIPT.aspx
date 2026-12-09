@@ -283,8 +283,9 @@
                     <%--  Adding item names --%>
                     <div style="text-align: center;">
 
-                        <asp:Button runat="server" Text="Add" ID="Add" class="btn SaveButton btn1" Visible="false" TabIndex="13" OnClick="Add_Click" />
-                        <asp:Button ID="clear" runat="server" Text="Clear" Visible="false" TabIndex="9" CssClass="btn ClearButton btn1" UseSubmitBehavior="false" OnClick="Clear_Click"/>
+                        <asp:Button runat="server" Text="Add" ID="Add" class="btn SaveButton btn1" Visible="false" TabIndex="13" OnClick="Add_Confirm_Click" />
+<asp:Button ID="clear" runat="server" Text="Clear" Visible="false" TabIndex="9" CssClass="btn ClearButton btn1" UseSubmitBehavior="false" OnClick="Clear_Click"/>
+<asp:Button ID="btnEditPopup" runat="server" Text="Edit" Style="display:none" UseSubmitBehavior="false" CausesValidation="false" OnClick="btnEditPopup_Click" />
                     </div>
                     <%--<div class="row">
                         <div class="col-md-5" style="text-align: center">
@@ -553,7 +554,12 @@
                                             <asp:BoundField DataField="ACTUAL_QTY" HeaderText="ACTUAL QTY" />
                                     <asp:TemplateField HeaderText="ACTION" SortExpression="">
                                         <ItemTemplate>
-<asp:LinkButton runat="server" CommandName="Reprint" OnCommand="Reprint_Command" CommandArgument='<%# Eval("GR_NO") + "," + Eval("PART_NO")  %>' ToolTip="RePrint" Style="padding: 10px; color: Green"><i class="fa fa-print"></i></asp:LinkButton>
+<asp:LinkButton runat="server" CommandName="Reprint" OnCommand="Reprint_Command"
+    CommandArgument='<%# Eval("GR_NO") + "," + Eval("PART_NO") %>'
+    OnClientClick="document.forms[0].target='_blank'; setTimeout(function(){ document.forms[0].target=''; }, 1000);"
+    ToolTip="RePrint" Style="padding: 10px; color: Green">
+    <i class="fa fa-print"></i>
+</asp:LinkButton>
 <%-- <asp:LinkButton runat="server" CommandName="Reprint" OnCommand="BoxQuantity_Command" 
                             CommandArgument='<%# Eval("GR_NO") + "," + Eval("PART_NO") + "," + Eval("ACTUAL_QTY")%>' 
                             ToolTip="RePrint" Style="padding: 10px; color: darkblue"><i class="fa-solid fa-box"></i></asp:LinkButton>--%>
@@ -639,6 +645,64 @@
             <div class="modal-footer">
                 <asp:Button ID="btnClose" runat="server" Text="Close" CssClass="btn btn-secondary" data-bs-dismiss="modal" />
                 <asp:Button ID="btnSave" runat="server" Text="Save" CssClass="btn btn-primary" OnClick="btnSave_Click" />
+            </div>
+        </div>
+    </div>
+</div>
+
+
+            <div class="modal fade" id="confirmGRModal" tabindex="-1" role="dialog" aria-labelledby="confirmGRLabel" aria-hidden="true"
+     data-backdrop="static" data-keyboard="false" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmGRLabel">Confirm Goods Receipt</h5>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3"><b>Please verify the entered Goods Receipt details.</b></p>
+
+                <div id="cgrWarn" class="alert alert-danger" style="display:none"></div>
+
+                <table class="table table-sm table-bordered">
+                    <tr>
+                        <th style="width:20%">Supplier</th><td id="cgrSupplier"></td>
+                        <th style="width:20%">Vehicle No</th><td id="cgrVehicle"></td>
+                    </tr>
+                    <tr>
+                        <th>DC/Inv No</th><td id="cgrDcNo"></td>
+                        <th>DC/Inv Date</th><td id="cgrDcDate"></td>
+                    </tr>
+                    <tr>
+                        <th>Price Charges</th><td id="cgrPrice"></td>
+                        <th>Store</th>
+                        <td id="cgrStoreRow">
+                            <select id="cgrStore" class="form-control form-control-sm"></select>
+                            <small id="cgrStoreErr" class="text-danger" style="display:none">Please select a Store.</small>
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="overflow:auto">
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr style="background:#005BAC;color:#fff">
+                                <th>S.NO</th><th>PO NO</th><th>PART NO</th><th>PART NAME</th>
+                                <th>PO QTY</th><th>RATE</th><th>INV/DC QTY</th><th>ACTUAL QTY</th><th>TOTAL AMOUNT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cgrItems"></tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="8" style="text-align:right">Grand Total (incl. tax &amp; price charges)</th>
+                                <th id="cgrGrand" style="color:#d32f2f"></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="cgrEdit" class="btn ClearButton">Edit</button>
+                <button type="button" id="cgrSave" class="btn SaveButton">Save</button>
             </div>
         </div>
     </div>
@@ -947,6 +1011,99 @@
 
                     printNextPDF(); // Start printing the first PDF
                 }
+            </script>
+
+            <script type="text/javascript">
+                function cgrFmtDate(v) {
+                    if (!v) return '';
+                    var p = v.split('-');
+                    return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : v;
+                }
+                function cgrVal(td) { return $.trim($(td).find('input').val() || ''); }
+
+                function showConfirmGR() {
+                    var $m = $('#confirmGRModal');
+                    if ($m.length === 0) return;
+
+                    var dcNo = $.trim($('#<%= txtdcinvoiceno.ClientID %>').val());
+        var dcDate = $.trim($('#<%= txtinvdcdate.ClientID %>').val());
+
+        $('#cgrSupplier').text($.trim($('#<%= compname.ClientID %>').text()));
+        $('#cgrVehicle').text($.trim($('#<%= txtvechicleno.ClientID %>').val()));
+        $('#cgrDcNo').text(dcNo);
+        $('#cgrDcDate').text(cgrFmtDate(dcDate));
+        $('#cgrPrice').text($.trim($('#<%= txtprice.ClientID %>').val()));
+
+        // Items: read from the already-rendered "adddetails" grid
+        var $body = $('#cgrItems').empty();
+        var grand = '';
+        var table = document.getElementById('<%= adddetails.ClientID %>');
+        if (table) {
+            var n = 0;
+            for (var i = 0; i < table.rows.length; i++) {
+                var r = table.rows[i];
+                if ($(r).find('input').length === 0) continue;   // skips header and Grand Total footer
+                var c = r.cells;
+                n++;
+                var $tr = $('<tr>');
+                $.each([n, cgrVal(c[1]), cgrVal(c[2]), cgrVal(c[3]), cgrVal(c[4]),
+                           cgrVal(c[5]), cgrVal(c[6]), cgrVal(c[7]), cgrVal(c[11])], function (_, v) {
+                    $tr.append($('<td>').text(v));
+                });
+                $body.append($tr);
+            }
+            var last = table.rows[table.rows.length - 1];
+            if (last && $(last).find('input').length === 0 && last.cells.length > 12) {
+                grand = $.trim(last.cells[12].innerText);
+            }
+        }
+        $('#cgrGrand').text(grand);
+
+        // Store list copied from existing ddlStore
+        var ddl = document.getElementById('<%= ddlStore.ClientID %>');
+        var $s = $('#cgrStore').empty();
+        if (ddl) {
+            for (var k = 0; k < ddl.options.length; k++) {
+                $s.append($('<option>').val(ddl.options[k].value).text(ddl.options[k].text));
+            }
+            $s.prop('selectedIndex', ddl.selectedIndex < 0 ? 0 : ddl.selectedIndex);
+            $('#cgrStoreRow').show();
+        }
+        $('#cgrStoreErr').hide();
+
+        // Warn (and block Save) if mandatory header fields are empty
+        var warn = [];
+        if (!dcNo) warn.push('DC/Invoice No is empty');
+        if (!dcDate) warn.push('DC/Invoice Date is empty');
+        if (warn.length) {
+            $('#cgrWarn').text(warn.join(' | ') + ' - click Edit and fill it in.').show();
+        } else {
+            $('#cgrWarn').hide();
+        }
+        $('#cgrSave').prop('disabled', warn.length > 0);
+
+        $m.appendTo('body');   // avoids theme stacking/z-index problems
+        $m.modal('show');
+    }
+
+    $(document).on('click', '#cgrEdit', function () {
+        $('#confirmGRModal').modal('hide');
+        var b = document.getElementById('<%= btnEditPopup.ClientID %>');
+        if (b) b.click();                 // server: removes rows from the last Add, nothing saved
+    });
+
+    $(document).on('click', '#cgrSave', function () {
+        var ddl = document.getElementById('<%= ddlStore.ClientID %>');
+        if (ddl) {
+            var idx = $('#cgrStore')[0].selectedIndex;
+            if (idx <= 0) { $('#cgrStoreErr').show(); return; }
+            ddl.selectedIndex = idx;
+            $(ddl).trigger('change');     // refresh select2 display
+        }
+        $('#confirmGRModal').modal('hide');
+        var s = document.getElementById('<%= Save.ClientID %>');
+        if (s) s.click();                 // runs your existing Save_Click
+    });
             </script>
 </asp:Content>
 

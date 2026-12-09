@@ -37,11 +37,17 @@ namespace IERP
 
             DateTime? fromDate = string.IsNullOrEmpty(txtFromDate.Text)
                 ? (DateTime?)null
-                : DateTime.Parse(txtFromDate.Text);
+                : DateTime.Parse(txtFromDate.Text).Date;
 
             DateTime? toDate = string.IsNullOrEmpty(txtToDate.Text)
                 ? (DateTime?)null
-                : DateTime.Parse(txtToDate.Text);
+                : DateTime.Parse(txtToDate.Text).Date;
+
+            // Validate date range
+            if (fromDate.HasValue && toDate.HasValue && fromDate.Value > toDate.Value)
+            {
+                return;
+            }
 
             LoadInvoiceGrid(customerIds, partNo, fromDate, toDate);
         }
@@ -66,6 +72,7 @@ namespace IERP
             string sql = @"
 SELECT
     I.S_INVOICE_NO     AS InvoiceNo,
+    I.PREFIX_INVOICE_NO AS PrefixInvoiceNo,
     M.INVOICE_DATE     AS InvoiceDate,
     I.COMP_ID          AS CompanyID,
     I.COMP_NAME        AS CompanyName,
@@ -84,14 +91,23 @@ SELECT
     M.STATUS
 FROM dbo.INVOICE I
 INNER JOIN dbo.MULTI_PART_DETAILS M
-    ON M.INVOICE_NO = I.S_INVOICE_NO
+    ON M.INVOICE_NO = I.S_INVOICE_NO AND M.INVOICE_DATE = I.INVOICE_DATE
 WHERE I.INV_STATUS <> 'REJECTED'
+
   AND (@PART_NO = '' OR M.PART_NO = @PART_NO)
-  AND (@FROMDATE IS NULL OR M.INVOICE_DATE >= @FROMDATE)
-  AND (@TODATE IS NULL OR M.INVOICE_DATE <= @TODATE)
+
+  AND (
+        @FROMDATE IS NULL
+        OR M.INVOICE_DATE >= @FROMDATE
+      )
+
+  AND (
+        @TODATE IS NULL
+        OR M.INVOICE_DATE < DATEADD(DAY, 1, @TODATE)
+      )
 ";
 
-            // 🔹 Dynamic CUSTOMER filter
+            // Customer filter
             List<string> customerIdList = new List<string>();
 
             if (!string.IsNullOrEmpty(customerIds))
@@ -99,18 +115,23 @@ WHERE I.INV_STATUS <> 'REJECTED'
                 customerIdList = customerIds
                     .Split(',')
                     .Select(x => x.Trim())
-                    .Where(x => x != "")
+                    .Where(x => !string.IsNullOrEmpty(x))
                     .ToList();
 
                 if (customerIdList.Count > 0)
                 {
                     sql += " AND I.COMP_ID IN (";
+
                     for (int i = 0; i < customerIdList.Count; i++)
                     {
                         sql += "@CUST" + i;
+
                         if (i < customerIdList.Count - 1)
+                        {
                             sql += ",";
+                        }
                     }
+
                     sql += ")";
                 }
             }
@@ -120,33 +141,49 @@ WHERE I.INV_STATUS <> 'REJECTED'
             using (SqlConnection con = new SqlConnection(conStr))
             using (SqlCommand cmd = new SqlCommand(sql, con))
             {
+                // Part
                 cmd.Parameters.Add("@PART_NO", SqlDbType.VarChar).Value =
-                    string.IsNullOrEmpty(partNo) ? "" : partNo;
+                    string.IsNullOrEmpty(partNo)
+                        ? ""
+                        : partNo.Trim();
 
+                // From Date
                 cmd.Parameters.Add("@FROMDATE", SqlDbType.DateTime).Value =
-                    fromDate.HasValue ? (object)fromDate.Value : DBNull.Value;
+                    fromDate.HasValue
+                        ? (object)fromDate.Value.Date
+                        : DBNull.Value;
 
+                // To Date
                 cmd.Parameters.Add("@TODATE", SqlDbType.DateTime).Value =
-                    toDate.HasValue ? (object)toDate.Value : DBNull.Value;
+                    toDate.HasValue
+                        ? (object)toDate.Value.Date
+                        : DBNull.Value;
 
-                // 🔹 Add dynamic customer parameters
+                // Customer parameters
                 for (int i = 0; i < customerIdList.Count; i++)
                 {
-                    cmd.Parameters.AddWithValue("@CUST" + i, customerIdList[i]);
+                    cmd.Parameters.Add("@CUST" + i, SqlDbType.VarChar).Value =
+                        customerIdList[i];
                 }
 
-                SqlDataAdapter da = new SqlDataAdapter(cmd);
                 DataTable dt = new DataTable();
-                da.Fill(dt);
+
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    da.Fill(dt);
+                }
 
                 GridDetail.ShowHeaderWhenEmpty = true;
+
                 GridDetail.DataSource = dt;
                 GridDetail.DataBind();
+
                 GridDetail.UseAccessibleHeader = true;
 
                 if (GridDetail.HeaderRow != null)
                 {
-                    GridDetail.HeaderRow.TableSection = TableRowSection.TableHeader;
+                    GridDetail.HeaderRow.TableSection =
+                        TableRowSection.TableHeader;
                 }
 
                 ScriptManager.RegisterStartupScript(

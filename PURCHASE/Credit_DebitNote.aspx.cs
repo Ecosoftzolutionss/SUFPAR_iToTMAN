@@ -21,6 +21,7 @@ using System.Web.UI.WebControls;
 using System.Windows.Controls;
 using Label = System.Web.UI.WebControls.Label;
 using System.Text.RegularExpressions;
+using System.IO;
 
 
 namespace IERP.PURCHASE
@@ -2324,6 +2325,7 @@ WHERE GR.PART_NO = '" + partNo + @"'
             InvoiceTable.Columns.Add(new DataColumn("EX1", typeof(string)));
             InvoiceTable.Columns.Add(new DataColumn("EX2", typeof(string)));
             InvoiceTable.Columns.Add(new DataColumn("EX3", typeof(string)));
+            InvoiceTable.Columns.Add(new DataColumn("EX4", typeof(byte[])));
 
             this.DsReport.Tables.Add(InvoiceTable);
 
@@ -2440,7 +2442,9 @@ WHERE GR.PART_NO = '" + partNo + @"'
                             string fullAddress = "";
                             string panNo = "";
                             string gstNo = "";
-                            string cinNo = "";
+                            string plantName = "";
+                            string logo = "";
+                            byte[] imageBytes = null;
 
                             string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
                             SqlDataReader rdr3 = Utilities.executeQuery(qry3);
@@ -2449,7 +2453,9 @@ WHERE GR.PART_NO = '" + partNo + @"'
                                 fullAddress = rdr3["ADDRESS"].ToString().Trim();
                                 panNo = $"PAN NO: {rdr3["PAN_NO"].ToString().Trim()}";
                                 gstNo = $"GSTIN NO: {rdr3["GST_NO"].ToString().Trim()}";
-                                cinNo = $"CIN NO: {rdr3["CIN_NO"].ToString().Trim()}";
+                                plantName = rdr3["PLANT_NAME"].ToString().Trim();
+                                logo = Server.MapPath(rdr3["ATTR1"].ToString().Trim());
+                                imageBytes = File.ReadAllBytes(logo);
                             }
                             rdr3.Close();
 
@@ -2460,7 +2466,7 @@ WHERE GR.PART_NO = '" + partNo + @"'
                                 serialno, PoNo, partNo, partName, HSNCode, UOM, rejectedQty, Rate, totalprice, totalamount,
                                 Sgstper, SgstRate, Cgstper, CgstRate, Igstper, IgstRate,
                                 totaltaxamount, totalInvoiceamount, vehicleNo, totalTaxWords, TotalInvoiceWords, invGrno,
-                                fullAddress, panNo, gstNo, cinNo
+                                fullAddress, panNo, gstNo, plantName, imageBytes
                             );
                         }
                     }
@@ -2618,6 +2624,8 @@ WHERE GR.PART_NO = '" + partNo + @"'
             InvoiceTable.Columns.Add(new DataColumn("EX1", typeof(string)));
             InvoiceTable.Columns.Add(new DataColumn("EX2", typeof(string)));
             InvoiceTable.Columns.Add(new DataColumn("EX3", typeof(string)));
+            InvoiceTable.Columns.Add(new DataColumn("EX4", typeof(byte[])));
+            
 
             this.DsReport.Tables.Add(InvoiceTable);
 
@@ -2717,7 +2725,9 @@ WHERE GR.PART_NO = '" + partNo + @"'
                     string fullAddress = "";
                     string panNo = "";
                     string gstNo = "";
-                    string cinNo = "";
+                    string plantName = "";
+                    string logo = "";
+                    byte[] imageBytes = null;
 
                     //string qry3 = "SELECT *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS FROM PLANT_MASTER;";
                     string qry3 = $@"SELECT TOP 1 *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS
@@ -2739,7 +2749,9 @@ WHERE GR.PART_NO = '" + partNo + @"'
                         fullAddress = rdr3["ADDRESS"].ToString().Trim();
                         panNo = $"PAN NO: {rdr3["PAN_NO"].ToString().Trim()}";
                         gstNo = $"GSTIN NO: {rdr3["GST_NO"].ToString().Trim()}";
-                        cinNo = $"CIN NO: {rdr3["CIN_NO"].ToString().Trim()}";
+                        plantName = rdr3["PLANT_NAME"].ToString().Trim();
+                        logo = Server.MapPath(rdr3["ATTR1"].ToString().Trim());
+                        imageBytes = File.ReadAllBytes(logo);
                     }
                     rdr3.Close();
 
@@ -2747,7 +2759,7 @@ WHERE GR.PART_NO = '" + partNo + @"'
                     InvoiceTable.Rows.Add(crdrno.ToString(), crdrdateTime, compname, Address1, Address2.ToString(), Address3.ToString(), GST.ToString(), State.ToString(), stateCode.ToString(),
                         delcompname.ToString(), delAddress1.ToString(), delAddress2.ToString(), delAddress3.ToString(), delGST.ToString(), delState.ToString(), delStateCode.ToString(), serialno, PoNo.ToString(),
                         partNo, partName, HSNCode, UOM, rejectedQty, Rate, totalprice, totalamount, Sgstper, SgstRate, Cgstper, CgstRate, Igstper, IgstRate,
-                        totaltaxamount, totalInvoiceamount, vehicleNo, totalTaxWords, TotalInvoiceWords, invGrno, fullAddress, panNo, gstNo, cinNo);
+                        totaltaxamount, totalInvoiceamount, vehicleNo, totalTaxWords, TotalInvoiceWords, invGrno, fullAddress, panNo, gstNo, plantName, imageBytes);
                 }
                 bindrdr.Close();
 

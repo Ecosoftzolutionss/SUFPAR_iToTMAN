@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="packages\PdfiumViewer.Native.x86_64.v8-xfa.2018.4.8.256\build\PdfiumViewer.Native.x86_64.v8-xfa.props" Condition="Exists('packages\PdfiumViewer.Native.x86_64.v8-xfa.2018.4.8.256\build\PdfiumViewer.Native.x86_64.v8-xfa.props')" />
   <Import Project="packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.props" Condition="Exists('packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.props')" />
   <Import Project="packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
@@ -194,6 +195,9 @@
     <Reference Include="OnBarcode.Barcode.WinForms">
       <HintPath>E:\HSMI_E2MS\Dll\OnBarcode.Barcode.WinForms.dll</HintPath>
     </Reference>
+    <Reference Include="PdfiumViewer, Version=2.13.0.0, Culture=neutral, PublicKeyToken=91e4789cfb0609e0, processorArchitecture=MSIL">
+      <HintPath>packages\PdfiumViewer.2.13.0.0\lib\net20\PdfiumViewer.dll</HintPath>
+    </Reference>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="QRCoder, Version=1.6.0.0, Culture=neutral, PublicKeyToken=c4ed5b9ae8358a28, processorArchitecture=MSIL">
@@ -296,9 +300,16 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Account\sufpar_background.png" />
+    <Content Include="App_Data\digital-certificate.txt" />
+    <Content Include="Cancel\PO_Cancel.aspx" />
+    <Content Include="Cancel\WORKORDER_CANCEL.aspx" />
     <Content Include="CREDIT_DEBIT_MANUAL.aspx" />
+    <Content Include="img\sufpar_background.png" />
     <Content Include="Maintenance\DAILY_MAINTENANCE_RECORD.aspx" />
     <Content Include="Maintenance\DAILY_MAINTENANCE_REPORT.aspx" />
+    <Content Include="Master\Plant_Image_View.aspx" />
+    <Content Include="REPORTS\MANUAL_PACKING_REPORT.aspx" />
     <Content Include="Master\Plant_Master.aspx" />
     <Content Include="PURCHASE\MANUAL_PACKING.aspx" />
     <Content Include="Master\HSN_CODE_MASTER.aspx" />
@@ -4286,6 +4297,8 @@
     <Content Include="REPORTS\VENDORGRN_REPORT.aspx" />
     <Content Include="REPORTS\WIP_Stock_Report.aspx" />
     <Content Include="REPORTS\WORKORDER_STATUS_REPORT.aspx" />
+    <Content Include="RoyalEnfieldPacking.aspx" />
+    <Content Include="REPORTS\ROYAL_ENFIELD_PACKING_REPORT.aspx" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -5404,6 +5417,10 @@
     <Content Include="Account\NewOut.rdlc" />
     <Content Include="img\Thumbs.db" />
     <Content Include="REPORTS\WIP_REPORT.aspx" />
+    <Content Include="App_Data\qz.pfx" />
+    <Content Include="LabelPrintHandler.ashx" />
+    <Content Include="Cancel\WorkOrderCancelHandler.ashx" />
+    <Content Include="Cancel\POCancelHandler.ashx" />
     <None Include="PurchaseOrder_DataSet.xsd">
       <Generator>MSDataSetGenerator</Generator>
       <LastGenOutput>PurchaseOrder_DataSet1.Designer.cs</LastGenOutput>
@@ -5423,6 +5440,9 @@
     <Content Include="PURCHASEREQ.xss">
       <DependentUpon>PURCHASEREQ.xsd</DependentUpon>
     </Content>
+    <Content Include="RoyalEnfieldPackingHandler.ashx" />
+    <Content Include="QZSign.ashx" />
+    <Content Include="PackingGridHandler.ashx" />
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
     <Content Include="Scripts\jquery-3.4.1.js" />
     <Content Include="Scripts\jquery-3.4.1.min.js" />
@@ -5471,12 +5491,35 @@
     <Content Include="Site.Mobile.Master" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Cancel\POCancelHandler.ashx.cs">
+      <DependentUpon>POCancelHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Cancel\PO_Cancel.aspx.cs">
+      <DependentUpon>PO_Cancel.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Cancel\PO_Cancel.aspx.designer.cs">
+      <DependentUpon>PO_Cancel.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Cancel\WorkOrderCancelHandler.ashx.cs">
+      <DependentUpon>WorkOrderCancelHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Cancel\WORKORDER_CANCEL.aspx.cs">
+      <DependentUpon>WORKORDER_CANCEL.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Cancel\WORKORDER_CANCEL.aspx.designer.cs">
+      <DependentUpon>WORKORDER_CANCEL.aspx</DependentUpon>
+    </Compile>
     <Compile Include="CREDIT_DEBIT_MANUAL.aspx.cs">
       <DependentUpon>CREDIT_DEBIT_MANUAL.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="CREDIT_DEBIT_MANUAL.aspx.designer.cs">
       <DependentUpon>CREDIT_DEBIT_MANUAL.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="LabelPrintHandler.ashx.cs">
+      <DependentUpon>LabelPrintHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Maintenance\DAILY_MAINTENANCE_RECORD.aspx.cs">
       <DependentUpon>DAILY_MAINTENANCE_RECORD.aspx</DependentUpon>
@@ -5491,6 +5534,23 @@
     </Compile>
     <Compile Include="Maintenance\DAILY_MAINTENANCE_REPORT.aspx.designer.cs">
       <DependentUpon>DAILY_MAINTENANCE_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Master\Plant_Image_View.aspx.cs">
+      <DependentUpon>Plant_Image_View.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Master\Plant_Image_View.aspx.designer.cs">
+      <DependentUpon>Plant_Image_View.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="QZSign.ashx.cs">
+      <DependentUpon>QZSign.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\MANUAL_PACKING_REPORT.aspx.cs">
+      <DependentUpon>MANUAL_PACKING_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\MANUAL_PACKING_REPORT.aspx.designer.cs">
+      <DependentUpon>MANUAL_PACKING_REPORT.aspx</DependentUpon>
     </Compile>
     <Compile Include="Master\Plant_Master.aspx.cs">
       <DependentUpon>Plant_Master.aspx</DependentUpon>
@@ -6623,6 +6683,26 @@
     <Compile Include="REPORTS\WORKORDER_STATUS_REPORT.aspx.designer.cs">
       <DependentUpon>WORKORDER_STATUS_REPORT.aspx</DependentUpon>
     </Compile>
+    <Compile Include="RoyalEnfieldPacking.aspx.cs">
+      <DependentUpon>RoyalEnfieldPacking.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="RoyalEnfieldPacking.aspx.designer.cs">
+      <DependentUpon>RoyalEnfieldPacking.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="REPORTS\ROYAL_ENFIELD_PACKING_REPORT.aspx.cs">
+      <DependentUpon>ROYAL_ENFIELD_PACKING_REPORT.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="REPORTS\ROYAL_ENFIELD_PACKING_REPORT.aspx.designer.cs">
+      <DependentUpon>ROYAL_ENFIELD_PACKING_REPORT.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PackingGridHandler.ashx.cs">
+      <DependentUpon>PackingGridHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="RoyalEnfieldPackingHandler.ashx.cs">
+      <DependentUpon>RoyalEnfieldPackingHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -6677,7 +6757,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="App_Data\" />
+    <Folder Include="UploadedLogos\" />
     <Folder Include="Uploads\" />
   </ItemGroup>
   <ItemGroup>
@@ -6704,6 +6784,7 @@
     <EmbeddedResource Include="Account\Material_PO.rdlc" />
     <Content Include="Account\GrLabel.rdlc" />
     <Content Include="Account\PACKING.rdlc" />
+    <Content Include="Account\BULLET.rdlc" />
     <EmbeddedResource Include="Account\PO - Copy.rdlc" />
     <EmbeddedResource Include="Account\PO.rdlc" />
     <EmbeddedResource Include="Account\PO1.rdlc" />
@@ -6745,6 +6826,7 @@
     <Error Condition="!Exists('packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
     <Error Condition="!Exists('packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.props'))" />
     <Error Condition="!Exists('packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.targets'))" />
+    <Error Condition="!Exists('packages\PdfiumViewer.Native.x86_64.v8-xfa.2018.4.8.256\build\PdfiumViewer.Native.x86_64.v8-xfa.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\PdfiumViewer.Native.x86_64.v8-xfa.2018.4.8.256\build\PdfiumViewer.Native.x86_64.v8-xfa.props'))" />
   </Target>
   <Import Project="packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.targets" Condition="Exists('packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.targets')" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

@@ -42,15 +42,6 @@ namespace IERP.PRODUCTION
         protected global::System.Web.UI.WebControls.DropDownList ddlPartNameNo;
 
         /// <summary>
-        /// txtRemarks control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtRemarks;
-
-        /// <summary>
         /// ddlDept control.
         /// </summary>
         /// <remarks>
@@ -69,6 +60,15 @@ namespace IERP.PRODUCTION
         protected global::System.Web.UI.WebControls.TextBox txtProdQty;
 
         /// <summary>
+        /// pnlLine control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlLine;
+
+        /// <summary>
         /// ddlLine control.
         /// </summary>
         /// <remarks>
@@ -78,13 +78,13 @@ namespace IERP.PRODUCTION
         protected global::System.Web.UI.WebControls.DropDownList ddlLine;
 
         /// <summary>
-        /// txtStartTime control.
+        /// pnlMachine control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtStartTime;
+        protected global::System.Web.UI.WebControls.Panel pnlMachine;
 
         /// <summary>
         /// ddlMachine control.
@@ -96,6 +96,15 @@ namespace IERP.PRODUCTION
         protected global::System.Web.UI.WebControls.DropDownList ddlMachine;
 
         /// <summary>
+        /// txtStartTime control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtStartTime;
+
+        /// <summary>
         /// txtEndTime control.
         /// </summary>
         /// <remarks>
@@ -103,6 +112,15 @@ namespace IERP.PRODUCTION
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtEndTime;
+
+        /// <summary>
+        /// txtRemarks control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtRemarks;
 
         /// <summary>
         /// lbalert control.

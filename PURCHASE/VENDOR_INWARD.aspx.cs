@@ -1904,6 +1904,8 @@ SET RECEIPT_QTY   = ISNULL(RECEIPT_QTY, 0)   + @ReceivedQty,
                 InvoiceTable.Columns.Add(new DataColumn("EX2", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX3", typeof(string)));
                 InvoiceTable.Columns.Add(new DataColumn("EX4", typeof(string)));
+                InvoiceTable.Columns.Add(new DataColumn("EX5", typeof(string)));
+                InvoiceTable.Columns.Add(new DataColumn("EX6", typeof(byte[])));
 
                 string fromcompanyname = "";
                 string range = "";
@@ -2043,6 +2045,9 @@ SET RECEIPT_QTY   = ISNULL(RECEIPT_QTY, 0)   + @ReceivedQty,
                     string div = "";
                     string commissionerate = "";
                     string gstNo = "";
+                    string plantName = "";
+                    string logo = "";
+                    byte[] imageBytes = null;
 
                     string qry3 = $@"SELECT TOP 1 *, CONCAT_WS(', ', FLAT_NO, STREET, LANDMARK, VILLAGE, DISTRICT, STATE) + ' - ' + ISNULL(PIN_CODE, '') AS ADDRESS
                         FROM PLANT_MASTER
@@ -2065,11 +2070,14 @@ SET RECEIPT_QTY   = ISNULL(RECEIPT_QTY, 0)   + @ReceivedQty,
                         div = rdr3["DIVISION"].ToString().Trim();
                         commissionerate = rdr3["COMMISSIONERATE"].ToString().Trim();
                         gstNo = rdr3["GST_NO"].ToString().Trim();
+                        plantName = rdr3["PLANT_NAME"].ToString().Trim();
+                        logo = Server.MapPath(rdr3["ATTR1"].ToString().Trim());
+                        imageBytes = File.ReadAllBytes(logo);
                     }
                     rdr3.Close();
 
                     InvoiceTable.Rows.Add(fromcompanyname.ToString().Trim(), range.ToString().Trim(), division.ToString().Trim(), commisionerate.ToString().Trim(), fromgstin.ToString().Trim(), compname.ToString().Trim(), ex11.ToString().Trim(), ex12.ToString().Trim(), ex14.ToString().Trim(), ex15.ToString().Trim(), ex16.ToString().Trim(), ex17.ToString().Trim(), ex18.ToString().Trim(), ex19.ToString().Trim(), ex20.ToString().Trim(), ex21.ToString().Trim(), ex22.ToString().Trim(), ex23.ToString().Trim(), ex24.ToString().Trim(), serialno.ToString().Trim(), ProductNo.ToString().Trim(), Description.ToString().Trim(), Qty.ToString().Trim(), Size.ToString().Trim(), HSNCode.ToString().Trim(), Rate.ToString().Trim(), Specification.ToString().Trim(), netweight.ToString().Trim(), GrossWgt.ToString().Trim(), TotalAmount.ToString().Trim(), CGST_Rate.ToString().Trim(), SGST_Rate.ToString().Trim(), IGST_Rate.ToString().Trim(), TotalCGSTAmout.ToString().Trim(), TotalSGSTAmount.ToString().Trim(), TotalIGSTAmount.ToString().Trim(), TotalNetAmount.ToString().Trim(), CONTAINER.ToString().Trim(), CONTAINER1.ToString().Trim(), CONTAINER2.ToString().Trim(), CONTAINER3.ToString().Trim(), CONTAINER4.ToString().Trim(),
-                        fullAddress, rng, div, commissionerate, gstNo);
+                        fullAddress, rng, div, commissionerate, gstNo, plantName, imageBytes);
                 }
                 rdr2.Close();
 

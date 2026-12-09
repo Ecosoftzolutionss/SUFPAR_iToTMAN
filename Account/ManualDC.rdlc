@@ -4240,21 +4240,6 @@
                   <PaddingBottom>2pt</PaddingBottom>
                 </Style>
               </Textbox>
-              <Image Name="Image3">
-                <Source>Embedded</Source>
-                <Value>SufparLoginPicsart</Value>
-                <Sizing>FitProportional</Sizing>
-                <Top>0.02226in</Top>
-                <Left>0.02951in</Left>
-                <Height>0.56106in</Height>
-                <Width>1.30729in</Width>
-                <ZIndex>63</ZIndex>
-                <Style>
-                  <Border>
-                    <Style>None</Style>
-                  </Border>
-                </Style>
-              </Image>
               <Textbox Name="Textbox15">
                 <CanGrow>true</CanGrow>
                 <KeepTogether>true</KeepTogether>
@@ -4262,32 +4247,51 @@
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value>SUFPAR AUTO TRIM COMPANY</Value>
+                        <Value>=Fields!EX5.Value</Value>
                         <Style>
                           <FontSize>12pt</FontSize>
                           <FontWeight>Bold</FontWeight>
                         </Style>
                       </TextRun>
                     </TextRuns>
-                    <Style />
+                    <Style>
+                      <TextAlign>Center</TextAlign>
+                    </Style>
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox14</rd:DefaultName>
                 <Top>0.02226in</Top>
-                <Left>2.80763in</Left>
+                <Left>1.40624in</Left>
                 <Height>0.25in</Height>
-                <Width>3.67156in</Width>
-                <ZIndex>64</ZIndex>
+                <Width>6.36479in</Width>
+                <ZIndex>63</ZIndex>
                 <Style>
                   <Border>
                     <Style>None</Style>
                   </Border>
+                  <VerticalAlign>Middle</VerticalAlign>
                   <PaddingLeft>2pt</PaddingLeft>
                   <PaddingRight>2pt</PaddingRight>
                   <PaddingTop>2pt</PaddingTop>
                   <PaddingBottom>2pt</PaddingBottom>
                 </Style>
               </Textbox>
+              <Image Name="Image2">
+                <Source>Database</Source>
+                <Value>=Fields!EX6.Value</Value>
+                <MIMEType>image/png</MIMEType>
+                <Sizing>Fit</Sizing>
+                <Top>0.05654cm</Top>
+                <Left>0.01811cm</Left>
+                <Height>1.5cm</Height>
+                <Width>3.41263cm</Width>
+                <ZIndex>64</ZIndex>
+                <Style>
+                  <Border>
+                    <Style>None</Style>
+                  </Border>
+                </Style>
+              </Image>
             </ReportItems>
             <DataElementOutput>ContentsOnly</DataElementOutput>
             <Top>0.16467in</Top>

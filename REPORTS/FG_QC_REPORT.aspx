@@ -87,16 +87,17 @@
         <asp:BoundField DataField="F_REMARK" HeaderText="REMARKS" />
 
         <asp:TemplateField HeaderText="QC PDF">
-            <ItemTemplate>
-                <asp:LinkButton
-                    ID="lnkViewPdf"
-                    runat="server"
-                    Text="View PDF"
-                    CommandName="DownloadQCPDF"
-                    CommandArgument='<%# Eval("FG_QC_NO") + "|" + Eval("PART_NO") %>'
-                    Visible='<%# Eval("IMAGE_PATH") != DBNull.Value %>' />
-            </ItemTemplate>
-        </asp:TemplateField>
+    <ItemTemplate>
+        <asp:LinkButton
+            ID="lnkViewPdf"
+            runat="server"
+            Text="View PDF"
+            CommandName="DownloadQCPDF"
+            CommandArgument='<%# Eval("QC_NO") + "|" + Eval("PART_NO") %>'
+            Visible='<%# Convert.ToBoolean(Eval("HAS_PDF")) %>'>
+        </asp:LinkButton>
+    </ItemTemplate>
+</asp:TemplateField>
 
     </Columns>
 </asp:GridView>

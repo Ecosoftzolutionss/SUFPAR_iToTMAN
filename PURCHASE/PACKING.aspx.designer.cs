@@ -42,6 +42,24 @@ namespace IERP
         protected global::System.Web.UI.WebControls.CheckBox chkManual;
 
         /// <summary>
+        /// chkRoyalEnfield control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chkRoyalEnfield;
+
+        /// <summary>
+        /// chkLear control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chkLear;
+
+        /// <summary>
         /// txtManualPartNo control.
         /// </summary>
         /// <remarks>
@@ -85,14 +103,5 @@ namespace IERP
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnClear;
-
-        /// <summary>
-        /// GridMain control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView GridMain;
     }
 }

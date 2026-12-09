@@ -96,13 +96,22 @@ namespace IERP.Master
         protected global::System.Web.UI.WebControls.TextBox txtPanNo;
 
         /// <summary>
-        /// txtCommissionerate control.
+        /// fuImage control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtCommissionerate;
+        protected global::System.Web.UI.WebControls.FileUpload fuImage;
+
+        /// <summary>
+        /// imgPreview control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlImage imgPreview;
 
         /// <summary>
         /// txtStreet control.
@@ -123,13 +132,13 @@ namespace IERP.Master
         protected global::System.Web.UI.WebControls.TextBox txtState;
 
         /// <summary>
-        /// txtCinNo control.
+        /// txtCommissionerate control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtCinNo;
+        protected global::System.Web.UI.WebControls.TextBox txtCommissionerate;
 
         /// <summary>
         /// txtLandmark control.

@@ -53,7 +53,7 @@
             </div>
             <nav class="nav navbar-nav">
                 <ul class="navbar-right" style="text-align: center">
-                    <span style="font-size: 20px; text-align: center; font-weight: 600;">PACKING REPORT</span>
+                    <span style="font-size: 20px; text-align: center; font-weight: 600;">CONTAINER PACKING</span>
                     <li class="nav-item dropdown open" style="padding-left: 15px;">
                         <a href="javascript:;" class="user-profile" aria-haspopup="true" id="navbarDropdown" data-toggle="dropdown" aria-expanded="false">Welcome
                             <asp:Label ID="lbusername" runat="server" Text="" Style="color: #28a745"></asp:Label>
@@ -135,7 +135,7 @@
                             <asp:BoundField DataField="PART_NAME" HeaderText="Part Name" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="STUFF_QTY" HeaderText="Stuff Qty" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="QTY" HeaderText="Quantity" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="F_STATUS" HeaderText="Status" ItemStyle-HorizontalAlign="Center" />
+                        
                             <asp:BoundField DataField="F_USER_STAMP" HeaderText="User Stamp" ItemStyle-HorizontalAlign="Center" />
 <asp:TemplateField HeaderText="Time Stamp">
     <ItemTemplate>
@@ -180,7 +180,7 @@
                             var partTypeText = $('#<%= ddlparttype.ClientID %> option:selected').text();
                             var partnoText = $('#<%= ddlPartNoName.ClientID %> option:selected').text();
 
-                            var title = 'Packing Report';
+                            var title = 'Container Packing Report';
                             if (partType && partType.trim() !== '') {
                                 title += ' - ' + partTypeText;
                             }

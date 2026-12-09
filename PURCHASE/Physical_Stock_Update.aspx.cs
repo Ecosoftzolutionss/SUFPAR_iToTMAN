@@ -274,10 +274,10 @@ namespace IERP
                             {
                                 decimal qty = item.Quantity;
                                 string partType = GetPartType(conn, tran, item.PartNumber);
-                                bool isNonFinishedGoods = !new[] { "FINISHED GOODS", "SUB-FG" }.Contains(partType);
-                                if (isNonFinishedGoods) hasNonFinishedGoods = true;
-                                if (isNonFinishedGoods)
-                                {
+                                //bool isNonFinishedGoods = !new[] { "FINISHED GOODS", "SUB-FG" }.Contains(partType);
+                                //if (isNonFinishedGoods) hasNonFinishedGoods = true;
+                                //if (isNonFinishedGoods)
+                                //{
                                     if (grNumber == null)
                                     {
                                         grNumber = GenerateNextGRNumber(conn, tran);
@@ -285,7 +285,7 @@ namespace IERP
                                     }
                                     InsertGRDetails(conn, tran, geNumber, grNumber, item.PartNumber, item.PartName, qty, user);
                                     InsertStoreTransaction(conn, tran, grNumber, "PHYSICAL", "A", item.PartNumber, item.PartName, qty, user);
-                                }
+                                //}
                                 UpdatePhysicalStock(conn, tran, item.PartNumber, qty, user);
                                 UpdateStockLedgerForIncrease(conn, tran, item.PartNumber, qty, user);
                             }

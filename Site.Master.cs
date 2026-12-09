@@ -34,7 +34,20 @@ namespace IERP
         }
         protected void lnkDashboard_Click(object sender, EventArgs e)
         {
-            Response.Redirect("~/MOT_DASHBOARD.aspx"); // root lo unte
+            string userId = Session["id"]?.ToString();
+            string[] privileges = string.IsNullOrEmpty(userId) ? Array.Empty<string>() : GetPrivileges(userId);
+
+            // Dashboard View privilege = index 192 (User Master lo last menu: DASHBOARD)
+            bool hasDashboard = privileges.Length > 192 && privileges[192].Trim() == "1";
+
+            if (hasDashboard)
+            {
+                Response.Redirect("~/MOT_DASHBOARD.aspx");
+            }
+            else
+            {
+                Response.Redirect("~/Master/Plant_Image_View.aspx");
+            }
         }
 
         private string[] GetPrivileges(string userId)
@@ -204,10 +217,12 @@ namespace IERP
             if (arr[64] == "1")
             {
                 Li4.Visible = true;
+                Royal.Visible = true;
             }
             else
             {
                 Li4.Visible = false;
+                Royal.Visible = false;
             }
 
             if (arr[68] == "1")
@@ -335,10 +350,14 @@ namespace IERP
             if (arr[124] == "1")
             {
                 report5.Visible = true;
+                Li29.Visible = true;
+                Li32.Visible = true;
             }
             else
             {
                 report5.Visible = false;
+                Li29.Visible = false;
+                Li32.Visible = false;
             }
             if (arr[128] == "1")
             {

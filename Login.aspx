@@ -155,12 +155,39 @@
             color:#000;
         }
 body {
-    background-image: url('img/Sufpar login final.jpg');
-    background-size: cover;      /* Makes the image cover the whole page */
-    background-position: center; /* Centers the image */
-    background-repeat: no-repeat; /* Prevents the image from repeating */
-    height: 100vh;               /* Make sure body fills the screen */
+    /* 👈 NEW: fallback white bg; actual image (~/UploadedLogos/sufpar_background.png, if found)
+       set inline (server-side) via bodyTag.Style in code-behind, independent of ATTR1 */
+    background: #ffffff;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    height: 100vh;
     width: 100vw;
+    margin: 0;
+}
+
+/* ✅ White + Blue swirl background (recreated design, no static jpg needed) */
+.bg-swirl {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+}
+
+/* ✅ Top-left brand logo box (dynamic - bound from PLANT_MASTER.ATTR1) */
+.brand-logo-box {
+    position: absolute;
+    top: 30px;
+    z-index: 10;
+    width: 460px;
+    padding-left: 92px;
+}
+.brand-logo-box img {
+    width: 80%;
+    display: block;
 }
 
 .container {
@@ -247,7 +274,15 @@ background: rgb(190 190 190 / 14%);
 
     </style>
 </head>
-<body>
+<body runat="server" id="bodyTag">
+
+
+
+    <!-- ✅ Top-left company logo (dynamic - from PLANT_MASTER.ATTR1) -->
+    <div class="brand-logo-box">
+        <asp:Image ID="imgCompanyLogo" runat="server" AlternateText="Company Logo" />
+        <asp:Literal ID="litNoLogo" runat="server" Text="No Image" Visible="false"></asp:Literal>
+    </div>
 
     <div class="container">
         <div class="login-card">
@@ -287,9 +322,6 @@ background: rgb(190 190 190 / 14%);
     <div class="line">TRIMS</div>
     <div class="line">SCIENCE</div>
 </div>
-
-
-
 
 
 
@@ -403,7 +435,7 @@ background: rgb(190 190 190 / 14%);
             console.log("Stable Device ID:", deviceId);
 
             document.getElementById('<%= hdnDeviceId.ClientID %>').value = deviceId;
-});
+        });
     </script>
 </body>
 </html>

@@ -117,7 +117,7 @@ namespace IERP.PURCHASE
             using (SqlConnection con = new SqlConnection(connStr))
             {
                 string query = @"SELECT ROW_NUMBER() OVER (ORDER BY POD.PO_PART_NO) AS SNO,
-                                POD.PO_PART_NO, POD.PO_PART_NAME, POD.PO_QTY,PM.BASIC
+                                POD.PO_PART_NO, POD.PO_PART_NAME, POD.PO_QTY,POD.PO_RATE
                          FROM PURCHASE_ORDERDETAILS POD JOIN PART_MASTER PM ON POD.PO_PART_NO = PM.PART_NO
                          WHERE POD.PO_NO = @PONumber AND POD.ATTR1 IS NULL";
                 using (SqlCommand cmd = new SqlCommand(query, con))

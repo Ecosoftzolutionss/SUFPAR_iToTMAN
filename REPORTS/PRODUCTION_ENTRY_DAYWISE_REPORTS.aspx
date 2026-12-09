@@ -79,63 +79,28 @@
             <div class="x_panel">
                 <div class="x_content">
                     <div class="row" style="padding-bottom:10px;">
-                        <div class="col-lg-3" style="gap:10px">
+                        <div class="col-lg-4">
                             <div class="form-group row">
-                                <label for="txtMachineName" class="col-sm-3 col-form-label required">From Date</label>
+                                <label for="txtFromDate" class="col-sm-3 col-form-label">From Date</label>
                                 <div class="col-sm-8">
                                     <asp:TextBox runat="server" class="form-control" ID="txtFromDate" TabIndex="1" TextMode="Date"></asp:TextBox>
                                 </div>
                             </div>
+                        </div>
+                        <div class="col-lg-4">
                             <div class="form-group row">
-                                <label for="ddlMachineType" class="col-sm-3 col-form-label required">Machine</label>
+                                <label for="txtToDate" class="col-sm-3 col-form-label">To Date</label>
                                 <div class="col-sm-8">
-                                    <asp:DropDownList runat="server" class="form-control" ID="ddlMachine" TabIndex="4">
-                                    </asp:DropDownList>
+                                    <asp:TextBox runat="server" class="form-control" ID="txtToDate" TabIndex="2" TextMode="Date"></asp:TextBox>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-lg-3">
+                        <div class="col-lg-4">
                             <div class="form-group row">
-                                <label for="txtMachineName" class="col-sm-3 col-form-label required">To Date</label>
+                                <label for="ddlDept" class="col-sm-3 col-form-label">Process</label>
                                 <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtToDate" TabIndex="1" TextMode="Date"></asp:TextBox>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="ddlMachineType" class="col-sm-3 col-form-label required">Part Name/No</label>
-                                <div class="col-sm-8">
-                                    <asp:DropDownList runat="server" class="form-control" ID="ddlPartNameNo" TabIndex="4">
+                                    <asp:DropDownList runat="server" class="form-control" ID="ddlDept" TabIndex="3">
                                     </asp:DropDownList>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-3">
-                            <div class="form-group row">
-                                <label for="ddlMachineType" class="col-sm-3 col-form-label required">Process</label>
-                                <div class="col-sm-8">
-                                    <asp:DropDownList runat="server" class="form-control" ID="ddlDept" TabIndex="4" AutoPostBack="true" OnSelectedIndexChanged="ddlDept_SelectedIndexChanged">
-                                    </asp:DropDownList>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="txtManufacturer" class="col-sm-3 col-form-label required">Start Time</label>
-                                <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtStartTime" TabIndex="7" TextMode="Time"></asp:TextBox>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-3">
-                            <div class="form-group row">
-                                <label for="ddlMachineType" class="col-sm-3 col-form-label required">Line</label>
-                                <div class="col-sm-8">
-                                    <asp:DropDownList runat="server" class="form-control" ID="ddlLine" TabIndex="4">
-                                    </asp:DropDownList>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="txtManufacturer" class="col-sm-3 col-form-label required">End Time</label>
-                                <div class="col-sm-8">
-                                    <asp:TextBox runat="server" class="form-control" ID="txtEndTime" TabIndex="7" TextMode="Time"></asp:TextBox>
                                 </div>
                             </div>
                         </div>
@@ -149,7 +114,7 @@
                             <asp:HiddenField ID="hfDept" runat="server" />
                             <asp:HiddenField ID="hfDraftStatus" runat="server" />
                             <asp:Button ID="SearchBtn" runat="server" Text="Search" TabIndex="9" CssClass="btn btn1 SearchButton" OnClick="SearchBtn_Click" />
-                            <asp:Button ID="Clear" runat="server" Text="Clear" TabIndex="10" CssClass="btn btn1 ClearButton" UseSubmitBehavior="false" />
+                            <asp:Button ID="Clear" runat="server" Text="Clear" TabIndex="10" CssClass="btn btn1 ClearButton" UseSubmitBehavior="false" OnClick="Clear_Click" />
                         </div>
                     </div>
                 </div>
@@ -211,20 +176,6 @@
         document.getElementById('<%= btnExport.ClientID %>').click();
     }
 
-    <%--function triggerFileUpload() {
-        document.getElementById('<%= fileUploadExcel.ClientID %>').click();
-    });
-    }
-
-    document.getElementById('<%= fileUploadExcel.ClientID %>')
-    .addEventListener("change", function () {
-
-        if (this.files.length > 0) {
-            document.getElementById('<%= btnUploadExcel.ClientID %>').click();
-        }
-
-    });--%>
-
     $(document).ready(function () {
         initDataTable();
     });
@@ -249,19 +200,7 @@
 </script>
 
     <script>    
-        $("#<%= ddlLine.ClientID %>").select2({
-            /*placeholder: "Select a company name/id Type",*/
-            /*allowClear: true*/
-        });
         $("#<%= ddlDept.ClientID %>").select2({
-            /*placeholder: "Select a company name/id Type",*/
-            /*allowClear: true*/
-        });
-       $("#<%= ddlMachine.ClientID %>").select2({
-            /*placeholder: "Select a company name/id Type",*/
-            /*allowClear: true*/
-        });
-        $("#<%= ddlPartNameNo.ClientID %>").select2({
             /*placeholder: "Select a company name/id Type",*/
             /*allowClear: true*/
         });

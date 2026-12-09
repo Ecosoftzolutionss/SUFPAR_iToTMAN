@@ -69,12 +69,21 @@ namespace IERP
         protected global::System.Web.UI.WebControls.Button btnClear;
 
         /// <summary>
-        /// GridMain control.
+        /// hfPrintId control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView GridMain;
+        protected global::System.Web.UI.WebControls.HiddenField hfPrintId;
+
+        /// <summary>
+        /// btnHiddenPrint control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnHiddenPrint;
     }
 }

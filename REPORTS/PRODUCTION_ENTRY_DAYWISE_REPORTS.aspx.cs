@@ -16,6 +16,7 @@ namespace IERP.REPORTS
         private string[] privileges;
         string conStr = ConfigurationManager.ConnectionStrings["strcon"].ConnectionString;
         SqlConnection conStr1 = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString);
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["id"] == null)
@@ -33,10 +34,7 @@ namespace IERP.REPORTS
                     SetVisibility(privileges);
                 }
 
-                BindLineName();
                 BindDept();
-                BindMacNameNo();
-                BindPartNameNo();
             }
         }
 
@@ -64,115 +62,6 @@ namespace IERP.REPORTS
             ddlDept.Items.Insert(0, new ListItem("Select", ""));
         }
 
-        private void BindLineName()
-        {
-            string query = "SELECT LINE_NAME FROM LINE_MASTER";
-
-            using (SqlConnection con = new SqlConnection(conStr))
-            {
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    con.Open();
-
-                    SqlDataReader dr = cmd.ExecuteReader();
-
-                    ddlLine.DataSource = dr;
-                    ddlLine.DataTextField = "LINE_NAME";   // what user sees
-                    ddlLine.DataValueField = "LINE_NAME";  // value (same here)
-
-                    ddlLine.DataBind();
-                    //ddlLineName.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select Supplier", ""));
-                }
-            }
-
-            // Add default item at top
-            ddlLine.Items.Insert(0, new ListItem("Select", ""));
-        }
-
-        private void BindMacNameNo()
-        {
-            string query = "SELECT CONCAT(MACHINE_NAME, ' | ', MACHINE_NO) AS MachineInfo FROM MACHINE_MASTER;";
-
-            using (SqlConnection con = new SqlConnection(conStr))
-            {
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    con.Open();
-
-                    SqlDataReader dr = cmd.ExecuteReader();
-
-                    ddlMachine.DataSource = dr;
-                    ddlMachine.DataTextField = "MachineInfo";   // what user sees
-                    ddlMachine.DataValueField = "MachineInfo";  // value (same here)
-
-                    ddlMachine.DataBind();
-                }
-            }
-
-            // Add default item at top
-            ddlMachine.Items.Insert(0, new ListItem("Select", ""));
-        }
-
-        private void BindPartNameNo()
-        {
-            string query = "SELECT CONCAT(PART_NAME, ' | ', PART_NO) AS PartInfo FROM PART_MASTER WHERE type='FINISHED GOODS'";
-
-            using (SqlConnection con = new SqlConnection(conStr))
-            {
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    con.Open();
-
-                    SqlDataReader dr = cmd.ExecuteReader();
-
-                    ddlPartNameNo.DataSource = dr;
-                    ddlPartNameNo.DataTextField = "PartInfo";   // what user sees
-                    ddlPartNameNo.DataValueField = "PartInfo";  // value (same here)
-
-                    ddlPartNameNo.DataBind();
-                }
-            }
-
-            // Add default item at top
-            ddlPartNameNo.Items.Insert(0, new ListItem("Select", ""));
-        }
-
-        protected void ddlDept_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            string deptId = ddlDept.SelectedValue;
-
-            string query = @"SELECT CONCAT(MACHINE_NAME, ' | ', MACHINE_NO) AS MachineInfo 
-                 FROM MACHINE_MASTER 
-                 WHERE CAST(DESCRIPTION AS VARCHAR(MAX)) = @Dept";
-
-            using (SqlConnection con = new SqlConnection(conStr))
-            {
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.Parameters.AddWithValue("@Dept", deptId.Trim());
-
-                    con.Open();
-
-                    using (SqlDataReader dr = cmd.ExecuteReader())
-                    {
-                        ddlMachine.DataSource = dr;
-                        ddlMachine.DataTextField = "MachineInfo";   // display
-                        ddlMachine.DataValueField = "MachineInfo";  // value
-
-                        ddlMachine.DataBind();
-                    }
-                }
-            }
-
-            // Add default item at top
-            ddlMachine.Items.Insert(0, new ListItem("Select", ""));
-
-            if (!string.IsNullOrEmpty(Session["previousQuery"]?.ToString()))
-            {
-                BindGrid(Session["previousQuery"].ToString());
-            }
-        }
-
         private string GetFilterQuery()
         {
             string query = "SELECT * FROM PRODUCTION_ENTRY_DAYWISE WHERE 1=1";
@@ -189,36 +78,14 @@ namespace IERP.REPORTS
             {
                 query += $" AND DEPARTMENT = '{ddlDept.SelectedValue}'";
             }
-            if (!string.IsNullOrEmpty(ddlLine.SelectedValue))
-            {
-                query += $" AND LINE = '{ddlLine.SelectedValue}'";
-            }
-            if (!string.IsNullOrEmpty(ddlMachine.SelectedValue))
-            {
-                string[] macInput = ddlMachine.SelectedValue.Split('|');
-                string macName = macInput[0];
-                string macNumber = macInput[1];
-
-                query += $" AND MACHINE_NAME = '{macName.Trim()}' AND MACHINE_NUMBER = '{macNumber.Trim()}'";
-            }
-            if (!string.IsNullOrEmpty(ddlPartNameNo.SelectedValue))
-            {
-                string[] partInput = ddlPartNameNo.SelectedValue.Split('|');
-                string partName = partInput[0];
-                string partNumber = partInput[1];
-
-                query += $" AND PART_NAME = '{partName.Trim()}' AND PART_NUMBER = '{partNumber.Trim()}'";
-            }
-            if (!string.IsNullOrEmpty(txtStartTime.Text))
-            {
-                query += $" AND START_TIME = {txtStartTime.Text}";
-            }
-            if (!string.IsNullOrEmpty(txtEndTime.Text))
-            {
-                query += $" AND END_TIME = {txtEndTime.Text}";
-            }
 
             return query;
+        }
+
+        protected void Clear_Click(object sender, EventArgs e)
+        {
+            Session["previousQuery"] = null;
+            Response.Redirect("PRODUCTION_ENTRY_DAYWISE_REPORTS.aspx");
         }
 
         protected void SearchBtn_Click(object sender, EventArgs e)
@@ -230,8 +97,6 @@ namespace IERP.REPORTS
 
         private void BindGrid(string query)
         {
-            //string query = "SELECT * FROM PRODUCTION_ENTRY_DAYWISE WHERE DRAFT_STATUS = 'Saved' ORDER BY CREATED_DATE DESC";
-
             using (SqlConnection con = new SqlConnection(conStr))
             {
                 using (SqlCommand cmd = new SqlCommand(query, con))
@@ -287,9 +152,6 @@ namespace IERP.REPORTS
             // Rebind Grid
             BindGrid(query);
 
-            // Hide Action column
-            //GridDetail.Columns[10].Visible = false;
-
             foreach (TableCell cell in GridDetail.HeaderRow.Cells)
             {
                 cell.BackColor = System.Drawing.ColorTranslator.FromHtml("#5B9BD5");
@@ -303,9 +165,6 @@ namespace IERP.REPORTS
 
             Response.Flush();
             Response.End();
-
-            // Show again
-            GridDetail.Columns[10].Visible = true;
         }
 
         public override void VerifyRenderingInServerForm(System.Web.UI.Control control)

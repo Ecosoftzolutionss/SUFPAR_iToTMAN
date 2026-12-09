@@ -29,7 +29,8 @@ namespace IERP.PRODUCTION
                 Response.Redirect("~/Login.aspx");
             }
             lbusername.Text = Session["username"].ToString();
-
+            lbalert.Visible = false;
+            lbalert.Text = "";
             if (!IsPostBack)
             {
                 string _userId = Session["id"]?.ToString();
@@ -41,7 +42,14 @@ namespace IERP.PRODUCTION
 
                 BindLineName();
                 BindDept();
-                BindMacNameNo();
+                ToggleMachineLineVisibility();
+
+                // 👈 FIX: use department-filtered machine list on initial load too,
+                // since BindDept() already auto-selects the logged-in user's department.
+                // Previously this called BindMacNameNo() (no WHERE clause), which loaded
+                // ALL machines regardless of the auto-selected department.
+                BindMacNameNoByDept(ddlDept.SelectedValue);
+
                 BindPartNameNo();
                 BindDraftGrid();
                 BindGrid();
@@ -145,43 +153,44 @@ namespace IERP.PRODUCTION
                     SqlDataReader dr = cmd.ExecuteReader();
 
                     ddlDept.DataSource = dr;
-                    ddlDept.DataTextField = "USER_DEPT";   // what user sees
-                    ddlDept.DataValueField = "USER_DEPT";  // value (same here)
+                    ddlDept.DataTextField = "USER_DEPT";
+                    ddlDept.DataValueField = "USER_DEPT";
 
                     ddlDept.DataBind();
-                    //ddlLineName.Items.Insert(0, new System.Web.UI.WebControls.ListItem("Select Supplier", ""));
                 }
             }
 
             // Add default item at top
             ddlDept.Items.Insert(0, new ListItem("Select", ""));
 
-            //string userDept = "";
+            // ---- Auto-fetch logged-in user's department ----
+            string userDept = "";
+            string userId = Session["id"]?.ToString();
 
-            //string defaultUserQuery = "SELECT USER_DEPT FROM USER_MASTER WHERE USER_NAME = @USER_NAME";
+            string defaultUserQuery = "SELECT USER_DEPT FROM USER_MASTER WHERE USER_ID = @UserId";
 
-            //using (SqlConnection con = new SqlConnection(conStr))
-            //{
-            //    using (SqlCommand cmd = new SqlCommand(defaultUserQuery, con))
-            //    {
-            //        cmd.Parameters.AddWithValue("@USER_NAME", lbusername.Text);
+            using (SqlConnection con = new SqlConnection(conStr))
+            {
+                using (SqlCommand cmd = new SqlCommand(defaultUserQuery, con))
+                {
+                    cmd.Parameters.AddWithValue("@UserId", userId);
 
-            //        con.Open();
+                    con.Open();
 
-            //        object result = cmd.ExecuteScalar();
+                    object result = cmd.ExecuteScalar();
 
-            //        if (result != null)
-            //        {
-            //            userDept = result.ToString();
-            //        }
-            //    }
-            //}
+                    if (result != null)
+                    {
+                        userDept = result.ToString().Trim();
+                    }
+                }
+            }
 
-            //// 🔽 Set dropdown selected value
-            //if (!string.IsNullOrEmpty(userDept) && ddlDept.Items.FindByValue(userDept) != null)
-            //{
-            //    ddlDept.SelectedValue = userDept;
-            //}
+            // Set dropdown selected value automatically
+            if (!string.IsNullOrEmpty(userDept) && ddlDept.Items.FindByValue(userDept) != null)
+            {
+                ddlDept.SelectedValue = userDept;
+            }
         }
 
         private void BindMacNameNo()
@@ -208,9 +217,41 @@ namespace IERP.PRODUCTION
             ddlMachine.Items.Insert(0, new ListItem("Select", ""));
         }
 
+        // 👈 NEW: extracted the department-filtered machine query (previously only
+        // lived inside ddlDept_SelectedIndexChanged) into a reusable helper so
+        // Page_Load can call it too, keeping the machine list in sync with whatever
+        // department is currently selected (including the auto-selected one).
+        private void BindMacNameNoByDept(string deptId)
+        {
+            string query = @"SELECT CONCAT(MACHINE_NAME, ' | ', MACHINE_NO) AS MachineInfo 
+         FROM MACHINE_MASTER 
+         WHERE CAST(DESCRIPTION AS VARCHAR(MAX)) = @Dept";
+
+            using (SqlConnection con = new SqlConnection(conStr))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.AddWithValue("@Dept", (deptId ?? "").Trim());
+
+                    con.Open();
+
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        ddlMachine.DataSource = dr;
+                        ddlMachine.DataTextField = "MachineInfo";
+                        ddlMachine.DataValueField = "MachineInfo";
+
+                        ddlMachine.DataBind();
+                    }
+                }
+            }
+
+            ddlMachine.Items.Insert(0, new ListItem("Select", ""));
+        }
+
         private void BindPartNameNo()
         {
-            string query = "SELECT CONCAT(PART_NAME, ' | ', PART_NO) AS PartInfo FROM PART_MASTER WHERE type='FINISHED GOODS'";
+            string query = "SELECT CONCAT(PART_NAME, ' | ', PART_NO) AS PartInfo FROM PART_MASTER WHERE type IN ('FINISHED GOODS','SUB-FG')";
 
             using (SqlConnection con = new SqlConnection(conStr))
             {
@@ -234,6 +275,17 @@ namespace IERP.PRODUCTION
 
         protected void SaveDraft_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtDate.Text) ||
+        string.IsNullOrWhiteSpace(ddlPartNameNo.SelectedValue) ||
+        string.IsNullOrWhiteSpace(txtProdQty.Text) ||
+        string.IsNullOrWhiteSpace(ddlDept.SelectedValue))
+            {
+                lbalert.Visible = true;
+                lbalert.CssClass = "blinking-text"; // keeps the blink so it stands out
+                lbalert.Text = "Date, Part No, Quantity and Department are required";
+                lbalert.ForeColor = System.Drawing.Color.Red;
+                return;
+            }
             try
             {
                 int rowsAffected = 0;
@@ -241,16 +293,16 @@ namespace IERP.PRODUCTION
                 if (Save_Draft.Text == "Save Draft")
                 {
                     string query = @"INSERT INTO PRODUCTION_ENTRY_DAYWISE 
-                        (ENTRY_DATE, DEPARTMENT, LINE, MACHINE_NAME, MACHINE_NUMBER, PART_NAME, PART_NUMBER, PRODUCTION_QTY, START_TIME, END_TIME, REMARKS, CREATED_DATE, USER_STAMP, DRAFT_STATUS) 
-                        VALUES (@EntryDate, @Dept, @Line, @MacName, @MacNo, @PartName, @PartNo, @ProdQty, @StartTime, @EndTime, @Remarks, @CreatedDate, @User, @DraftStatus)";
+                (ENTRY_DATE, DEPARTMENT, LINE, MACHINE_NAME, MACHINE_NUMBER, PART_NAME, PART_NUMBER, PRODUCTION_QTY, START_TIME, END_TIME, REMARKS, CREATED_DATE, USER_STAMP, DRAFT_STATUS) 
+                VALUES (@EntryDate, @Dept, @Line, @MacName, @MacNo, @PartName, @PartNo, @ProdQty, @StartTime, @EndTime, @Remarks, @CreatedDate, @User, @DraftStatus)";
 
                     string[] macData = ddlMachine.SelectedValue.Trim().Split('|');
-                    string macName = macData[0].Trim();
-                    string macNo = macData[1].Trim();
+                    string macName = macData.Length > 0 ? macData[0].Trim() : "";
+                    string macNo = macData.Length > 1 ? macData[1].Trim() : "";
 
                     string[] partData = ddlPartNameNo.SelectedValue.Trim().Split('|');
-                    string partName = partData[0].Trim();
-                    string partNo = partData[1].Trim();
+                    string partName = partData.Length > 0 ? partData[0].Trim() : "";
+                    string partNo = partData.Length > 1 ? partData[1].Trim() : "";
 
                     using (SqlConnection con = new SqlConnection(conStr))
                     {
@@ -292,30 +344,30 @@ namespace IERP.PRODUCTION
                 else if (Save_Draft.Text == "Update")
                 {
                     string query = @"UPDATE PRODUCTION_ENTRY_DAYWISE
-                        SET 
-                            ENTRY_DATE = @EntryDate,
-                            DEPARTMENT = @Dept,
-                            LINE = @Line,
-                            MACHINE_NAME = @MacName,
-                            MACHINE_NUMBER = @MacNo,
-                            PART_NAME = @PartName,
-                            PART_NUMBER = @PartNo,
-                            PRODUCTION_QTY = @ProdQty,
-                            START_TIME = @StartTime,
-                            END_TIME = @EndTime,
-                            REMARKS = @Remarks,
-                            CREATED_DATE = @CreatedDate,
-                            USER_STAMP = @User,
-                            DRAFT_STATUS = @DraftStatus
-                        WHERE ID = @ID;";
+                SET 
+                    ENTRY_DATE = @EntryDate,
+                    DEPARTMENT = @Dept,
+                    LINE = @Line,
+                    MACHINE_NAME = @MacName,
+                    MACHINE_NUMBER = @MacNo,
+                    PART_NAME = @PartName,
+                    PART_NUMBER = @PartNo,
+                    PRODUCTION_QTY = @ProdQty,
+                    START_TIME = @StartTime,
+                    END_TIME = @EndTime,
+                    REMARKS = @Remarks,
+                    CREATED_DATE = @CreatedDate,
+                    USER_STAMP = @User,
+                    DRAFT_STATUS = @DraftStatus
+                WHERE ID = @ID;";
 
                     string[] macData = ddlMachine.SelectedValue.Trim().Split('|');
-                    string macName = macData[0].Trim();
-                    string macNo = macData[1].Trim();
+                    string macName = macData.Length > 0 ? macData[0].Trim() : "";
+                    string macNo = macData.Length > 1 ? macData[1].Trim() : "";
 
                     string[] partData = ddlPartNameNo.SelectedValue.Trim().Split('|');
-                    string partName = partData[0].Trim();
-                    string partNo = partData[1].Trim();
+                    string partName = partData.Length > 0 ? partData[0].Trim() : "";
+                    string partNo = partData.Length > 1 ? partData[1].Trim() : "";
 
                     using (SqlConnection con = new SqlConnection(conStr))
                     {
@@ -338,12 +390,12 @@ namespace IERP.PRODUCTION
                             if (hfDraftStatus.Value == "Saved")
                             {
                                 cmd.Parameters.AddWithValue("@DraftStatus", "Saved");
-                            } 
+                            }
                             else if (hfDraftStatus.Value == "Draft")
                             {
                                 cmd.Parameters.AddWithValue("@DraftStatus", "Draft");
                             }
-                                
+
                             cmd.Parameters.AddWithValue("@ID", hfRecordID.Value);
 
                             con.Open();
@@ -419,13 +471,18 @@ namespace IERP.PRODUCTION
             ddlPartNameNo.SelectedIndex = 0;
             ddlLine.SelectedIndex = 0;
             ddlMachine.SelectedIndex = 0;
-
+            // 👈 FIX: removed "ddlDept.SelectedIndex = 0;" here.
+            // Resetting department to "Select" on every Save Draft (ClearFields is
+            // called right after a successful save) was wiping out the user's
+            // department selection even though ddlDept.Enabled = false keeps it
+            // visually locked - so it looked blank/reset after each Save Draft click.
+            // Department should persist across saves in the same session.
             BindGrid();
             BindDraftGrid();
 
             lbalert.Visible = false;
             lbalert.Text = "";
-        }   
+        }
 
         public string GeneratePRId()
         {
@@ -594,6 +651,30 @@ namespace IERP.PRODUCTION
             // Required for GridView export
         }
 
+        private void SetDropDownSafe(DropDownList ddl, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                ddl.SelectedIndex = 0;
+                return;
+            }
+
+            value = value.Trim();
+
+            ListItem match = ddl.Items.Cast<ListItem>()
+                .FirstOrDefault(item => string.Equals(item.Value.Trim(), value, StringComparison.OrdinalIgnoreCase));
+
+            if (match != null)
+            {
+                ddl.ClearSelection();
+                match.Selected = true;
+            }
+            else
+            {
+                ddl.SelectedIndex = 0; // fallback to "Select"
+            }
+        }
+
         protected void edit_Draft_Command(object sender, CommandEventArgs e)
         {
             int i = Convert.ToInt32(e.CommandArgument);
@@ -606,11 +687,12 @@ namespace IERP.PRODUCTION
                 DateTime entryDate = Convert.ToDateTime(reader["ENTRY_DATE"]);
                 txtDate.Text = entryDate.ToString("yyyy-MM-dd");
                 string partNameNo = $"{reader["PART_NAME"].ToString().Trim()} | {reader["PART_NUMBER"].ToString().Trim()}";
-                ddlPartNameNo.SelectedValue = partNameNo;
+                SetDropDownSafe(ddlPartNameNo, partNameNo);
                 txtRemarks.Text = reader["REMARKS"].ToString().Trim();
-                ddlDept.SelectedValue = reader["DEPARTMENT"].ToString().Trim();
+                SetDropDownSafe(ddlDept, reader["DEPARTMENT"].ToString().Trim());
+                ToggleMachineLineVisibility();
                 txtProdQty.Text = reader["PRODUCTION_QTY"].ToString().Trim();
-                ddlLine.SelectedValue = reader["LINE"].ToString().Trim();
+                SetDropDownSafe(ddlLine, reader["LINE"].ToString().Trim());
 
                 if (reader["START_TIME"] != DBNull.Value)
                 {
@@ -619,14 +701,14 @@ namespace IERP.PRODUCTION
                 }
 
                 string macNameNo = $"{reader["MACHINE_NAME"].ToString().Trim()} | {reader["MACHINE_NUMBER"].ToString().Trim()}";
-                ddlMachine.SelectedValue = macNameNo.ToString().Trim();
+                SetDropDownSafe(ddlMachine, macNameNo.Trim());
 
                 if (reader["END_TIME"] != DBNull.Value)
                 {
                     TimeSpan time = (TimeSpan)reader["END_TIME"];
                     txtEndTime.Text = time.ToString(@"hh\:mm");
                 }
-                
+
                 hfRecordID.Value = i.ToString().Trim();
                 hfDraftStatus.Value = reader["DRAFT_STATUS"].ToString().Trim();
                 Save_Draft.Text = "Update";
@@ -667,11 +749,12 @@ namespace IERP.PRODUCTION
                 DateTime entryDate = Convert.ToDateTime(reader["ENTRY_DATE"]);
                 txtDate.Text = entryDate.ToString("yyyy-MM-dd");
                 string partNameNo = $"{reader["PART_NAME"].ToString().Trim()} | {reader["PART_NUMBER"].ToString().Trim()}";
-                ddlPartNameNo.SelectedValue = partNameNo;
+                SetDropDownSafe(ddlPartNameNo, partNameNo);
                 txtRemarks.Text = reader["REMARKS"].ToString().Trim();
-                ddlDept.SelectedValue = reader["DEPARTMENT"].ToString().Trim();
+                SetDropDownSafe(ddlDept, reader["DEPARTMENT"].ToString().Trim());
+                ToggleMachineLineVisibility();
                 txtProdQty.Text = reader["PRODUCTION_QTY"].ToString().Trim();
-                ddlLine.SelectedValue = reader["LINE"].ToString().Trim();
+                SetDropDownSafe(ddlLine, reader["LINE"].ToString().Trim());
 
                 if (reader["START_TIME"] != DBNull.Value)
                 {
@@ -680,7 +763,7 @@ namespace IERP.PRODUCTION
                 }
 
                 string macNameNo = $"{reader["MACHINE_NAME"].ToString().Trim()} | {reader["MACHINE_NUMBER"].ToString().Trim()}";
-                ddlMachine.SelectedValue = macNameNo.ToString().Trim();
+                SetDropDownSafe(ddlMachine, macNameNo.Trim());
 
                 if (reader["END_TIME"] != DBNull.Value)
                 {
@@ -727,35 +810,43 @@ namespace IERP.PRODUCTION
             BindGrid();
         }
 
+        // 👈 CHANGED (per user request): Line and Machine should NOT reserve empty
+        // space when hidden. Whichever one is visible should slide into the
+        // freed-up cell with NO gap. So we go back to real Visible=true/false -
+        // the hidden panel is removed from the render tree entirely. Because the
+        // form uses CSS Grid auto-placement (not explicit grid-column per field),
+        // the next rendered field automatically fills the next open cell.
+        // Date / Part / Department / Production Qty (cells 1-4) are always visible,
+        // so they never move. Start Time / End Time / Remarks live in a separate
+        // grid row, so they are never affected by Line/Machine toggling either.
+        private void ToggleMachineLineVisibility()
+        {
+            string deptSelected = ddlDept.SelectedItem?.Text.Trim().ToUpper() ?? "";
+
+            if (deptSelected == "CUTTING")
+            {
+                pnlMachine.Visible = true;
+                pnlLine.Visible = false; // 👈 removed entirely - Machine slides into cell 5
+            }
+            else if (deptSelected == "STITCHING")
+            {
+                pnlMachine.Visible = false; // 👈 removed entirely - cell 6 simply stays empty
+                pnlLine.Visible = true;
+            }
+            else
+            {
+                pnlMachine.Visible = true;
+                pnlLine.Visible = true;
+            }
+        }
+
         protected void ddlDept_SelectedIndexChanged(object sender, EventArgs e)
         {
-            string deptId = ddlDept.SelectedValue;
+            // 👈 now reuses the same helper Page_Load calls, so behavior is
+            // identical whether the department was auto-set or manually changed.
+            BindMacNameNoByDept(ddlDept.SelectedValue);
 
-            string query = @"SELECT CONCAT(MACHINE_NAME, ' | ', MACHINE_NO) AS MachineInfo 
-                 FROM MACHINE_MASTER 
-                 WHERE CAST(DESCRIPTION AS VARCHAR(MAX)) = @Dept";
-
-            using (SqlConnection con = new SqlConnection(conStr))
-            {
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.Parameters.AddWithValue("@Dept", deptId.Trim());
-
-                    con.Open();
-
-                    using (SqlDataReader dr = cmd.ExecuteReader())
-                    {
-                        ddlMachine.DataSource = dr;
-                        ddlMachine.DataTextField = "MachineInfo";   // display
-                        ddlMachine.DataValueField = "MachineInfo";  // value
-
-                        ddlMachine.DataBind();
-                    }
-                }
-            }
-
-            // Add default item at top
-            ddlMachine.Items.Insert(0, new ListItem("Select", ""));
+            ToggleMachineLineVisibility();   // NEW
 
             BindDraftGrid();
             BindGrid();

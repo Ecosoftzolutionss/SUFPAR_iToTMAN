@@ -163,7 +163,7 @@ color:white;
         <asp:BoundField DataField="CGSTAmount" HeaderText="CGST Amount" DataFormatString="{0:N2}" />
         <asp:BoundField DataField="IGSTAmount" HeaderText="IGST Amount" DataFormatString="{0:N2}" />
         <asp:BoundField DataField="InvoiceAmount" HeaderText="Invoice Amount" DataFormatString="{0:N2}" />
-
+          <asp:BoundField DataField="PrefixInvoiceNo" HeaderText="Financial Year" DataFormatString="{0:N2}" />
     </Columns>
 </asp:GridView>
 </div>

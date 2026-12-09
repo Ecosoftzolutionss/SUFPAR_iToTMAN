@@ -127,7 +127,7 @@ SELECT
     F_USER_STAMP,
     F_TIME_STAMP
 FROM PACKING_DETAILS
-WHERE 1=1";
+WHERE 1=1 AND PACKING_TYPE != 'Manual'";
 
             // Apply filters
             if (!string.IsNullOrEmpty(partNo))

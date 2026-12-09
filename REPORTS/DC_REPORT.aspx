@@ -17,7 +17,7 @@
         .mydatagrid {
             height: auto;
             overflow-y: auto;
-
+            display: block;
         }
         .header {
             white-space: nowrap;
@@ -148,10 +148,19 @@
                             <asp:BoundField DataField="DC_DATE" HeaderText="DC Date" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="DC_TYPE" HeaderText="DC Type" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="COMPANY_ID" HeaderText="Company ID" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="FG_NO" HeaderText="Part No" ItemStyle-HorizontalAlign="Center" />
-                            <asp:BoundField DataField="FG_PART_NAME" HeaderText="Part Name" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="PART_NO" HeaderText="Part No" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="PART_NAME" HeaderText="Part Name" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="UOM" HeaderText="UOM" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="QTY" HeaderText="DC QTY" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="HSN_CODE" HeaderText="HSN Code" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="ASS_VALUE" HeaderText="Ass Value" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="CGST_PER" HeaderText="CGST %" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="SGST_PER" HeaderText="SGST %" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="IGST_PER" HeaderText="IGST %" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="CGST_RATE" HeaderText="CGST Rate" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="SGST_RATE" HeaderText="SGST Rate" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="IGST_RATE" HeaderText="IGST Rate" ItemStyle-HorizontalAlign="Center" />
+                            <asp:BoundField DataField="NET_AMT" HeaderText="Net Amt" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="TYPE" HeaderText="Part Type" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="VEHICLE_NO" HeaderText="Vehicle No" ItemStyle-HorizontalAlign="Center" />
                             <asp:BoundField DataField="REQUEST_PER" HeaderText="Request Person" ItemStyle-HorizontalAlign="Center" />

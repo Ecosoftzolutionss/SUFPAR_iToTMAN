@@ -684,7 +684,7 @@
                             <asp:BoundField DataField="PO_TYPE" HeaderText="PO TYPE" />
                             <asp:BoundField DataField="PO_NET_AMT" HeaderText="TOTAL AMOUNT" />
                             <asp:BoundField DataField="PO_USERSTAMP" HeaderText="USER NAME" />
-                            <asp:BoundField DataField="PO_STATUS" HeaderText="STATUS"/>
+                            <asp:BoundField DataField="PO_STATUS_DISPLAY" HeaderText="STATUS"/>
                             <%--//--%>
                             <asp:TemplateField HeaderText="ACTION">
     <ItemTemplate>

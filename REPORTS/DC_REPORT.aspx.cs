@@ -138,24 +138,33 @@ namespace IERP
             }
 
             string query = @"
-SELECT DISTINCT
-    DC.ID,
-    DC.DC_NO,
-    DC.DC_DATE,
-    DC.DC_TYPE,
-    DC.COMPANY_ID,
-    DCD.FG_NO,
-    DCD.FG_PART_NAME,
-    DCD.UOM,
-    DCD.QTY,
-    PM.type AS TYPE,
-    DC.VEHICLE_NO,
-    DC.REQUEST_PER,
-    DC.RESPONSE_PER
-FROM DC
-LEFT JOIN DC_DETAILS DCD ON DC.DC_NO = DCD.DC_NO
-LEFT JOIN PART_MASTER PM ON DCD.FG_NO = PM.PART_NO
-WHERE DC.STATUS = 'DC'";
+                SELECT DISTINCT
+                    DC.ID,
+                    DC.DC_NO,
+                    DC.DC_DATE,
+                    DC.DC_TYPE,
+                    DC.COMPANY_ID,
+                    DCD.PART_NO,
+                    DCD.PART_NAME,
+                    DCD.UOM,
+                    DCD.QTY,
+                    DCD.HSN_CODE,
+                    DCD.ASS_VALUE,
+                    DCD.SGST_PER,
+                    DCD.CGST_PER,
+                    DCD.IGST_PER,
+                    DCD.SGST_RATE,
+                    DCD.CGST_RATE,
+                    DCD.IGST_RATE,
+                    DCD.NET_AMT,
+                    PM.type AS TYPE,
+                    DC.VEHICLE_NO,
+                    DC.REQUEST_PER,
+                    DC.RESPONSE_PER
+                FROM DC
+                LEFT JOIN DC_DETAILS DCD ON DC.DC_NO = DCD.DC_NO
+                LEFT JOIN PART_MASTER PM ON DCD.FG_NO = PM.PART_NO
+                WHERE DC.STATUS = 'DC'";
 
             List<string> conditions = new List<string>();
             if (!string.IsNullOrEmpty(partNo))

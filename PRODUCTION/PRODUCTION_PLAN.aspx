@@ -97,7 +97,7 @@
                     </div>
                     <div class="col-lg-3 ">
                         <div class="form-group row">
-                            <label for="Description" class="col-sm-3 col-form-label ">Part No</label>
+                            <label for="Description" class="col-sm-4 col-form-label ">Part No</label>
                             <div class="col-sm-7">
                                 <asp:TextBox runat="server" ReadOnly="true" class="form-control" ID="txtpartno" Width="220px"></asp:TextBox>
                             </div>
@@ -151,12 +151,11 @@
 <%-- done done --%>
                         <div class="col-lg-3">
                             <div class="form-group row">
-                                <label for="Description" class="col-sm-3 col-form-label required">Machine</label>
+                                <label for="Description" class="col-sm-4 col-form-label required">Machine/Line/stroke</label>
                                 <div class="col-sm-7">
 <asp:DropDownList ID="ddlmachine" runat="server"
     CssClass="form-control"
-    TabIndex="7"
-    Width="220px">
+    TabIndex="7">
 </asp:DropDownList>
 
                                 </div>
@@ -449,16 +448,22 @@
         }
     </script>
 
-    <script type="text/javascript">
-        $(document).ready(function () {
+<script type="text/javascript">
+    $(document).ready(function () {
 
-            $("#<%= ddlDepartment.ClientID %>").select2({
+        $("#<%= ddlDepartment.ClientID %>").select2({
             placeholder: "Select Department",
             allowClear: true,
-            width: '220px'
+            width: "220px"
+        });
+
+        $("#<%= ddlmachine.ClientID %>").select2({
+            placeholder: "Select Machine/Line/Stroke",
+            allowClear: true,
+            width: "220px"
         });
 
     });
-    </script>
+</script>
 
 </asp:Content>

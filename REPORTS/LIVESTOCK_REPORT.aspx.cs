@@ -25,9 +25,32 @@ namespace IERP
             if (!IsPostBack)
             {
                 BindPartNoName();
+                BindPartType();
             }
         }
+        // 👈 NEW: Bind distinct Part Type values from PART_MASTER
+        private void BindPartType()
+        {
+            string query = @"SELECT DISTINCT type 
+                     FROM PART_MASTER 
+                     WHERE type IS NOT NULL AND type <> ''";
 
+            using (SqlConnection conType = new SqlConnection(
+                ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
+            using (SqlCommand cmd = new SqlCommand(query, conType))
+            {
+                conType.Open();
+                DataTable dt = new DataTable();
+                dt.Load(cmd.ExecuteReader());
+
+                ddlPartType.DataSource = dt;
+                ddlPartType.DataTextField = "type";
+                ddlPartType.DataValueField = "type";
+                ddlPartType.DataBind();
+
+                ddlPartType.Items.Insert(0, new ListItem("All Types", ""));
+            }
+        }
         private void BindPartNoName()
         {
             string query = @"SELECT DISTINCT PART_NO, PART_NAME 
@@ -337,6 +360,7 @@ namespace IERP
             DataTable dt = new DataTable();
             string partNo = ddlPartNoName.SelectedValue ?? "";
             string dept = ddlDepartment.SelectedValue ?? "";
+            string partType = ddlPartType.SelectedValue ?? ""; // 👈 NEW
 
             DateTime? fromDate = string.IsNullOrEmpty(txtFromDate.Text)
                 ? (DateTime?)null
@@ -377,6 +401,7 @@ SELECT
     PM.PART_NO AS PART_ID,
     PM.PART_NAME AS PARTNAME,
     PM.UOM,
+    PM.type AS TYPE,
     ISNULL(SUM(TRY_CAST(FQI.QTY AS DECIMAL(18,2))), 0) AS QTY,
     ISNULL(SUM(TRY_CAST(FQI.QTY AS DECIMAL(18,2))), 0)
         * COALESCE(SFR.TotalInpartRate, LGR.RATE, TRY_CAST(PM.BASIC AS DECIMAL(18,2))) AS Value
@@ -387,7 +412,8 @@ LEFT JOIN SubFgRate SFR ON PM.PART_NO = SFR.FGINPART_NO
 WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
   AND (@FromDate IS NULL OR FQI.F_TIME_STAMP >= @FromDate)
   AND (@ToDate IS NULL OR FQI.F_TIME_STAMP <= @ToDate)
-GROUP BY PM.PART_NO, PM.PART_NAME, PM.UOM, PM.BASIC, SFR.TotalInpartRate, LGR.RATE
+  AND (@PartType = '' OR PM.type = @PartType)
+GROUP BY PM.PART_NO, PM.PART_NAME, PM.UOM, PM.type, PM.BASIC, SFR.TotalInpartRate, LGR.RATE
 HAVING ISNULL(SUM(TRY_CAST(FQI.QTY AS DECIMAL(18,2))), 0) > 0";
             }
             // ================= CUTTING =================
@@ -400,6 +426,7 @@ SELECT
     WO.Item_No AS PART_ID,
     WO.item_name AS PARTNAME,
     PM.UOM,
+    PM.type AS TYPE,
     (
         ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
         - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
@@ -419,6 +446,7 @@ WHERE UPPER(WO.WO_Department) = UPPER(@Department)
   AND (@PartNo = '' OR WO.Item_No = @PartNo)
   AND (@FromDate IS NULL OR WO.TimeStamp >= @FromDate)
   AND (@ToDate IS NULL OR WO.TimeStamp <= @ToDate)
+  AND (@PartType = '' OR PM.type = @PartType)
   AND (
         ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
         - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
@@ -434,6 +462,7 @@ SELECT
     WO.Item_No AS PART_ID,
     WO.item_name AS PARTNAME,
     PM.UOM,
+    PM.type AS TYPE,
     (
         ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
         - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
@@ -451,6 +480,7 @@ WHERE UPPER(WO.WO_Department) = UPPER(@Department)
   AND (@PartNo = '' OR WO.Item_No = @PartNo)
   AND (@FromDate IS NULL OR WO.TimeStamp >= @FromDate)
   AND (@ToDate IS NULL OR WO.TimeStamp <= @ToDate)
+  AND (@PartType = '' OR PM.type = @PartType)
   AND (
         ISNULL(TRY_CAST(WO.QuantitytoProduce AS DECIMAL(18,2)), 0)
         - ISNULL(TRY_CAST(WD.PRODUCED_QTY AS DECIMAL(18,2)), 0)
@@ -464,6 +494,7 @@ SELECT
     PM.PART_NO AS PART_ID,
     PM.PART_NAME AS PARTNAME,
     PM.UOM,
+    PM.type AS TYPE,
     TRY_CAST(ST.PACKING_QTY AS DECIMAL(18,2)) AS QTY,
     CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
     TRY_CAST(ST.PACKING_QTY AS DECIMAL(18,2))
@@ -474,7 +505,8 @@ WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
   AND (@FromDate IS NULL OR ST.F_TIME_STAMP >= @FromDate)
   AND (@ToDate IS NULL OR ST.F_TIME_STAMP <= @ToDate)
   AND TRY_CAST(ST.PACKING_QTY AS DECIMAL(18,2)) > 0
-  AND PM.type IN ('FINISHED GOODS')";
+  AND PM.type IN ('FINISHED GOODS')
+  AND (@PartType = '' OR PM.type = @PartType)";
             }
             // ================= FINISHED GOODS =================
             else if (dept == "FINISHED GOODS")
@@ -484,6 +516,7 @@ SELECT
     PM.PART_NO AS PART_ID,
     PM.PART_NAME AS PARTNAME,
     PM.UOM,
+    PM.type AS TYPE,
     TRY_CAST(ST.QTY AS DECIMAL(18,2)) AS QTY,
     CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
     TRY_CAST(ST.QTY AS DECIMAL(18,2))
@@ -494,7 +527,8 @@ WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
   AND (@FromDate IS NULL OR ST.F_TIME_STAMP >= @FromDate)
   AND (@ToDate IS NULL OR ST.F_TIME_STAMP <= @ToDate)
   AND TRY_CAST(ST.QTY AS DECIMAL(18,2)) > 0
-  AND PM.type IN ('FINISHED GOODS')";
+  AND PM.type IN ('FINISHED GOODS')
+  AND (@PartType = '' OR PM.type = @PartType)";
             }
             // ================= STORE (Default) =================
             else
@@ -504,6 +538,7 @@ SELECT
     PM.PART_NO AS PART_ID,
     PM.PART_NAME AS PARTNAME,
     PM.UOM,
+    PM.type AS TYPE,
     TRY_CAST(ST.QTY AS DECIMAL(18,2)) AS QTY,
     CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
     TRY_CAST(ST.QTY AS DECIMAL(18,2))
@@ -516,7 +551,8 @@ WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
   AND (@FromDate IS NULL OR ST.F_TIME_STAMP >= @FromDate)
   AND (@ToDate IS NULL OR ST.F_TIME_STAMP <= @ToDate)
   AND TRY_CAST(ST.QTY AS DECIMAL(18,2)) > 0
-  AND PM.type NOT IN ('FINISHED GOODS')";
+  AND PM.type NOT IN ('FINISHED GOODS')
+  AND (@PartType = '' OR PM.type = @PartType)";
             }
 
             using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["strcon"].ConnectionString))
@@ -526,6 +562,7 @@ WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
                 cmd.Parameters.AddWithValue("@Department", dept);
                 cmd.Parameters.AddWithValue("@FromDate", (object)fromDate ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@ToDate", (object)toDate ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@PartType", partType); // 👈 NEW
 
                 SqlDataAdapter da = new SqlDataAdapter(cmd);
                 da.Fill(dt);
@@ -544,30 +581,30 @@ WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
             }
         }
         //
-//         else if (dept == "physical")
-//            {
-//                query = @"
-//SELECT
-//    PM.PART_NO AS PART_ID,
-//    PM.PART_NAME AS PARTNAME,
-//    PM.UOM,
-//    SUM(TRY_CAST(ST.QTY AS DECIMAL(18,2))) AS QTY,
-//    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
-//    SUM(TRY_CAST(ST.QTY AS DECIMAL(18,2)))
-//        * ISNULL(TRY_CAST(PM.BASIC AS DECIMAL(18,2)), 0) AS Value
-//FROM STORE_TRANSACTION ST
-//INNER JOIN PART_MASTER PM ON ST.PART_NO = PM.PART_NO
-//WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
-//  AND (@FromDate IS NULL OR ST.TIMESTAMP >= @FromDate)
-//  AND (@ToDate IS NULL OR ST.TIMESTAMP <= @ToDate)
-//  AND TRY_CAST(ST.QTY AS DECIMAL(18,2)) > 0
-//  AND ST.STORE_NAME = 'PHYSICAL'
-//GROUP BY
-//    PM.PART_NO,
-//    PM.PART_NAME,
-//    PM.UOM,
-//    PM.BASIC;";
-//            }
+        //         else if (dept == "physical")
+        //            {
+        //                query = @"
+        //SELECT
+        //    PM.PART_NO AS PART_ID,
+        //    PM.PART_NAME AS PARTNAME,
+        //    PM.UOM,
+        //    SUM(TRY_CAST(ST.QTY AS DECIMAL(18,2))) AS QTY,
+        //    CAST(0 AS DECIMAL(18,2)) AS RejectedQty,
+        //    SUM(TRY_CAST(ST.QTY AS DECIMAL(18,2)))
+        //        * ISNULL(TRY_CAST(PM.BASIC AS DECIMAL(18,2)), 0) AS Value
+        //FROM STORE_TRANSACTION ST
+        //INNER JOIN PART_MASTER PM ON ST.PART_NO = PM.PART_NO
+        //WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
+        //  AND (@FromDate IS NULL OR ST.TIMESTAMP >= @FromDate)
+        //  AND (@ToDate IS NULL OR ST.TIMESTAMP <= @ToDate)
+        //  AND TRY_CAST(ST.QTY AS DECIMAL(18,2)) > 0
+        //  AND ST.STORE_NAME = 'PHYSICAL'
+        //GROUP BY
+        //    PM.PART_NO,
+        //    PM.PART_NAME,
+        //    PM.UOM,
+        //    PM.BASIC;";
+        //            }
         protected void btnSearch_Click(object sender, EventArgs e)
         {
             BindStockGrid();
@@ -576,6 +613,7 @@ WHERE (@PartNo = '' OR PM.PART_NO = @PartNo)
         protected void btnClear_Click(object sender, EventArgs e)
         {
             ddlPartNoName.SelectedIndex = 0;
+            ddlPartType.SelectedIndex = 0; // 👈 NEW
             GridDetail.DataSource = null;
             GridDetail.DataBind();
         }

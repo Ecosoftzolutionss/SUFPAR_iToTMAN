@@ -281,12 +281,12 @@
                    <li id="report8" runat="server">
     <a>Goods Receipt<span class="fa fa-chevron-down"></span></a>
     <ul class="nav child_menu">
-        <li>
+        <li style="display:none">
             <a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_REPORT_SAME.aspx") %>">
                 Goods Receipt with Same Inv Qty and Actual Qty
             </a>
         </li>
-                <li>
+                <li style="display:none">
             <a href="<%= ResolveUrl("~/REPORTS/GOODS_RECEIPT_REPORT_DIFF.aspx") %>">
                 Goods Receipt with Different Inv Qty and Actual Qty
             </a>
@@ -326,10 +326,9 @@
             <li><a><i class="fa fa-industry"></i> Production <span class="fa fa-chevron-down"></span></a>
                 <ul class="nav child_menu">
                     <li id="Li8" runat="server"><a href="<%= ResolveUrl("~/Production/PRODUCTION_LIST.aspx") %>">Production List</a></li>
-                    <li id="Li4" runat="server"><a href="<%= ResolveUrl("~/Purchase/PACKING.aspx") %>">Production Packing</a></li>
-                       <li id="Li24" runat="server"><a href="<%= ResolveUrl("~/Purchase/MANUAL_PACKING.aspx") %>">Manual Packing</a></li>
+
                     <li id="Li16" runat="server"><a href="<%= ResolveUrl("~/Purchase/FG_ISSUE.aspx") %>">Scrap Issue</a></li>
-                    <li id="report5" runat="server"><a href="<%= ResolveUrl("~/REPORTS/PACKING_REPORT.aspx") %>">Packing Report</a></li>
+
                     <li id="report12" runat="server"><a href="<%= ResolveUrl("~/REPORTS/FG_ISSUE_REPORT.aspx") %>">Scrap Issue Report</a></li>
                     <li id="report14" runat="server"><a href="<%= ResolveUrl("~/PRODUCTION/PRODUCTION_ENTRY_DAYWISE.aspx") %>">Production Entry Daywise</a></li>
                     <li id="report15" runat="server"><a href="<%= ResolveUrl("~/REPORTS/PRODUCTION_ENTRY_DAYWISE_REPORTS.aspx") %>">Production Entry Daywise Report</a></li>
@@ -350,6 +349,22 @@
                 <ul class="nav child_menu">
                     <li id="report13" runat="server"><a href="<%= ResolveUrl("~/REPORTS/SalesInvoice.aspx") %>">Sale Invoice Part Wise</a></li>
                     <li id="Li20" runat="server"><a href="<%= ResolveUrl("~/REPORTS/SALES_OVERALL_INVOICE_REPORT.aspx") %>">Sale Invoice Part Overall</a></li>
+                                                                                <li id="Li31" runat="server">
+                        <a>Packing<span class="fa fa-chevron-down"></span></a>
+                        <ul class="nav child_menu">
+                     <li id="Royal" runat="server"><a href="<%= ResolveUrl("~/RoyalEnfieldPacking.aspx") %>">KIT Packing</a></li>
+                    <li id="Li4" runat="server"><a href="<%= ResolveUrl("~/Purchase/PACKING.aspx") %>">Container Packing</a></li>
+                       <li id="Li24" runat="server"><a href="<%= ResolveUrl("~/Purchase/MANUAL_PACKING.aspx") %>">Manual Packing</a></li>
+                               </ul>
+                               </li>
+                                                                                <li id="Li30" runat="server">
+                        <a>Packing Reports<span class="fa fa-chevron-down"></span></a>
+                        <ul class="nav child_menu">
+                     <li id="report5" runat="server"><a href="<%= ResolveUrl("~/REPORTS/PACKING_REPORT.aspx") %>">Container Packing Report</a></li>
+                             <li id="Li32" runat="server"><a href="<%= ResolveUrl("~/REPORTS/MANUAL_PACKING_REPORT.aspx") %>">Manual Packing Report</a></li>
+                       <li id="Li29" runat="server"><a href="<%= ResolveUrl("~/REPORTS/ROYAL_ENFIELD_PACKING_REPORT.aspx") %>">KIT Packing Report</a></li>
+               </ul>
+           </li>
                 </ul>
             </li>
 
@@ -379,6 +394,14 @@
                     <li id="Li17" runat="server"><a href="<%= ResolveUrl("~/Purchase/Srap_Approve.aspx") %>">Scrap Approve</a></li>
                     <li id="report10" runat="server"><a href="<%= ResolveUrl("~/REPORTS/RMC_REPORT.aspx") %>">RMC</a></li>
                     <li id="Li28" runat="server"><a href="<%= ResolveUrl("~/REPORTS/RMC_REPORT.aspx") %>">RMC Report</a></li>
+                </ul>
+            </li>
+
+            <!-- 11. CANCEL -->
+            <li><a><i class="fa fa-ban"></i> Cancel <span class="fa fa-chevron-down"></span></a>
+                <ul class="nav child_menu">
+                    <li id="liPOCancel" runat="server"><a href="<%= ResolveUrl("~/Cancel/PO_Cancel.aspx") %>">PO Cancel</a></li>
+                    <li id="liWOCancel" runat="server"><a href="<%= ResolveUrl("~/Cancel/WORKORDER_CANCEL.aspx") %>">Work Order Cancel</a></li>
                 </ul>
             </li>
 

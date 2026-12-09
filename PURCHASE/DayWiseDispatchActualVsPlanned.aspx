@@ -91,6 +91,20 @@
     .actual-red {
         color: white; /* Red text for Actual when Planned < Actual */
     }
+
+    .dt-toolbar { display:flex; justify-content:space-between; align-items:center; margin:10px 0; flex-wrap:wrap; }
+.dt-left { display:flex; align-items:center; gap:15px; }
+.dt-len select { display:inline-block; width:70px; height:30px; margin:0 5px; }
+.dt-search { display:inline-block; width:200px; margin-left:6px; }
+.dt-footer { display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; }
+.dt-pager { text-align:right; }
+.dt-pager a { display:inline-block; padding:6px 12px; margin-left:4px; background:#ddd; color:#333;
+              border-radius:2px; text-decoration:none; cursor:pointer; }
+.dt-pager a:hover { background:#ccc; }
+.dt-pager a.aspNetDisabled { color:#999; cursor:default; background:#e8e8e8; }
+.dt-pager a.ellipsis { background:none; }
+.dt-pager a.active { background:#aaa; color:#000; font-weight:600; }
+.grid-x { width:100%; overflow-x:auto; }
 </style>
     <div class="top_nav">
         <div class="nav_menu">
@@ -110,6 +124,8 @@
             </nav>
         </div>
     </div>
+
+      <asp:ScriptManager ID="ScriptManager1" runat="server" />
 
     <div class="right_col" role="main">
         <div class="x_panel">
@@ -179,7 +195,7 @@
                 </div>
 
 
-<asp:GridView 
+<%--<asp:GridView 
     ID="GridView1" 
     runat="server" 
     AutoGenerateColumns="false" 
@@ -188,7 +204,61 @@
     HeaderStyle-HorizontalAlign="Center" 
     ItemStyle-HorizontalAlign="Center">
 
-</asp:GridView>
+</asp:GridView>--%>
+
+                <asp:UpdatePanel ID="upDispatch" runat="server" UpdateMode="Conditional">
+    <Triggers>
+        <asp:PostBackTrigger ControlID="btnExcel" />
+    </Triggers>
+    <ContentTemplate>
+
+        <div class="dt-toolbar">
+            <div class="dt-left">
+                <asp:Button ID="btnExcel" runat="server" Text="Export Excel" CssClass="btn btn-success"
+                    OnClick="btnExcel_Click" />
+                <span class="dt-len">Show
+                    <asp:DropDownList ID="ddlPageSize" runat="server" CssClass="form-control" AutoPostBack="true" autocomplete="off"
+                        OnSelectedIndexChanged="ddlPageSize_SelectedIndexChanged">
+                        <asp:ListItem Text="10" Value="10" />
+                        <asp:ListItem Text="All" Value="0" />
+                    </asp:DropDownList> entries
+                </span>
+            </div>
+            <div>Search:
+                <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control dt-search"
+                    AutoPostBack="true" OnTextChanged="txtSearch_TextChanged"></asp:TextBox>
+            </div>
+        </div>
+
+        <div class="grid-x">
+            <asp:GridView
+                ID="GridView1"
+                runat="server"
+                AutoGenerateColumns="false"
+                EnableViewState="false"
+                EmptyDataText="No Records Found"
+                CssClass="mydatagrid MOT"
+                HeaderStyle-CssClass="header" OnRowDataBound="GridView1_RowDataBound"
+                HeaderStyle-HorizontalAlign="Center"
+                ItemStyle-HorizontalAlign="Center">
+            </asp:GridView>
+        </div>
+
+        <div class="dt-footer">
+            <asp:Label ID="lblInfo" runat="server"></asp:Label>
+            <asp:Repeater ID="rptPager" runat="server" OnItemCommand="rptPager_ItemCommand">
+                <HeaderTemplate><div class="dt-pager"></HeaderTemplate>
+                <ItemTemplate>
+                    <asp:LinkButton runat="server" Text='<%# Eval("Text") %>'
+                        CommandArgument='<%# Eval("Page") %>' Enabled='<%# Eval("Enabled") %>'
+                        CssClass='<%# Eval("Css") %>' CausesValidation="false" />
+                </ItemTemplate>
+                <FooterTemplate></div></FooterTemplate>
+            </asp:Repeater>
+        </div>
+
+    </ContentTemplate>
+</asp:UpdatePanel>
                 <div class="row mt-4">
                     <div class="col-md-12">
                         <div class="text-right">
